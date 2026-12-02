@@ -2,6 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Geopolymer &amp; Concrete Calculator | The Brial Endowment</title>
 <meta name="description" content="Mix design and activator calculators for concrete and geopolymer concrete, worked step by step with the methods, tables and rounding of the books of The Brial Endowment Library.">
@@ -738,6 +739,8 @@ const TEST_LOCK = read(localStorage, 'be-calc-lock') === '1' || read(sessionStor
 const PAID = q.get('paid') === '1' || q.get('checkout_status') === 'success';
 const PAY = (location.search.match(/[?&](?:payment_id|receipt_id)=(pay_[A-Za-z0-9_]{4,60})/) || [])[1] || '';
 const LINK = /^[0-9a-f]{64}$/.test(q.get('key') || '') ? q.get('key') : '';
+// a one-time key or a payment id never stays in the address, and is gone before anything is fetched
+if (LINK || PAY) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
 let TOOLS = [], CFG = null, current = null, ME = { signedIn: false, active: false }, busy = false, note = '';
 const find = k => TOOLS.find(t => key(t) === k);
 const locked = () => TEST_LOCK || CFG.access === 'locked';

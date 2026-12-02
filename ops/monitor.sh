@@ -2,8 +2,8 @@
 # Site monitor for brialendowment.org — run hourly by .github/workflows/monitor.yml.
 #
 # Checks what a visitor actually depends on: the website, the www redirect, the
-# Supabase database (the same public RPC the homepage calls), Supabase Auth and
-# the mail Edge Function. Once a day it also checks the domain's expiry date and
+# Supabase database (the same public RPC the homepage calls), Supabase Auth,
+# the mail Edge Function and the Calculator Pro sign-in function. Once a day it also checks the domain's expiry date and
 # that the monitor stays enabled.
 #
 # Emails the founder (via Resend) only when something changes: when the site goes
@@ -91,6 +91,18 @@ check_mailfn() {
   echo "HTTP 200"
 }
 
+# Calculator Pro: paying subscribers depend on this function to sign in. It must answer and
+# report that the subscription service is ready (product and signing secret in place).
+check_calc() {
+  local code body
+  body=$(mktemp)
+  code=$(curl -sS -m 25 -o "$body" -w '%{http_code}' -X POST "$SB/functions/v1/be-calc" \
+    -H "Content-Type: application/json" -d '{"action":"config"}') || { echo "no response"; return 1; }
+  [ "$code" = 200 ] || { echo "HTTP $code"; return 1; }
+  grep -q '"ready":true' "$body" || { echo "HTTP 200 but subscriptions are not ready"; return 1; }
+  echo "HTTP 200"
+}
+
 send_mail() { # subject, text
   if [ -z "${RESEND_API_KEY:-}" ]; then
     echo "::error::RESEND_API_KEY secret is not set — cannot email the alert"; return 1
@@ -108,7 +120,7 @@ if [ "${TEST_ALERT:-false}" = true ]; then
   send_mail "Test: Brial Endowment monitor alerts work" \
 "This is a test from the hourly site monitor. If you can read this, alert emails reach you.
 
-Real alerts arrive only when the website, database, sign-in or email function stops working, every 6 hours while it lasts, and once when it recovers."
+Real alerts arrive only when the website, database, sign-in, email function or Calculator Pro stops working, every 6 hours while it lasts, and once when it recovers."
   exit $?
 fi
 
@@ -118,6 +130,7 @@ try "www → main site redirect" check_www
 try "Database (homepage data)" check_db
 try "Sign-in service (Supabase Auth)" check_auth
 try "Email function (be-mail)" check_mailfn
+try "Calculator Pro sign-in (be-calc)" check_calc
 
 # ---- Once a day: domain expiry, recent backup, keep scheduled workflows enabled
 if [ "$LAST_DAILY" != "$today" ]; then
