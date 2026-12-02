@@ -73,3 +73,9 @@ Backup data sebelum perubahan: skema privat `backup_20261011` di Supabase.
   page (`site/_redirects`) and opens the geopolymer tools.
 - Pro tools are still open to everyone (`PRO_OPEN = true` in `shell.html`). Locking them needs the subscription
   backend first; until then the code of every tool is public.
+- The tools, their default Free or Pro label and the default plans and texts live in `src/calculator/tools.json`
+  (the build copies it into the page and into `site/store.js`, between the CALC REGISTRY markers).
+- Founder Portal > Foundation office > **SaaS** (`SaasView` in `src/founder-desk.jsx`) changes them without a deploy:
+  Free, Pro or hidden per tool, plans and prices, announcement and Pro texts, policy and support. It saves the row
+  `SAAS-CONFIG` (public settings only, never a key), which the calculator reads through `be_calc_config()`
+  (migration `20261202_01_calc_config.sql`). If that cannot be read the page uses the defaults.

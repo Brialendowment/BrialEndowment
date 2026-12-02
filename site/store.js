@@ -154,6 +154,9 @@ window.BrialClipboard = { copy: copyToClipboard };
   };
   const FOUNDER = { name: "Brial" };
 
+  // >>> CALC REGISTRY (generated from src/calculator/tools.json by scripts/build-calculator.py)
+  const CALC_REGISTRY = {"groups":{"cti":{"label":"Concrete","title":"Concrete mix design","book":"Concrete Technology Illustrated"},"gpc":{"label":"Geopolymer","title":"Geopolymer concrete","book":"Alternative Materials for Geopolymer Concrete"}},"tools":[{"app":"cti","n":1,"name":"Required strength","pro":false},{"app":"cti","n":2,"name":"ACI mix design","pro":false},{"app":"cti","n":3,"name":"BRE (DoE) mix design","pro":true},{"app":"cti","n":4,"name":"Moisture correction","pro":false},{"app":"cti","n":5,"name":"EN 206 checks","pro":true},{"app":"gpc","n":1,"name":"Na\u207a and NaOH","pro":false},{"app":"gpc","n":2,"name":"Silicate and Ms","pro":true},{"app":"gpc","n":3,"name":"Oxides to molar ratios","pro":true},{"app":"gpc","n":4,"name":"Batch to m\u00b3 and yd\u00b3","pro":false},{"app":"gpc","n":5,"name":"CO\u2082 per m\u00b3","pro":true}],"defaults":{"showPrices":false,"plans":[{"id":"p30","name":"1 month","days":30,"price":4.99,"url":"","shown":true,"best":false},{"id":"p90","name":"3 months","days":90,"price":12.99,"url":"","shown":true,"best":false},{"id":"p180","name":"6 months","days":180,"price":23.99,"url":"","shown":true,"best":false},{"id":"p365","name":"1 year","days":365,"price":39.99,"url":"","shown":true,"best":true}],"notice":{"on":false,"text":""},"proNote":"This is a Pro tool. It is open to everyone while subscriptions are being set up.","about":"Pro tools take the longer calculations of the books and work them step by step, with every number shown.","status":"They are open to everyone for now. Subscriptions open soon, and every subscription supports the work of The Brial Endowment.","soon":"In development: a step by step geopolymer mix designer, from target strength to trial batch.","policy":"Cancel any time. Your access continues until the end of the period you paid for. Payments are not refunded.","support":"hello@brialendowment.org","manageUrl":"https://whop.com/@me/settings/memberships/"}};
+  // <<< CALC REGISTRY
   // Default e-books shown until the founder edits the catalog.
   const DEFAULT_EBOOKS = [
     {
@@ -1255,6 +1258,47 @@ window.BrialClipboard = { copy: copyToClipboard };
       const idx = _donations.findIndex(x => x.id === "SITE-CONTACT");
       if (idx >= 0) _donations[idx] = rec; else _donations.push(rec);
       saveCache(); notify({ key: "contact" });
+      return upsertDonation(rec);
+    },
+    // ----- SaaS: the calculator's tools, plans and texts (founder-managed, Founder Portal > SaaS) -----
+    // Everything saved here is PUBLIC: the calculator page reads it (be_calc_config). Never put a key or a secret in it.
+    calcRegistry() { return CALC_REGISTRY; },
+    getSaasConfig() {
+      const d = _donations.find(x => x.id === "SAAS-CONFIG");
+      return Store._cleanSaas(d && d.saas ? d.saas : {});
+    },
+    _cleanSaas(c) {
+      c = c && typeof c === "object" ? c : {};
+      const D = CALC_REGISTRY.defaults;
+      const str = (v, d, max) => (typeof v === "string" ? v.trim().slice(0, max || 400) : d);
+      const https = v => { const s = String(v || "").trim(); return /^https:\/\/\S+\.\S+/i.test(s) ? s.slice(0, 400) : ""; };
+      const ov = c.tools && typeof c.tools === "object" ? c.tools : {};
+      const tools = {};
+      CALC_REGISTRY.tools.forEach(t => { const k = t.app + "-" + t.n, o = ov[k] || {}; tools[k] = { pro: typeof o.pro === "boolean" ? o.pro : !!t.pro, hidden: o.hidden === true }; });
+      const plans = (Array.isArray(c.plans) ? c.plans : D.plans).slice(0, 6).map((p, i) => ({
+        id: str(p && p.id, "", 24) || ("plan" + i),
+        name: str(p && p.name, "", 40),
+        days: Math.max(0, Math.min(3660, Math.round(Number(p && p.days)) || 0)),
+        price: Math.max(0, Math.round((Number(p && p.price) || 0) * 100) / 100),
+        url: https(p && p.url), shown: !(p && p.shown === false), best: !!(p && p.best),
+      }));
+      return {
+        v: 1, tools, plans, showPrices: c.showPrices === true,
+        notice: { on: !!(c.notice && c.notice.on), text: str(c.notice && c.notice.text, "", 240) },
+        proNote: str(c.proNote, D.proNote, 240) || D.proNote,
+        about: str(c.about, D.about) || D.about,
+        status: str(c.status, D.status) || D.status,
+        soon: str(c.soon, D.soon, 240),
+        policy: str(c.policy, D.policy) || D.policy,
+        support: str(c.support, D.support, 120),
+        manageUrl: https(c.manageUrl) || D.manageUrl,
+      };
+    },
+    saveSaasConfig(cfg) {
+      const rec = { id: "SAAS-CONFIG", name: "__saas__", amount: 0, saas: Store._cleanSaas(cfg) };
+      const idx = _donations.findIndex(x => x.id === "SAAS-CONFIG");
+      if (idx >= 0) _donations[idx] = rec; else _donations.push(rec);
+      saveCache(); notify({ key: "saas" });
       return upsertDonation(rec);
     },
     // ----- Email: receipts and notices (founder only; sending happens on the server) -----

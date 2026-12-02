@@ -6,6 +6,9 @@
 
 src/calculator/
   shell.html      the page: list of tools, Free and Pro labels, routing, print
+  tools.json      the tools of every module set, which are Pro by default, and the default plans and texts.
+                  One source for the calculator page and for the Founder Portal (SaaS console): this script
+                  also writes it into site/store.js between the CALC REGISTRY markers.
   inner.css       styles inside every module set
   <name>-core.js  calculation code of one book's module set (plain object, no DOM). Never edited here:
                   it comes from the book's production folder together with its test file.
@@ -16,13 +19,19 @@ The module sets were written as stand-alone pages (five tabs, ids t1..t5 and p1.
 leaves their code as it is and only changes how each one reaches the page: it runs inside its own
 shadow root (so ids never collide), and tells the page which tool is open.
 To add a module set: put <name>-core.js and <name>-app.js here, add it to SETS below, give it a
-<div id="app-<name>"> and its tools in shell.html (GROUPS and TOOLS).
+<div id="app-<name>"> in shell.html and list its group and tools in tools.json.
+What the founder changes in the portal (Free or Pro, hidden tools, plans, texts) is stored in the
+database (row SAAS-CONFIG) and read by the page through the be_calc_config function.
 """
-import os, re, sys
+import json, os, re, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SRC = os.path.join(ROOT, "src", "calculator")
 OUT = os.path.join(ROOT, "site", "calculator.html")
+STORE = os.path.join(ROOT, "site", "store.js")
+REG_START = "  // >>> CALC REGISTRY (generated from src/calculator/tools.json by scripts/build-calculator.py)"
+REG_END = "  // <<< CALC REGISTRY"
+REG_ANCHOR = "  // Default e-books shown until the founder edits the catalog.\n"
 SETS = ["cti", "gpc"]
 
 
@@ -60,8 +69,32 @@ def adapt(name, app):
     return app
 
 
+def registry():
+    reg = json.loads(read("tools.json"))
+    keys = [t["app"] + "-" + str(t["n"]) for t in reg["tools"]]
+    if len(set(keys)) != len(keys) or any(t["app"] not in reg["groups"] or t["app"] not in SETS for t in reg["tools"]):
+        raise SystemExit("tools.json: a tool is listed twice or belongs to an unknown module set")
+    return json.dumps(reg, ensure_ascii=True, separators=(",", ":"))
+
+
+def write_store(reg):
+    with open(STORE, encoding="utf-8", newline="") as fh:
+        s = fh.read()
+    block = REG_START + "\n  const CALC_REGISTRY = " + reg + ";\n" + REG_END + "\n"
+    if REG_START in s:
+        a, b = s.index(REG_START), s.index(REG_END) + len(REG_END) + 1
+        s = s[:a] + block + s[b:]
+    else:
+        s = once(s, REG_ANCHOR, block + REG_ANCHOR, "store.js")
+    with open(STORE, "w", encoding="utf-8", newline="") as fh:
+        fh.write(s)
+
+
 def main():
+    reg = registry()
+    write_store(reg)
     page = read("shell.html")
+    page = once(page, "/*TOOLS_JSON*/null", reg, "shell")
     page = once(page, "/*INNER_CSS*/", read("inner.css").strip(), "shell")
     for name in SETS:
         core, app = read(name + "-core.js"), adapt(name, read(name + "-app.js"))

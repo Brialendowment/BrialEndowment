@@ -425,6 +425,11 @@ input[type=date].fd-input,input[type=time].fd-input{color-scheme:dark}
 .fd-site{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
 .fd-site .fd-card+.fd-card{margin-top:16px}
 .fd-site-prev{position:sticky;top:84px}
+.fd-saas-row{display:grid;grid-template-columns:minmax(0,1fr) auto 104px;gap:10px 18px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.fd-saas-row b{font-weight:600;font-size:14px}
+.fd-saas-plan{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:14px}
+.fd-saas-stack{display:grid;gap:14px}
+@media (max-width:640px){.fd-saas-row{grid-template-columns:minmax(0,1fr) auto}.fd-saas-row b{grid-column:1/-1}.fd-saas-plan{grid-template-columns:1fr}}
 .fd-crow{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:12px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .fd-crow:first-of-type{border-top:0}
 .fd-crow-l{display:flex;align-items:center;gap:10px;min-width:0}
@@ -591,6 +596,7 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
   ICON.costs = I(<><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z" /><path d="M9 8.5h6M9 12h6M9 15.5h3" /></>);
   // Foundation office consoles reuse the matching section icon in their sidebar header.
   ICON.email = ICON.contact; ICON.security = ICON.shield; ICON.impact = ICON.report;
+  ICON.saas = I(<><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01" /></>);
 
   // ---------------- small UI ----------------
   function Modal({ title, sub, onClose, wide, xl, children }) {
@@ -809,6 +815,7 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
     impact: { name: "Impact Report", accent: "#E2C98E", sub: "The yearly report to the world" },
     email: { name: "Email", accent: "#9FC3E2", sub: "Letters, receipts and reminders" },
     security: { name: "Security", accent: "#C8B6F0", sub: "Two-step verification and activity" },
+    saas: { name: "SaaS", accent: "#E9B872", sub: "The calculator: tools, plans and subscriptions" },
   };
 
   // ============================================================
@@ -4607,7 +4614,7 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
   // ============================================================
   const GROUPS = [
     { id: "pillars", label: "Pillars", title: "Which pillar are you managing?", lede: "Each pillar of the endowment has its own console. Choose one to begin.", only: ["scholarships", "worship", "library", "foodland", "foodclothing", "water", "hospitals", "schools", "livestock", "infra", "transport", "venture"] },
-    { id: "office", label: "Foundation office", title: "Run the foundation.", lede: "The money, the yearly report, the email, security, the website and the records: the work that serves every pillar.", only: ["treasury", "impact", "email", "security", "site", "backup"] },
+    { id: "office", label: "Foundation office", title: "Run the foundation.", lede: "The money, the yearly report, the email, security, the calculator, the website and the records: the work that serves every pillar.", only: ["treasury", "impact", "email", "security", "saas", "site", "backup"] },
   ];
   function FounderHome(props) {
     useStyles();
@@ -6414,6 +6421,194 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
   }
 
   // ============================================================
+  // SAAS — the calculator as a service: tools, plans, messages, subscriptions
+  // ============================================================
+  // Everything saved here is public (the calculator page reads it). Keys and secrets never belong on this page.
+  function SaasView({ store, tab }) {
+    const reg = store.calcRegistry ? store.calcRegistry() : { groups: {}, tools: [], defaults: {} };
+    const load = () => store.getSaasConfig();
+    const [f, setF] = useState(load);
+    const [saved, setSaved] = useState(() => JSON.stringify(load()));
+    const [busy, setBusy] = useState(false);
+    const [m, flash] = useFlash();
+    const dirty = JSON.stringify(f) !== saved;
+    useEffect(() => {
+      const h = e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } };
+      window.addEventListener("beforeunload", h);
+      return () => window.removeEventListener("beforeunload", h);
+    }, [dirty]);
+    const set = patch => setF(p => ({ ...p, ...patch }));
+    const setTool = (k, patch) => setF(p => ({ ...p, tools: { ...p.tools, [k]: { ...p.tools[k], ...patch } } }));
+    const setPlan = (i, patch) => setF(p => ({ ...p, plans: p.plans.map((x, j) => (j === i ? { ...x, ...patch } : patch.best ? { ...x, best: false } : x)) }));
+    const addPlan = () => setF(p => ({ ...p, plans: [...p.plans, { id: "plan" + Date.now().toString(36), name: "", days: 30, price: 0, url: "", shown: false, best: false }] }));
+    const delPlan = i => setF(p => ({ ...p, plans: p.plans.filter((_, j) => j !== i) }));
+    const badUrl = u => !!String(u || "").trim() && !/^https:\/\/\S+\.\S+/i.test(String(u).trim());
+    const badEmail = !!f.support.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.support.trim());
+    const badPlan = p => p.shown && (!String(p.name).trim() || !(Number(p.days) > 0) || !(Number(p.price) > 0));
+    const invalid = f.plans.some(p => badUrl(p.url) || badPlan(p)) || badUrl(f.manageUrl) || badEmail;
+    const save = async () => {
+      setBusy(true);
+      try {
+        await store.saveSaasConfig(f);
+        const now = load(); setF(now); setSaved(JSON.stringify(now));
+        flash("Saved. The calculator is updated.");
+      } catch (e) { flash("Could not save. Check your connection and try again.", "err"); }
+      setBusy(false);
+    };
+    const keys = reg.tools.map(t => t.app + "-" + t.n);
+    const shown = keys.filter(k => !f.tools[k].hidden);
+    const proCount = shown.filter(k => f.tools[k].pro).length;
+    const money = n => "$" + (Number(n) || 0).toFixed(2);
+    const perMonth = p => (Number(p.days) > 0 && Number(p.price) > 0 ? Number(p.price) / Number(p.days) * 30 : 0);
+    const base = Math.max(0, ...f.plans.filter(p => p.shown).map(perMonth));
+    const actions = (
+      <>
+        {dirty && <span className="fd-tag warn"><i />Unsaved changes</span>}
+        <Flash m={m} />
+        <a className="fd-btn ghost" href="/calculator" target="_blank" rel="noopener noreferrer">Open the calculator {ICON.ext}</a>
+        <button className="fd-btn primary" disabled={!dirty || invalid || busy} onClick={save}>{busy ? "Saving…" : "Save"}</button>
+      </>
+    );
+
+    if (tab === "plans") return (
+      <>
+        <Head title="Plans & prices" lede="The subscription plans of Calculator Pro, in US dollars. Each plan renews by itself after its number of days until the subscriber cancels.">{actions}</Head>
+        <div className="fd-card">
+          <div className="fd-card-head" style={{ marginBottom: 6 }}>
+            <div><h2 className="fd-h2">{f.showPrices ? "Prices are shown on the calculator" : "Prices are not shown yet"}</h2><p className="fd-sub">Visitors see the plans in the About Pro window. A Subscribe button appears on a plan only after Pro tools are locked; until then each plan reads "Opening soon".</p></div>
+            <Switch on={f.showPrices} onChange={v => set({ showPrices: v })}>{f.showPrices ? "Shown" : "Hidden"}</Switch>
+          </div>
+        </div>
+        {f.plans.map((p, i) => {
+          const pm = perMonth(p), off = base > 0 && pm > 0 ? Math.round((1 - pm / base) * 100) : 0;
+          return (
+            <div key={p.id} className="fd-card">
+              <div className="fd-card-head">
+                <div><h2 className="fd-h2">{p.name.trim() || "New plan"}{p.best && <span className="fd-tag gold" style={{ marginLeft: 10 }}>Best value</span>}</h2>
+                  <p className="fd-sub">{pm > 0 ? `${money(p.price)} every ${p.days} days, about ${money(pm)} a month${off > 0 ? `, ${off}% less than the dearest plan` : ""}` : "Give the plan a name, a length and a price."}</p></div>
+                <div className="fd-actions">
+                  <Switch on={p.best} onChange={v => setPlan(i, { best: v })}>Best value</Switch>
+                  <Switch on={p.shown} onChange={v => setPlan(i, { shown: v })}>{p.shown ? "Offered" : "Not offered"}</Switch>
+                </div>
+              </div>
+              <div className="fd-saas-plan">
+                <Field label="Name"><input className="fd-input" value={p.name} maxLength={40} onChange={e => setPlan(i, { name: e.target.value })} placeholder="1 month" /></Field>
+                <Field label="Renews every (days)"><input className="fd-input" type="number" min="1" max="3660" value={p.days} onChange={e => setPlan(i, { days: e.target.value === "" ? "" : Number(e.target.value) })} /></Field>
+                <Field label="Price (USD)"><input className="fd-input" type="number" min="0" step="0.01" value={p.price} onChange={e => setPlan(i, { price: e.target.value === "" ? "" : Number(e.target.value) })} /></Field>
+              </div>
+              <Field label="Whop checkout link" hint="The plan's checkout address from your Whop dashboard. Leave empty until the plan exists on Whop." style={{ marginTop: 14 }}>
+                <input className="fd-input" value={p.url} onChange={e => setPlan(i, { url: e.target.value })} placeholder="https://whop.com/checkout/plan_…" spellCheck={false} />
+              </Field>
+              {badUrl(p.url) && <small className="fd-bad">Use a full address that starts with https://</small>}
+              {badPlan(p) && <small className="fd-bad">An offered plan needs a name, a number of days and a price above zero.</small>}
+              <div className="fd-actions" style={{ marginTop: 14 }}><button className="fd-btn quiet sm" onClick={() => delPlan(i)}>Remove this plan</button></div>
+            </div>
+          );
+        })}
+        {f.plans.length < 6 && <button className="fd-btn ghost" onClick={addPlan}>Add a plan</button>}
+        <p className="fd-sub" style={{ marginTop: 16 }}>A price saved here only changes what visitors read. The amount charged is the price of the plan on Whop, so keep the two the same.</p>
+      </>
+    );
+
+    if (tab === "messages") return (
+      <>
+        <Head title="Messages & policy" lede="The words visitors read on the calculator. Plain text only.">{actions}</Head>
+        <div className="fd-card">
+          <div className="fd-card-head" style={{ marginBottom: 6 }}>
+            <div><h2 className="fd-h2">Announcement</h2><p className="fd-sub">One line at the top of every tool: a new tool, planned maintenance, a launch date.</p></div>
+            <Switch on={f.notice.on && !!f.notice.text.trim()} onChange={v => f.notice.text.trim() && set({ notice: { ...f.notice, on: v } })}>{f.notice.on && f.notice.text.trim() ? "Shown" : "Hidden"}</Switch>
+          </div>
+          <input className="fd-input" value={f.notice.text} maxLength={240} onChange={e => set({ notice: { text: e.target.value, on: e.target.value.trim() ? f.notice.on : false } })} placeholder="For example: A new geopolymer mix designer arrives in January." />
+        </div>
+        <div className="fd-card">
+          <div className="fd-card-head" style={{ marginBottom: 6 }}><div><h2 className="fd-h2">Pro texts</h2><p className="fd-sub">Shown above a Pro tool and in the About Pro window. An empty field goes back to the standard text.</p></div></div>
+          <div className="fd-saas-stack">
+            <Field label="Line above a Pro tool"><input className="fd-input" value={f.proNote} maxLength={240} onChange={e => set({ proNote: e.target.value })} /></Field>
+            <Field label="What Pro is"><textarea className="fd-input" value={f.about} maxLength={400} onChange={e => set({ about: e.target.value })} /></Field>
+            <Field label="Where subscriptions stand"><textarea className="fd-input" value={f.status} maxLength={400} onChange={e => set({ status: e.target.value })} /></Field>
+            <Field label="In development" hint="Leave empty to show nothing."><input className="fd-input" value={f.soon} maxLength={240} onChange={e => set({ soon: e.target.value })} /></Field>
+          </div>
+        </div>
+        <div className="fd-card">
+          <div className="fd-card-head" style={{ marginBottom: 6 }}><div><h2 className="fd-h2">Policy and support</h2><p className="fd-sub">Shown under the plans, where a visitor decides to subscribe.</p></div></div>
+          <div className="fd-saas-stack">
+            <Field label="Cancellation and refunds"><textarea className="fd-input" value={f.policy} maxLength={400} onChange={e => set({ policy: e.target.value })} /></Field>
+            <Field label="Support email" hint="Where a subscriber writes with a question.">
+              <input className="fd-input" value={f.support} maxLength={120} onChange={e => set({ support: e.target.value })} placeholder="hello@brialendowment.org" spellCheck={false} />
+            </Field>
+            {badEmail && <small className="fd-bad">This doesn't look like an email address.</small>}
+            <Field label="Where subscribers manage or cancel" hint="Whop's own page for a buyer's memberships.">
+              <input className="fd-input" value={f.manageUrl} onChange={e => set({ manageUrl: e.target.value })} placeholder="https://whop.com/@me/settings/memberships/" spellCheck={false} />
+            </Field>
+            {badUrl(f.manageUrl) && <small className="fd-bad">Use a full address that starts with https://</small>}
+          </div>
+        </div>
+      </>
+    );
+
+    if (tab === "billing") {
+      const linked = f.plans.filter(p => p.shown && p.url).length, offered = f.plans.filter(p => p.shown).length;
+      const steps = [
+        ["Tools sorted into free and Pro", true, `${shown.length - proCount} free, ${proCount} Pro`],
+        ["Plans and prices decided", offered > 0, offered ? `${offered} ${plural(offered, "plan", "plans")} offered` : "No plan offered"],
+        ["Plans created on Whop, checkout links pasted here", offered > 0 && linked === offered, `${linked} of ${offered} linked`],
+        ["Whop connected to the site (sign in, webhook, subscriber records)", false, "Not built yet"],
+        ["Pro tools locked to subscribers", false, "Open to everyone"],
+      ];
+      return (
+        <>
+          <Head title="Subscriptions" lede="Subscribers, renewals and cancellations, once Whop is connected." />
+          <div className="fd-card">
+            <div className="fd-card-head" style={{ marginBottom: 6 }}>
+              <div><h2 className="fd-h2">Whop is not connected yet</h2><p className="fd-sub">Nothing is being sold. Pro tools carry their label and stay open to everyone. When the connection is built, this page lists active subscribers, the next renewal of each, cancellations, and every event Whop sends.</p></div>
+              <span className="fd-tag warn"><i />Preview</span>
+            </div>
+            {steps.map(([label, done, note]) => (
+              <div key={label} className="fd-saas-row">
+                <b>{label}</b>
+                <span className="fd-sub" style={{ margin: 0 }}>{note}</span>
+                <span className={"fd-tag " + (done ? "ok" : "")}><i />{done ? "Done" : "To do"}</span>
+              </div>
+            ))}
+          </div>
+          <div className="fd-card">
+            <h2 className="fd-h2">Keys stay out of this page</h2>
+            <p className="fd-sub">Everything saved in this console is public, because the calculator reads it. The Whop API key and the webhook secret are stored only in Supabase (Edge Functions, Secrets), by you.</p>
+          </div>
+        </>
+      );
+    }
+
+    return (
+      <>
+        <Head title="Tools" lede="Choose which tools are free and which are Pro, and which are shown at all. The calculator follows as soon as you save.">{actions}</Head>
+        <div className="fd-card">
+          <div className="fd-card-head" style={{ marginBottom: 0 }}>
+            <div><h2 className="fd-h2">Pro tools are open to everyone</h2><p className="fd-sub">A Pro tool shows its label and a short notice. Locking Pro tools to subscribers becomes possible when Whop is connected (see Subscriptions).</p></div>
+            <span className="fd-tag warn"><i />Preview</span>
+          </div>
+        </div>
+        {Object.keys(reg.groups).map(a => (
+          <div key={a} className="fd-card">
+            <div className="fd-card-head" style={{ marginBottom: 4 }}><div><h2 className="fd-h2">{reg.groups[a].title}</h2><p className="fd-sub">From {reg.groups[a].book}</p></div></div>
+            {reg.tools.filter(t => t.app === a).map(t => {
+              const k = t.app + "-" + t.n, v = f.tools[k];
+              return (
+                <div key={k} className="fd-saas-row">
+                  <b style={v.hidden ? { opacity: 0.5 } : null}>{t.name}</b>
+                  <Seg items={[["free", "Free"], ["pro", "Pro"]]} value={v.pro ? "pro" : "free"} onChange={id => setTool(k, { pro: id === "pro" })} />
+                  <Switch on={!v.hidden} onChange={on => setTool(k, { hidden: !on })}>{v.hidden ? "Hidden" : "Shown"}</Switch>
+                </div>
+              );
+            })}
+          </div>
+        ))}
+        <p className="fd-sub">{shown.length} {plural(shown.length, "tool", "tools")} shown: {shown.length - proCount} free and {proCount} Pro. New tools arrive here when a book's module set is added to the calculator.</p>
+      </>
+    );
+  }
+
+  // ============================================================
   // ROOT
   // ============================================================
   function FounderDesk({ pillar, store, onBack, onExit, founderEmail, onLogout }) {
@@ -6501,6 +6696,16 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
     if (pillar === "security") {
       nav = [{ id: "security", label: "Security", icon: ICON.shield }];
       return <Shell store={store} pillarKey={pillar} meta={meta} nav={nav} active="security" onNav={setTab} onBack={onBack} onExit={onExit} founderEmail={founderEmail} onLogout={onLogout} noVisibility><SecurityView store={store} /></Shell>;
+    }
+    if (pillar === "saas") {
+      nav = [
+        { id: "tools", label: "Tools", icon: ICON.saas },
+        { id: "plans", label: "Plans & prices", icon: ICON.pay },
+        { id: "messages", label: "Messages & policy", icon: ICON.story },
+        { id: "billing", label: "Subscriptions", icon: ICON.users },
+      ];
+      const t = nav.some(n => n.id === tab) ? tab : "tools";
+      return <Shell store={store} pillarKey={pillar} meta={meta} nav={nav} active={t} onNav={setTab} onBack={onBack} onExit={onExit} founderEmail={founderEmail} onLogout={onLogout} noVisibility><SaasView store={store} tab={t} /></Shell>;
     }
     if (pillar === "email") {
       nav = [{ id: "email", label: "Email", icon: ICON.send }];

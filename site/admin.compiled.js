@@ -9040,6 +9040,11 @@ input[type=date].fd-input,input[type=time].fd-input{color-scheme:dark}
 .fd-site{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
 .fd-site .fd-card+.fd-card{margin-top:16px}
 .fd-site-prev{position:sticky;top:84px}
+.fd-saas-row{display:grid;grid-template-columns:minmax(0,1fr) auto 104px;gap:10px 18px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.fd-saas-row b{font-weight:600;font-size:14px}
+.fd-saas-plan{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:14px}
+.fd-saas-stack{display:grid;gap:14px}
+@media (max-width:640px){.fd-saas-row{grid-template-columns:minmax(0,1fr) auto}.fd-saas-row b{grid-column:1/-1}.fd-saas-plan{grid-template-columns:1fr}}
 .fd-crow{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:12px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .fd-crow:first-of-type{border-top:0}
 .fd-crow-l{display:flex;align-items:center;gap:10px;min-width:0}
@@ -9205,6 +9210,7 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
   ICON.email = ICON.contact;
   ICON.security = ICON.shield;
   ICON.impact = ICON.report;
+  ICON.saas = I(/* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("rect", { x: "5", y: "3", width: "14", height: "18", rx: "2" }), /* @__PURE__ */ React.createElement("path", { d: "M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01" })));
   function Modal({ title, sub, onClose, wide, xl, children }) {
     useEffect(() => {
       const k = (e) => {
@@ -9393,7 +9399,8 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
     treasury: { name: "Treasury", accent: "#7FC9A8", sub: "Money in and out of the endowment" },
     impact: { name: "Impact Report", accent: "#E2C98E", sub: "The yearly report to the world" },
     email: { name: "Email", accent: "#9FC3E2", sub: "Letters, receipts and reminders" },
-    security: { name: "Security", accent: "#C8B6F0", sub: "Two-step verification and activity" }
+    security: { name: "Security", accent: "#C8B6F0", sub: "Two-step verification and activity" },
+    saas: { name: "SaaS", accent: "#E9B872", sub: "The calculator: tools, plans and subscriptions" }
   };
   function GrantForm({ cfg, initial, onSave, onClose }) {
     const [f, setF] = useState(() => initial || { partner: cfg.partner || "", project: "", country: "", amount: "", units: "", note: "", date: today() });
@@ -12134,7 +12141,7 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
   }
   const GROUPS = [
     { id: "pillars", label: "Pillars", title: "Which pillar are you managing?", lede: "Each pillar of the endowment has its own console. Choose one to begin.", only: ["scholarships", "worship", "library", "foodland", "foodclothing", "water", "hospitals", "schools", "livestock", "infra", "transport", "venture"] },
-    { id: "office", label: "Foundation office", title: "Run the foundation.", lede: "The money, the yearly report, the email, security, the website and the records: the work that serves every pillar.", only: ["treasury", "impact", "email", "security", "site", "backup"] }
+    { id: "office", label: "Foundation office", title: "Run the foundation.", lede: "The money, the yearly report, the email, security, the calculator, the website and the records: the work that serves every pillar.", only: ["treasury", "impact", "email", "security", "saas", "site", "backup"] }
   ];
   function FounderHome(props) {
     useStyles();
@@ -12904,6 +12911,8 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
       ctx.ellipse(x, y - s * 0.9, s * 0.5, s * 0.12, 0, 0, Math.PI);
       ctx.fill();
       fx.fountains.push({ x, y: y - s * 0.95, s, rx, rY, by: y });
+      void ry;
+      void ryy;
     });
     fx.lamps = [];
     const obj = [];
@@ -13229,6 +13238,7 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
       archPath(ctx, a + 1.4, b - 1.4, s, t + 1.6, 900);
       ctx.stroke();
     });
+    void rings;
     for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {
       const x = s < 0 ? 412 + k * 19 : 788 - k * 19, w = 9;
       const cg = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
@@ -15037,6 +15047,74 @@ With gratitude,`, sign: true });
       setTimeout(load, 15e3);
     } }), prev && /* @__PURE__ */ React.createElement(Modal, { wide: true, title: prev.subject, sub: "From " + prev.from + " · sample data", onClose: () => setPrev(null) }, /* @__PURE__ */ React.createElement("iframe", { className: "fd-mprev", title: "Receipt email preview", sandbox: "", srcDoc: prev.html })));
   }
+  function SaasView({ store, tab }) {
+    const reg = store.calcRegistry ? store.calcRegistry() : { groups: {}, tools: [], defaults: {} };
+    const load = () => store.getSaasConfig();
+    const [f, setF] = useState(load);
+    const [saved, setSaved] = useState(() => JSON.stringify(load()));
+    const [busy, setBusy] = useState(false);
+    const [m, flash] = useFlash();
+    const dirty = JSON.stringify(f) !== saved;
+    useEffect(() => {
+      const h = (e) => {
+        if (dirty) {
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      };
+      window.addEventListener("beforeunload", h);
+      return () => window.removeEventListener("beforeunload", h);
+    }, [dirty]);
+    const set = (patch) => setF((p) => ({ ...p, ...patch }));
+    const setTool = (k, patch) => setF((p) => ({ ...p, tools: { ...p.tools, [k]: { ...p.tools[k], ...patch } } }));
+    const setPlan = (i, patch) => setF((p) => ({ ...p, plans: p.plans.map((x, j) => j === i ? { ...x, ...patch } : patch.best ? { ...x, best: false } : x) }));
+    const addPlan = () => setF((p) => ({ ...p, plans: [...p.plans, { id: "plan" + Date.now().toString(36), name: "", days: 30, price: 0, url: "", shown: false, best: false }] }));
+    const delPlan = (i) => setF((p) => ({ ...p, plans: p.plans.filter((_, j) => j !== i) }));
+    const badUrl = (u) => !!String(u || "").trim() && !/^https:\/\/\S+\.\S+/i.test(String(u).trim());
+    const badEmail = !!f.support.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.support.trim());
+    const badPlan = (p) => p.shown && (!String(p.name).trim() || !(Number(p.days) > 0) || !(Number(p.price) > 0));
+    const invalid = f.plans.some((p) => badUrl(p.url) || badPlan(p)) || badUrl(f.manageUrl) || badEmail;
+    const save = async () => {
+      setBusy(true);
+      try {
+        await store.saveSaasConfig(f);
+        const now = load();
+        setF(now);
+        setSaved(JSON.stringify(now));
+        flash("Saved. The calculator is updated.");
+      } catch (e) {
+        flash("Could not save. Check your connection and try again.", "err");
+      }
+      setBusy(false);
+    };
+    const keys = reg.tools.map((t) => t.app + "-" + t.n);
+    const shown = keys.filter((k) => !f.tools[k].hidden);
+    const proCount = shown.filter((k) => f.tools[k].pro).length;
+    const money2 = (n) => "$" + (Number(n) || 0).toFixed(2);
+    const perMonth = (p) => Number(p.days) > 0 && Number(p.price) > 0 ? Number(p.price) / Number(p.days) * 30 : 0;
+    const base = Math.max(0, ...f.plans.filter((p) => p.shown).map(perMonth));
+    const actions = /* @__PURE__ */ React.createElement(React.Fragment, null, dirty && /* @__PURE__ */ React.createElement("span", { className: "fd-tag warn" }, /* @__PURE__ */ React.createElement("i", null), "Unsaved changes"), /* @__PURE__ */ React.createElement(Flash, { m }), /* @__PURE__ */ React.createElement("a", { className: "fd-btn ghost", href: "/calculator", target: "_blank", rel: "noopener noreferrer" }, "Open the calculator ", ICON.ext), /* @__PURE__ */ React.createElement("button", { className: "fd-btn primary", disabled: !dirty || invalid || busy, onClick: save }, busy ? "Saving…" : "Save"));
+    if (tab === "plans") return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Head, { title: "Plans & prices", lede: "The subscription plans of Calculator Pro, in US dollars. Each plan renews by itself after its number of days until the subscriber cancels." }, actions), /* @__PURE__ */ React.createElement("div", { className: "fd-card" }, /* @__PURE__ */ React.createElement("div", { className: "fd-card-head", style: { marginBottom: 6 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { className: "fd-h2" }, f.showPrices ? "Prices are shown on the calculator" : "Prices are not shown yet"), /* @__PURE__ */ React.createElement("p", { className: "fd-sub" }, 'Visitors see the plans in the About Pro window. A Subscribe button appears on a plan only after Pro tools are locked; until then each plan reads "Opening soon".')), /* @__PURE__ */ React.createElement(Switch, { on: f.showPrices, onChange: (v) => set({ showPrices: v }) }, f.showPrices ? "Shown" : "Hidden"))), f.plans.map((p, i) => {
+      const pm = perMonth(p), off = base > 0 && pm > 0 ? Math.round((1 - pm / base) * 100) : 0;
+      return /* @__PURE__ */ React.createElement("div", { key: p.id, className: "fd-card" }, /* @__PURE__ */ React.createElement("div", { className: "fd-card-head" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { className: "fd-h2" }, p.name.trim() || "New plan", p.best && /* @__PURE__ */ React.createElement("span", { className: "fd-tag gold", style: { marginLeft: 10 } }, "Best value")), /* @__PURE__ */ React.createElement("p", { className: "fd-sub" }, pm > 0 ? `${money2(p.price)} every ${p.days} days, about ${money2(pm)} a month${off > 0 ? `, ${off}% less than the dearest plan` : ""}` : "Give the plan a name, a length and a price.")), /* @__PURE__ */ React.createElement("div", { className: "fd-actions" }, /* @__PURE__ */ React.createElement(Switch, { on: p.best, onChange: (v) => setPlan(i, { best: v }) }, "Best value"), /* @__PURE__ */ React.createElement(Switch, { on: p.shown, onChange: (v) => setPlan(i, { shown: v }) }, p.shown ? "Offered" : "Not offered"))), /* @__PURE__ */ React.createElement("div", { className: "fd-saas-plan" }, /* @__PURE__ */ React.createElement(Field, { label: "Name" }, /* @__PURE__ */ React.createElement("input", { className: "fd-input", value: p.name, maxLength: 40, onChange: (e) => setPlan(i, { name: e.target.value }), placeholder: "1 month" })), /* @__PURE__ */ React.createElement(Field, { label: "Renews every (days)" }, /* @__PURE__ */ React.createElement("input", { className: "fd-input", type: "number", min: "1", max: "3660", value: p.days, onChange: (e) => setPlan(i, { days: e.target.value === "" ? "" : Number(e.target.value) }) })), /* @__PURE__ */ React.createElement(Field, { label: "Price (USD)" }, /* @__PURE__ */ React.createElement("input", { className: "fd-input", type: "number", min: "0", step: "0.01", value: p.price, onChange: (e) => setPlan(i, { price: e.target.value === "" ? "" : Number(e.target.value) }) }))), /* @__PURE__ */ React.createElement(Field, { label: "Whop checkout link", hint: "The plan's checkout address from your Whop dashboard. Leave empty until the plan exists on Whop.", style: { marginTop: 14 } }, /* @__PURE__ */ React.createElement("input", { className: "fd-input", value: p.url, onChange: (e) => setPlan(i, { url: e.target.value }), placeholder: "https://whop.com/checkout/plan_…", spellCheck: false })), badUrl(p.url) && /* @__PURE__ */ React.createElement("small", { className: "fd-bad" }, "Use a full address that starts with https://"), badPlan(p) && /* @__PURE__ */ React.createElement("small", { className: "fd-bad" }, "An offered plan needs a name, a number of days and a price above zero."), /* @__PURE__ */ React.createElement("div", { className: "fd-actions", style: { marginTop: 14 } }, /* @__PURE__ */ React.createElement("button", { className: "fd-btn quiet sm", onClick: () => delPlan(i) }, "Remove this plan")));
+    }), f.plans.length < 6 && /* @__PURE__ */ React.createElement("button", { className: "fd-btn ghost", onClick: addPlan }, "Add a plan"), /* @__PURE__ */ React.createElement("p", { className: "fd-sub", style: { marginTop: 16 } }, "A price saved here only changes what visitors read. The amount charged is the price of the plan on Whop, so keep the two the same."));
+    if (tab === "messages") return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Head, { title: "Messages & policy", lede: "The words visitors read on the calculator. Plain text only." }, actions), /* @__PURE__ */ React.createElement("div", { className: "fd-card" }, /* @__PURE__ */ React.createElement("div", { className: "fd-card-head", style: { marginBottom: 6 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { className: "fd-h2" }, "Announcement"), /* @__PURE__ */ React.createElement("p", { className: "fd-sub" }, "One line at the top of every tool: a new tool, planned maintenance, a launch date.")), /* @__PURE__ */ React.createElement(Switch, { on: f.notice.on && !!f.notice.text.trim(), onChange: (v) => f.notice.text.trim() && set({ notice: { ...f.notice, on: v } }) }, f.notice.on && f.notice.text.trim() ? "Shown" : "Hidden")), /* @__PURE__ */ React.createElement("input", { className: "fd-input", value: f.notice.text, maxLength: 240, onChange: (e) => set({ notice: { text: e.target.value, on: e.target.value.trim() ? f.notice.on : false } }), placeholder: "For example: A new geopolymer mix designer arrives in January." })), /* @__PURE__ */ React.createElement("div", { className: "fd-card" }, /* @__PURE__ */ React.createElement("div", { className: "fd-card-head", style: { marginBottom: 6 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { className: "fd-h2" }, "Pro texts"), /* @__PURE__ */ React.createElement("p", { className: "fd-sub" }, "Shown above a Pro tool and in the About Pro window. An empty field goes back to the standard text."))), /* @__PURE__ */ React.createElement("div", { className: "fd-saas-stack" }, /* @__PURE__ */ React.createElement(Field, { label: "Line above a Pro tool" }, /* @__PURE__ */ React.createElement("input", { className: "fd-input", value: f.proNote, maxLength: 240, onChange: (e) => set({ proNote: e.target.value }) })), /* @__PURE__ */ React.createElement(Field, { label: "What Pro is" }, /* @__PURE__ */ React.createElement("textarea", { className: "fd-input", value: f.about, maxLength: 400, onChange: (e) => set({ about: e.target.value }) })), /* @__PURE__ */ React.createElement(Field, { label: "Where subscriptions stand" }, /* @__PURE__ */ React.createElement("textarea", { className: "fd-input", value: f.status, maxLength: 400, onChange: (e) => set({ status: e.target.value }) })), /* @__PURE__ */ React.createElement(Field, { label: "In development", hint: "Leave empty to show nothing." }, /* @__PURE__ */ React.createElement("input", { className: "fd-input", value: f.soon, maxLength: 240, onChange: (e) => set({ soon: e.target.value }) })))), /* @__PURE__ */ React.createElement("div", { className: "fd-card" }, /* @__PURE__ */ React.createElement("div", { className: "fd-card-head", style: { marginBottom: 6 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { className: "fd-h2" }, "Policy and support"), /* @__PURE__ */ React.createElement("p", { className: "fd-sub" }, "Shown under the plans, where a visitor decides to subscribe."))), /* @__PURE__ */ React.createElement("div", { className: "fd-saas-stack" }, /* @__PURE__ */ React.createElement(Field, { label: "Cancellation and refunds" }, /* @__PURE__ */ React.createElement("textarea", { className: "fd-input", value: f.policy, maxLength: 400, onChange: (e) => set({ policy: e.target.value }) })), /* @__PURE__ */ React.createElement(Field, { label: "Support email", hint: "Where a subscriber writes with a question." }, /* @__PURE__ */ React.createElement("input", { className: "fd-input", value: f.support, maxLength: 120, onChange: (e) => set({ support: e.target.value }), placeholder: "hello@brialendowment.org", spellCheck: false })), badEmail && /* @__PURE__ */ React.createElement("small", { className: "fd-bad" }, "This doesn't look like an email address."), /* @__PURE__ */ React.createElement(Field, { label: "Where subscribers manage or cancel", hint: "Whop's own page for a buyer's memberships." }, /* @__PURE__ */ React.createElement("input", { className: "fd-input", value: f.manageUrl, onChange: (e) => set({ manageUrl: e.target.value }), placeholder: "https://whop.com/@me/settings/memberships/", spellCheck: false })), badUrl(f.manageUrl) && /* @__PURE__ */ React.createElement("small", { className: "fd-bad" }, "Use a full address that starts with https://"))));
+    if (tab === "billing") {
+      const linked = f.plans.filter((p) => p.shown && p.url).length, offered = f.plans.filter((p) => p.shown).length;
+      const steps = [
+        ["Tools sorted into free and Pro", true, `${shown.length - proCount} free, ${proCount} Pro`],
+        ["Plans and prices decided", offered > 0, offered ? `${offered} ${plural(offered, "plan", "plans")} offered` : "No plan offered"],
+        ["Plans created on Whop, checkout links pasted here", offered > 0 && linked === offered, `${linked} of ${offered} linked`],
+        ["Whop connected to the site (sign in, webhook, subscriber records)", false, "Not built yet"],
+        ["Pro tools locked to subscribers", false, "Open to everyone"]
+      ];
+      return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Head, { title: "Subscriptions", lede: "Subscribers, renewals and cancellations, once Whop is connected." }), /* @__PURE__ */ React.createElement("div", { className: "fd-card" }, /* @__PURE__ */ React.createElement("div", { className: "fd-card-head", style: { marginBottom: 6 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { className: "fd-h2" }, "Whop is not connected yet"), /* @__PURE__ */ React.createElement("p", { className: "fd-sub" }, "Nothing is being sold. Pro tools carry their label and stay open to everyone. When the connection is built, this page lists active subscribers, the next renewal of each, cancellations, and every event Whop sends.")), /* @__PURE__ */ React.createElement("span", { className: "fd-tag warn" }, /* @__PURE__ */ React.createElement("i", null), "Preview")), steps.map(([label, done, note]) => /* @__PURE__ */ React.createElement("div", { key: label, className: "fd-saas-row" }, /* @__PURE__ */ React.createElement("b", null, label), /* @__PURE__ */ React.createElement("span", { className: "fd-sub", style: { margin: 0 } }, note), /* @__PURE__ */ React.createElement("span", { className: "fd-tag " + (done ? "ok" : "") }, /* @__PURE__ */ React.createElement("i", null), done ? "Done" : "To do")))), /* @__PURE__ */ React.createElement("div", { className: "fd-card" }, /* @__PURE__ */ React.createElement("h2", { className: "fd-h2" }, "Keys stay out of this page"), /* @__PURE__ */ React.createElement("p", { className: "fd-sub" }, "Everything saved in this console is public, because the calculator reads it. The Whop API key and the webhook secret are stored only in Supabase (Edge Functions, Secrets), by you.")));
+    }
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Head, { title: "Tools", lede: "Choose which tools are free and which are Pro, and which are shown at all. The calculator follows as soon as you save." }, actions), /* @__PURE__ */ React.createElement("div", { className: "fd-card" }, /* @__PURE__ */ React.createElement("div", { className: "fd-card-head", style: { marginBottom: 0 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { className: "fd-h2" }, "Pro tools are open to everyone"), /* @__PURE__ */ React.createElement("p", { className: "fd-sub" }, "A Pro tool shows its label and a short notice. Locking Pro tools to subscribers becomes possible when Whop is connected (see Subscriptions).")), /* @__PURE__ */ React.createElement("span", { className: "fd-tag warn" }, /* @__PURE__ */ React.createElement("i", null), "Preview"))), Object.keys(reg.groups).map((a) => /* @__PURE__ */ React.createElement("div", { key: a, className: "fd-card" }, /* @__PURE__ */ React.createElement("div", { className: "fd-card-head", style: { marginBottom: 4 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { className: "fd-h2" }, reg.groups[a].title), /* @__PURE__ */ React.createElement("p", { className: "fd-sub" }, "From ", reg.groups[a].book))), reg.tools.filter((t) => t.app === a).map((t) => {
+      const k = t.app + "-" + t.n, v = f.tools[k];
+      return /* @__PURE__ */ React.createElement("div", { key: k, className: "fd-saas-row" }, /* @__PURE__ */ React.createElement("b", { style: v.hidden ? { opacity: 0.5 } : null }, t.name), /* @__PURE__ */ React.createElement(Seg, { items: [["free", "Free"], ["pro", "Pro"]], value: v.pro ? "pro" : "free", onChange: (id) => setTool(k, { pro: id === "pro" }) }), /* @__PURE__ */ React.createElement(Switch, { on: !v.hidden, onChange: (on) => setTool(k, { hidden: !on }) }, v.hidden ? "Hidden" : "Shown"));
+    }))), /* @__PURE__ */ React.createElement("p", { className: "fd-sub" }, shown.length, " ", plural(shown.length, "tool", "tools"), " shown: ", shown.length - proCount, " free and ", proCount, " Pro. New tools arrive here when a book's module set is added to the calculator."));
+  }
   function FounderDesk({ pillar, store, onBack, onExit, founderEmail, onLogout }) {
     useStyles();
     const key = "fd-tab-" + pillar;
@@ -15128,6 +15206,16 @@ With gratitude,`, sign: true });
     if (pillar === "security") {
       nav = [{ id: "security", label: "Security", icon: ICON.shield }];
       return /* @__PURE__ */ React.createElement(Shell, { store, pillarKey: pillar, meta, nav, active: "security", onNav: setTab, onBack, onExit, founderEmail, onLogout, noVisibility: true }, /* @__PURE__ */ React.createElement(SecurityView, { store }));
+    }
+    if (pillar === "saas") {
+      nav = [
+        { id: "tools", label: "Tools", icon: ICON.saas },
+        { id: "plans", label: "Plans & prices", icon: ICON.pay },
+        { id: "messages", label: "Messages & policy", icon: ICON.story },
+        { id: "billing", label: "Subscriptions", icon: ICON.users }
+      ];
+      const t2 = nav.some((n) => n.id === tab) ? tab : "tools";
+      return /* @__PURE__ */ React.createElement(Shell, { store, pillarKey: pillar, meta, nav, active: t2, onNav: setTab, onBack, onExit, founderEmail, onLogout, noVisibility: true }, /* @__PURE__ */ React.createElement(SaasView, { store, tab: t2 }));
     }
     if (pillar === "email") {
       nav = [{ id: "email", label: "Email", icon: ICON.send }];
@@ -15442,6 +15530,14 @@ const PillarChooser = ({
     meta: (n => n + " product" + (n === 1 ? "" : "s") + " shown")(store && store.getPillarContent ? (store.getPillarContent("venture").products || []).filter(p => p && p.shown).length : 0),
     icon: /*#__PURE__*/React.createElement("svg", { viewBox: "0 0 64 64", width: "52", height: "52", fill: "none", stroke: "currentColor", strokeWidth: "1.1" }, /*#__PURE__*/React.createElement("path", { d: "M14 22 H50 L47 52 Q46.6 55 43.6 55 H20.4 Q17.4 55 17 52 Z" }), /*#__PURE__*/React.createElement("path", { d: "M24 22 V17 Q24 9 32 9 Q40 9 40 17 V22" }), /*#__PURE__*/React.createElement("path", { d: "M25 37 L30 42 L39 32" }))
   }, {
+    id: "saas",
+    label: "SaaS",
+    sub: "Calculator & Pro",
+    accent: "#E9B872",
+    d: "The Geopolymer & Concrete Calculator as a service: which tools are free or Pro, the plans and prices, the words visitors read, and the subscriptions.",
+    meta: (() => { if (!(store && store.getSaasConfig)) return ""; const t = store.getSaasConfig().tools, k = Object.keys(t).filter(x => !t[x].hidden), p = k.filter(x => t[x].pro).length; return (k.length - p) + " free, " + p + " Pro tools"; })(),
+    icon: /*#__PURE__*/React.createElement("svg", { viewBox: "0 0 64 64", width: "52", height: "52", fill: "none", stroke: "currentColor", strokeWidth: "1.1" }, /*#__PURE__*/React.createElement("rect", { x: "14", y: "8", width: "36", height: "48", rx: "3" }), /*#__PURE__*/React.createElement("path", { d: "M21 16 H43 V25 H21 Z" }), /*#__PURE__*/React.createElement("path", { d: "M22 34 h4 M30 34 h4 M38 34 h4 M22 42 h4 M30 42 h4 M38 42 h4 M22 50 h4 M30 50 h12" }))
+  }, {
     id: "site",
     label: "Site Settings",
     sub: "Contact & social",
@@ -15548,7 +15644,7 @@ const PillarChooser = ({
     style: {
       color: c.accent
     }
-  }, c.icon), store && store.getPillarActive && c.id !== "backup" && c.id !== "site" && c.id !== "treasury" && c.id !== "impact" && c.id !== "email" && c.id !== "security" ? (o => /*#__PURE__*/React.createElement("span", {
+  }, c.icon), store && store.getPillarActive && c.id !== "backup" && c.id !== "site" && c.id !== "treasury" && c.id !== "impact" && c.id !== "email" && c.id !== "security" && c.id !== "saas" ? (o => /*#__PURE__*/React.createElement("span", {
     role: "switch",
     "aria-checked": o,
     title: o ? "Live on the public site. Click to deactivate" : "Shown as coming soon. Click to activate",

@@ -1,0 +1,35 @@
+{
+  "groups": {
+    "cti": { "label": "Concrete", "title": "Concrete mix design", "book": "Concrete Technology Illustrated" },
+    "gpc": { "label": "Geopolymer", "title": "Geopolymer concrete", "book": "Alternative Materials for Geopolymer Concrete" }
+  },
+  "tools": [
+    { "app": "cti", "n": 1, "name": "Required strength", "pro": false },
+    { "app": "cti", "n": 2, "name": "ACI mix design", "pro": false },
+    { "app": "cti", "n": 3, "name": "BRE (DoE) mix design", "pro": true },
+    { "app": "cti", "n": 4, "name": "Moisture correction", "pro": false },
+    { "app": "cti", "n": 5, "name": "EN 206 checks", "pro": true },
+    { "app": "gpc", "n": 1, "name": "Na⁺ and NaOH", "pro": false },
+    { "app": "gpc", "n": 2, "name": "Silicate and Ms", "pro": true },
+    { "app": "gpc", "n": 3, "name": "Oxides to molar ratios", "pro": true },
+    { "app": "gpc", "n": 4, "name": "Batch to m³ and yd³", "pro": false },
+    { "app": "gpc", "n": 5, "name": "CO₂ per m³", "pro": true }
+  ],
+  "defaults": {
+    "showPrices": false,
+    "plans": [
+      { "id": "p30", "name": "1 month", "days": 30, "price": 4.99, "url": "", "shown": true, "best": false },
+      { "id": "p90", "name": "3 months", "days": 90, "price": 12.99, "url": "", "shown": true, "best": false },
+      { "id": "p180", "name": "6 months", "days": 180, "price": 23.99, "url": "", "shown": true, "best": false },
+      { "id": "p365", "name": "1 year", "days": 365, "price": 39.99, "url": "", "shown": true, "best": true }
+    ],
+    "notice": { "on": false, "text": "" },
+    "proNote": "This is a Pro tool. It is open to everyone while subscriptions are being set up.",
+    "about": "Pro tools take the longer calculations of the books and work them step by step, with every number shown.",
+    "status": "They are open to everyone for now. Subscriptions open soon, and every subscription supports the work of The Brial Endowment.",
+    "soon": "In development: a step by step geopolymer mix designer, from target strength to trial batch.",
+    "policy": "Cancel any time. Your access continues until the end of the period you paid for. Payments are not refunded.",
+    "support": "hello@brialendowment.org",
+    "manageUrl": "https://whop.com/@me/settings/memberships/"
+  }
+}

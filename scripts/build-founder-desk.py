@@ -88,6 +88,14 @@ SECURITY_TILE = ("  }, {\n    id: \"security\",\n    label: \"Security\",\n    s
     "    icon: /*#__PURE__*/React.createElement(\"svg\", { viewBox: \"0 0 64 64\", width: \"52\", height: \"52\", fill: \"none\", stroke: \"currentColor\", strokeWidth: \"1.1\" }, "
     "/*#__PURE__*/React.createElement(\"path\", { d: \"M32 8 L52 16 V30 C52 42 43 52 32 56 C21 52 12 42 12 30 V16 Z\" }), "
     "/*#__PURE__*/React.createElement(\"path\", { d: \"M24 32 L30 38 L41 26\" }))\n")
+# SaaS tile (Foundation office): the calculator as a service (tools, plans, messages, subscriptions)
+SAAS_TILE = ("  }, {\n    id: \"saas\",\n    label: \"SaaS\",\n    sub: \"Calculator & Pro\",\n    accent: \"#E9B872\",\n"
+    "    d: \"The Geopolymer & Concrete Calculator as a service: which tools are free or Pro, the plans and prices, the words visitors read, and the subscriptions.\",\n"
+    "    meta: (() => { if (!(store && store.getSaasConfig)) return \"\"; const t = store.getSaasConfig().tools, k = Object.keys(t).filter(x => !t[x].hidden), p = k.filter(x => t[x].pro).length; return (k.length - p) + \" free, \" + p + \" Pro tools\"; })(),\n"
+    "    icon: /*#__PURE__*/React.createElement(\"svg\", { viewBox: \"0 0 64 64\", width: \"52\", height: \"52\", fill: \"none\", stroke: \"currentColor\", strokeWidth: \"1.1\" }, "
+    "/*#__PURE__*/React.createElement(\"rect\", { x: \"14\", y: \"8\", width: \"36\", height: \"48\", rx: \"3\" }), "
+    "/*#__PURE__*/React.createElement(\"path\", { d: \"M21 16 H43 V25 H21 Z\" }), "
+    "/*#__PURE__*/React.createElement(\"path\", { d: \"M22 34 h4 M30 34 h4 M38 34 h4 M22 42 h4 M30 42 h4 M38 42 h4 M22 50 h4 M30 50 h12\" }))\n")
 # Transportation tile (Pillars): the enterprise pillar, go2rent contributions
 TRANSPORT_TILE = ("  }, {\n    id: \"transport\",\n    label: \"Transportation\",\n    sub: \"Transportasi\",\n    accent: \"#E8834A\",\n"
     "    d: \"The enterprise pillar. Record what you give the endowment from your go2rent returns, and curate the public Transportation page and its Rent with go2rent button.\",\n"
@@ -123,7 +131,7 @@ GATE_PATCHES = [
 READY_OLD = "store.getFounderSession().then(s => {"
 READY_NEW = "(store.founderReady ? store.founderReady() : store.getFounderSession()).then(s => {"
 # Tiles that are offices, not pillars: no public on/off switch
-NOT_PILLARS = ["backup", "site", "treasury", "impact", "email", "security"]
+NOT_PILLARS = ["backup", "site", "treasury", "impact", "email", "security", "saas"]
 TOGGLE_RE = re.compile(r'store && store\.getPillarActive && (?:c\.id !== "[a-z]+"(?: && )?)+ \? ')
 TREASURY_ANCHOR = "  }, {\n    id: \"site\",\n"
 TREASURY_TILE = ("  }, {\n    id: \"treasury\",\n    label: \"Treasury\",\n    sub: \"Money in & out\",\n    accent: \"#7FC9A8\",\n"
@@ -188,6 +196,9 @@ def inject(code):
     if "id: \"security\",\n    label: \"Security\"," not in s:
         assert s.count(TREASURY_ANCHOR) == 1, "security tile anchor not found"
         s = s.replace(TREASURY_ANCHOR, SECURITY_TILE + TREASURY_ANCHOR)
+    if "id: \"saas\"," not in s:
+        assert s.count(TREASURY_ANCHOR) == 1, "saas tile anchor not found"
+        s = s.replace(TREASURY_ANCHOR, SAAS_TILE + TREASURY_ANCHOR)
     for a, z in GATE_PATCHES:
         if z not in s:
             assert s.count(a) == 1, "gate patch anchor not found: " + a[:50]
