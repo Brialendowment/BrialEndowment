@@ -60,7 +60,50 @@ const FeaturedBook = ({ book }) => {
           book.tool.desc ? /*#__PURE__*/React.createElement("div", { style: { fontFamily: "'Manrope', sans-serif", fontSize: 13.5, lineHeight: 1.55, fontWeight: 300, color: "rgba(232,228,220,0.72)", marginTop: 4 } }, book.tool.desc) : null),
         /*#__PURE__*/React.createElement("span", { style: { fontFamily: "'Manrope', sans-serif", fontSize: 12.5, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase", color: "#131A33", background: `linear-gradient(120deg, #EAD9A8, ${acc} 55%, #B08F4C)`, padding: "14px 22px", whiteSpace: "nowrap" } }, "Open the calculator →")) : null));
 };
+// ---------- The free calculator: a showcase of its own, above the books ----------
+const CALC_TABS = ["Required strength", "ACI mix", "BRE (DoE) mix", "Moisture correction", "EN 206 checks"];
+const CALC_STEPS = [
+  ["Modification factor for the number of tests", ["k = 1.06 for n = 22 (Table 6.1)", "ks = 1.06 \u00D7 3.6 = 3.82 MPa"]],
+  ["Equation 6.1", ["f\u2032cr = 35 + 1.34 \u00D7 3.82 = 40.1 MPa"]],
+  ["Equation 6.2", ["f\u2032cr = 35 + 2.33 \u00D7 3.82 \u2212 3.5 = 40.4 MPa"]],
+  ["Required average strength", ["The larger value governs: f\u2032cr = 40.4 MPa"]]
+];
+const CalculatorShowcase = () => {
+  const h = React.createElement, gold = "#C9A961";
+  const mono = { fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.2em", textTransform: "uppercase" };
+  return h("section", { "aria-label": "CTI Mix Design Calculator", className: "be-calc", style: { position: "relative", margin: "44px 0 26px", padding: 1, background: "linear-gradient(135deg, #EAD9A8, rgba(201,169,97,0.35) 38%, rgba(201,169,97,0.12) 62%, #C9A961)", boxShadow: "0 44px 90px -44px rgba(201,169,97,0.55)" } },
+    h("style", null, ".be-calc-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);align-items:center}.be-calc-cta{transition:transform .25s,box-shadow .25s}.be-calc-cta:hover{transform:translateY(-2px);box-shadow:0 26px 54px -20px rgba(201,169,97,.75)}.be-calc-cta:focus-visible,.be-calc-sheet:focus-visible{outline:2px solid #EAD9A8;outline-offset:4px}.be-calc-sheet{transition:transform .35s}.be-calc-sheet:hover{transform:translateY(-3px)}@media (max-width:900px){.be-calc-grid{grid-template-columns:minmax(0,1fr)}.be-calc-sheet{transform:none!important}}@media (prefers-reduced-motion:reduce){.be-calc-cta,.be-calc-sheet{transition:none}}"),
+    h("div", { style: { position: "relative", overflow: "hidden", background: "radial-gradient(110% 120% at 100% 0%, #1B3157 0%, #0D1E38 46%, #091427 100%)", padding: "clamp(26px, 4.4vw, 56px)" } },
+      // faint drawing grid, as on an engineer's calculation sheet
+      h("div", { "aria-hidden": "true", style: { position: "absolute", inset: 0, opacity: 0.5, pointerEvents: "none", backgroundImage: "linear-gradient(rgba(201,169,97,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(201,169,97,0.07) 1px, transparent 1px)", backgroundSize: "28px 28px", WebkitMaskImage: "linear-gradient(100deg, transparent 30%, #000 100%)", maskImage: "linear-gradient(100deg, transparent 30%, #000 100%)" } }),
+      h("div", { className: "be-calc-grid", style: { position: "relative" } },
+        h("div", null,
+          h("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 } },
+            h("span", { style: { ...mono, fontSize: 11, color: "#0A1628", background: "linear-gradient(120deg, #EAD9A8, #C9A961 55%, #B08F4C)", padding: "6px 12px" } }, "Free tool"),
+            h("span", { style: { ...mono, fontSize: 11, color: gold, border: "1px solid rgba(201,169,97,0.4)", padding: "5px 10px" } }, "Works in your browser")),
+          h("h2", { style: { fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(36px, 4.6vw, 60px)", fontWeight: 400, lineHeight: 1.02, letterSpacing: "-0.02em", color: "#E8E4DC", margin: "22px 0 0" } }, "CTI Mix Design ", h("em", { style: { fontStyle: "italic", color: gold } }, "Calculator")),
+          h("p", { style: { fontFamily: "'Manrope', sans-serif", fontSize: 16, lineHeight: 1.7, fontWeight: 300, color: "rgba(232,228,220,0.78)", margin: "18px 0 0", maxWidth: 520 } }, "Design a concrete mix and see every step of the working. The calculator follows the methods, tables and rounding of Concrete Technology Illustrated, so you can check the book\u2019s worked examples or try your own numbers."),
+          h("ol", { style: { listStyle: "none", padding: 0, margin: "24px 0 0", display: "flex", flexWrap: "wrap", gap: 8, maxWidth: 540 } }, CALC_TABS.map((t, i) => h("li", { key: t, style: { display: "inline-flex", alignItems: "center", gap: 9, padding: "7px 12px 7px 8px", border: "1px solid rgba(201,169,97,0.28)", background: "rgba(10,22,40,0.45)", fontFamily: "'Manrope', sans-serif", fontSize: 13, color: "rgba(232,228,220,0.88)" } },
+            h("span", { "aria-hidden": "true", style: { display: "inline-flex", alignItems: "center", justifyContent: "center", width: 20, height: 20, borderRadius: "50%", border: "1px solid " + gold, color: gold, fontFamily: "'JetBrains Mono', monospace", fontSize: 10.5 } }, String(i + 1)), t))),
+          h("a", { href: "/calculator", className: "be-calc-cta", style: { display: "inline-flex", alignItems: "center", gap: 14, marginTop: 30, padding: "18px 32px", background: "linear-gradient(120deg, #EAD9A8, #C9A961 55%, #B08F4C)", color: "#131A33", textDecoration: "none", fontFamily: "'Manrope', sans-serif", fontSize: 13, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase", boxShadow: "0 20px 44px -20px rgba(201,169,97,0.6)" } }, "Open the calculator", h("span", { "aria-hidden": "true", style: { fontFamily: "serif", fontSize: 22, fontWeight: 300 } }, "→")),
+          h("div", { style: { fontFamily: "'Manrope', sans-serif", fontSize: 12.5, lineHeight: 1.5, fontStyle: "italic", color: "rgba(232,228,220,0.6)", marginTop: 16 } }, "SI and US units. No account needed.")),
+        // a worked result, set out the way the calculator shows it
+        h("a", { href: "/calculator", className: "be-calc-sheet", "aria-label": "Open the calculator: example of a required average strength result", style: { display: "block", textDecoration: "none", background: "#0A1730", border: "1px solid rgba(201,169,97,0.35)", boxShadow: "0 40px 70px -34px rgba(0,0,0,0.9), 14px 16px 0 -6px rgba(201,169,97,0.10)", padding: "clamp(18px, 2.4vw, 28px)", transform: "perspective(1400px) rotateY(-4deg)", transformOrigin: "right center" } },
+          h("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 14, paddingBottom: 16, borderBottom: "1px solid rgba(201,169,97,0.2)" } },
+            h("div", null,
+              h("div", { style: { ...mono, fontSize: 9.5, letterSpacing: "0.18em", color: "rgba(232,228,220,0.6)" } }, "Required average strength"),
+              h("div", { style: { fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(40px, 4.4vw, 56px)", lineHeight: 1, color: gold, marginTop: 8 } }, "40.4", h("span", { style: { fontSize: "0.42em", marginLeft: 8, color: "#E8E4DC" } }, "MPa"))),
+            h("div", { style: { fontFamily: "'JetBrains Mono', monospace", fontSize: 11, lineHeight: 1.7, color: "rgba(232,228,220,0.62)", textAlign: "right" } }, "f\u2032c = 35 MPa", h("br"), "s = 3.6 MPa", h("br"), "n = 22 tests")),
+          h("ol", { style: { listStyle: "none", padding: 0, margin: "16px 0 0", display: "grid", gap: 12 } }, CALC_STEPS.map(([title, lines], i) => h("li", { key: i, style: { display: "grid", gridTemplateColumns: "24px minmax(0, 1fr)", gap: 12 } },
+            h("span", { "aria-hidden": "true", style: { display: "inline-flex", alignItems: "center", justifyContent: "center", width: 24, height: 24, borderRadius: "50%", border: "1px solid " + gold, color: gold, fontFamily: "'JetBrains Mono', monospace", fontSize: 11 } }, String(i + 1)),
+            h("div", null,
+              h("div", { style: { fontFamily: "'Manrope', sans-serif", fontSize: 13.5, fontWeight: 600, color: "#E8E4DC", lineHeight: 1.5 } }, title),
+              lines.map((ln, j) => h("div", { key: j, style: { fontFamily: "'JetBrains Mono', monospace", fontSize: 11.5, lineHeight: 1.6, color: i === CALC_STEPS.length - 1 ? "#EAD9A8" : "rgba(232,228,220,0.8)", background: "rgba(4,10,22,0.7)", borderLeft: "2px solid rgba(201,169,97,0.55)", padding: "5px 10px", marginTop: 5, overflowWrap: "anywhere" } }, ln)))))),
+          h("div", { style: { ...mono, fontSize: 9.5, letterSpacing: "0.16em", color: "rgba(232,228,220,0.5)", marginTop: 16 } }, "Worked example from the calculator")))));
+};
 // ---------- Real cover image ----------
+// A book photographed on a square background fills the whole column; an upright cover keeps its 220px.
+const isSquare = book => /^\s*1\s*\/\s*1\s*$/.test(String((book && book.coverRatio) || ""));
 const BookCover = ({
   book
 }) => /*#__PURE__*/React.createElement("a", {
@@ -70,9 +113,10 @@ const BookCover = ({
   style: {
     display: "block",
     position: "relative",
-    width: 220,
-    flexShrink: 0,
-    aspectRatio: "1 / 1.414",
+    width: "100%",
+    maxWidth: isSquare(book) ? 280 : 220,
+    margin: "0 auto",
+    aspectRatio: book.coverRatio || "1 / 1.414",
     border: `1px solid ${book.accent || "#C9A961"}55`,
     boxShadow: "0 30px 60px -25px rgba(0,0,0,0.7)",
     overflow: "hidden",
@@ -113,7 +157,7 @@ const EBookSection = ({
 }) => /*#__PURE__*/React.createElement("div", {
   style: {
     display: "grid",
-    gridTemplateColumns: "220px 1fr",
+    gridTemplateColumns: "280px 1fr",
     gap: 44,
     padding: "48px 0",
     borderTop: index === 0 ? "none" : "1px solid rgba(201,169,97,0.14)",
@@ -370,7 +414,7 @@ const EBooksPage = ({
       color: "rgba(232,228,220,0.72)",
       margin: 0
     }
-  }, "Illustrated engineering references and complete scholarship guides, in English, Bahasa Indonesia and Fran\xE7ais. Every purchase supports the mission of The Brial Endowment."), (() => { const S = window.BrialStore; const parts = S && S.getLibraryPartners ? S.getLibraryPartners().filter(x => x.shown !== false) : []; if (parts.length) return /*#__PURE__*/React.createElement("div", { style: { marginTop: 30 } }, /*#__PURE__*/React.createElement("div", { style: { fontFamily: "'JetBrains Mono', monospace", fontSize: 11, letterSpacing: "0.22em", textTransform: "uppercase", color: "#C9A961", marginBottom: 12 } }, "Find all our books on"), /*#__PURE__*/React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 10 } }, parts.map((x, i) => partnerChip(x, x.link, i)))); const libLink = S?.getPillarLink?.("library") || ""; const libHidden = S?.getPillarLinkHidden?.("library") || false; return libLink && !libHidden ? /*#__PURE__*/React.createElement("a", { href: libLink, target: "_blank", rel: "noopener noreferrer", style: { display: "inline-flex", alignItems: "center", gap: 12, marginTop: 30, padding: "16px 30px", background: "linear-gradient(120deg, #EAD9A8, #C9A961 55%, #B08F4C)", color: "#131A33", textDecoration: "none", fontFamily: "'Manrope', sans-serif", fontSize: 12.5, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase" } }, "View all books in our library \u2197") : null; })()), /*#__PURE__*/React.createElement("div", {
+  }, "Illustrated engineering references and complete scholarship guides, in English, Bahasa Indonesia and Fran\xE7ais. Every purchase supports the mission of The Brial Endowment."), (() => { const S = window.BrialStore; const parts = S && S.getLibraryPartners ? S.getLibraryPartners().filter(x => x.shown !== false) : []; if (parts.length) return /*#__PURE__*/React.createElement("div", { style: { marginTop: 30 } }, /*#__PURE__*/React.createElement("div", { style: { fontFamily: "'JetBrains Mono', monospace", fontSize: 11, letterSpacing: "0.22em", textTransform: "uppercase", color: "#C9A961", marginBottom: 12 } }, "Find all our books on"), /*#__PURE__*/React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 10 } }, parts.map((x, i) => partnerChip(x, x.link, i)))); const libLink = S?.getPillarLink?.("library") || ""; const libHidden = S?.getPillarLinkHidden?.("library") || false; return libLink && !libHidden ? /*#__PURE__*/React.createElement("a", { href: libLink, target: "_blank", rel: "noopener noreferrer", style: { display: "inline-flex", alignItems: "center", gap: 12, marginTop: 30, padding: "16px 30px", background: "linear-gradient(120deg, #EAD9A8, #C9A961 55%, #B08F4C)", color: "#131A33", textDecoration: "none", fontFamily: "'Manrope', sans-serif", fontSize: 12.5, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase" } }, "View all books in our library \u2197") : null; })()), /*#__PURE__*/React.createElement(CalculatorShowcase, null), /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 30
     }
