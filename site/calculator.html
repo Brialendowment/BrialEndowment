@@ -690,6 +690,8 @@ const read = (box, k) => { try { const v = box.getItem(k); if (v != null) return
 const q = new URLSearchParams(location.search);
 if (q.get('lock') === '1') keep(sessionStorage, 'be-calc-lock', '1'); else if (q.get('lock') === '0') keep(sessionStorage, 'be-calc-lock', null);
 const TEST_LOCK = read(sessionStorage, 'be-calc-lock') === '1';
+// Whop sends a buyer back here after checkout (the product's checkout redirect ends in ?paid=1)
+const PAID = q.get('paid') === '1' || q.get('checkout_status') === 'success';
 let TOOLS = [], CFG = null, current = null, ME = { signedIn: false, active: false }, busy = false, note = '';
 const find = k => TOOLS.find(t => key(t) === k);
 const locked = () => TEST_LOCK || CFG.access === 'locked';
@@ -769,7 +771,7 @@ function fineInto(box) {
 function wall(t) {
   $('pw-title').textContent = t.name;
   $('pw-text').textContent = ME.signedIn ? 'You are signed in, but this Whop account has no active Calculator Pro subscription. If you have just subscribed, check again in a moment.'
-    : 'This tool is part of Calculator Pro. Subscribe to open it, or sign in if you already subscribe.';
+    : 'This tool is part of Calculator Pro. Subscribe to open it. Already subscribed? Sign in with the Whop account you paid with, on any device, and it opens without paying again.';
   plansInto($('pw-plans'));
   $('pw-signin').hidden = ME.signedIn; $('pw-check').hidden = !ME.signedIn;
   $('pw-signin').disabled = $('pw-check').disabled = busy;
@@ -839,15 +841,15 @@ function refresh() { account(); if (current) sync(find(key(current)) || current)
 const call = (action, extra) => fetch(BASE + '/functions/v1/be-calc', { method: 'POST', headers: HEAD, body: JSON.stringify(Object.assign({ action }, extra || {})) })
   .then(r => r.json().then(j => (r.ok ? j : Promise.reject(j))));
 const rand = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return btoa(String.fromCharCode.apply(null, a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
-async function signIn() {
-  if (busy) return; busy = true; note = ''; refresh();
+async function signIn(paid) {
+  if (busy) return; busy = true; note = paid === true ? 'Payment received. Taking you to Whop to sign in.' : ''; refresh();
   try {
     const c = await call('config');
     if (!c.clientId || !c.ready || !window.crypto || !crypto.subtle) throw 0;
     const verifier = rand(48), state = rand(16);
     const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
     const challenge = btoa(String.fromCharCode.apply(null, hash)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    keep(sessionStorage, 'be-calc-oauth', JSON.stringify({ state, verifier, tool: current ? key(current) : '' }));
+    keep(sessionStorage, 'be-calc-oauth', JSON.stringify({ state, verifier, tool: current ? key(current) : '', paid: paid === true }));
     location.href = c.authorize + '?' + new URLSearchParams({ response_type: 'code', client_id: c.clientId, redirect_uri: RETURN_TO, scope: 'openid', state, nonce: rand(16), code_challenge: challenge, code_challenge_method: 'S256' });
   } catch (e) { busy = false; note = 'Sign in is not available right now. Please try again later.'; refresh(); }
 }
@@ -858,6 +860,16 @@ async function check() {
   try { ME = await call('session', { token }); if (!ME.signedIn) keep(localStorage, 'be-calc-session', null); note = ME.signedIn && !ME.active ? 'No active subscription found yet.' : ''; }
   catch (e) { note = 'The subscription could not be checked. Please try again.'; }
   busy = false; refresh();
+}
+// a buyer can be back on this page a moment before Whop's message reaches the server: look again a few times
+async function settle() {
+  for (let i = 0; i < 6; i++) {
+    await check();
+    if (ME.active || !ME.signedIn) return;
+    busy = true; note = 'Payment received. Waiting for Whop to confirm it.'; refresh();
+    await new Promise(r => setTimeout(r, 3000));
+  }
+  busy = false; note = 'No active subscription found yet. If you have just paid, use Check again in a minute.'; refresh();
 }
 async function signOut() {
   const token = read(localStorage, 'be-calc-session');
@@ -877,6 +889,7 @@ async function comeBack() {
   try { const r = await call('oauth', { code, verifier: saved.verifier, redirect_uri: RETURN_TO }); keep(localStorage, 'be-calc-session', r.token); ME = r; note = r.active ? '' : 'No active subscription found yet.'; }
   catch (e) { note = 'Sign in was not completed. Please try again.'; }
   busy = false; refresh();
+  if (saved.paid && ME.signedIn && !ME.active) settle();
   return true;
 }
 
@@ -887,12 +900,24 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-pro]')) $('pro').showModal();
   if (e.target.closest('[data-close]') || e.target === $('pro')) $('pro').close();
   const a = e.target.closest('[data-act]'); if (!a) return;
-  if (a.dataset.act === 'signin') signIn(); else if (a.dataset.act === 'signout') signOut(); else if (a.dataset.act === 'check') check();
+  if (a.dataset.act === 'signin') signIn(false); else if (a.dataset.act === 'signout') signOut(); else if (a.dataset.act === 'check') check();
 });
 window.addEventListener('hashchange', () => { const k = fromHash(); if (!current || key(current) !== k) go(k); });
 // module sets load after this script; open the first tool once they are in
 window.addEventListener('DOMContentLoaded', () => go(fromHash()));
-const start = () => { if (locked()) comeBack().then(done => { if (!done) check(); }); };
+const start = () => {
+  if (!locked()) return;
+  comeBack().then(done => {
+    if (done) return;
+    if (!PAID) return check();
+    // back from the Whop checkout: sign the buyer in so the Pro tools open without a hunt for the button
+    history.replaceState(null, '', location.pathname + location.hash);
+    if (read(localStorage, 'be-calc-session')) settle(); else signIn(true);
+  });
+};
+// a subscription bought or a sign in finished in another tab opens this one too
+window.addEventListener('storage', e => { if (e.key === 'be-calc-session' && locked() && !busy) check(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && locked() && !busy && !ME.active && read(localStorage, 'be-calc-session')) check(); });
 if (window.fetch) fetch(BASE + '/rest/v1/rpc/be_calc_config', { method: 'POST', headers: HEAD, body: '{}' })
   .then(r => (r.ok ? r.json() : null)).then(c => { if (c && typeof c === 'object' && Object.keys(c).length) apply(c); }).catch(() => {}).then(start);
 })();
