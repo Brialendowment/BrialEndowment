@@ -339,6 +339,7 @@ function plansInto(box) {
   });
 }
 function fineInto(box) {
+  box.appendChild(el('p', 'fine', 'Prices are in US dollars and do not include tax. Tax is added at checkout where it applies, and the checkout may show the total in your local currency.'));
   box.appendChild(el('p', 'fine', CFG.policy));
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(CFG.support)) { const p = el('p', 'fine', 'Questions: '); const a = el('a', '', CFG.support); a.href = 'mailto:' + CFG.support; p.appendChild(a); box.appendChild(p); }
 }

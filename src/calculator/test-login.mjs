@@ -226,6 +226,11 @@ ok("other faces do not show the note", await page.evaluate(() => document.getEle
 await page.evaluate(() => { const b = document.createElement("button"); b.dataset.act = "account"; b.id = "t-open"; document.body.appendChild(b); b.click(); b.remove(); }); await page.waitForTimeout(150); w = await win();
 ok("account window, signed out: plans on offer", w.open && w.acts.join() === "signin,recover,plans", w); await page.evaluate(() => document.getElementById("account").close());
 S.cfgAccess = "open"; await wipe();
+// prices are shown before tax, and the page says so wherever the plans are
+await wipe(); S.cfgAccess = "locked"; await open(U + "#cti-3");
+let tx = await page.evaluate(() => { document.querySelector("[data-pro]").click(); const r = { wall: document.getElementById("pw-fine").innerText, pro: document.getElementById("pro-body").innerText }; document.getElementById("pro").close(); return r; });
+ok("prices before tax: said on the locked tool and in the Pro window", /do not include tax/.test(tx.wall) && /do not include tax/.test(tx.pro), tx);
+S.cfgAccess = "open"; await wipe();
 // X) phone: the Account button next to the tool picker
 await m.fill("#lg-pass", "password56"); await m.click("#lg-go"); await m.waitForTimeout(400); await m.click("#lg-close"); await m.waitForTimeout(200);
 const mb = await m.evaluate(() => { const b = document.getElementById("acct-b"), r = b.getBoundingClientRect(), p = document.getElementById("picker").getBoundingClientRect(); return { hidden: b.hidden, shown: getComputedStyle(b).display !== "none", left: r.left, right: r.right, h: r.height, pw: p.width, w: innerWidth, sw: document.documentElement.scrollWidth, token: !!localStorage.getItem("be-calc-session") }; });
