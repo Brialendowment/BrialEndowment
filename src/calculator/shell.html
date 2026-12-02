@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geopolymer &amp; Concrete Calculator | The Brial Endowment</title>
+<meta name="description" content="Mix design and activator calculators for concrete and geopolymer concrete, worked step by step with the methods, tables and rounding of the books of The Brial Endowment Library.">
+<link rel="canonical" href="https://brialendowment.org/calculator">
+<link rel="icon" href="/favicon.ico">
+<meta property="og:title" content="Geopolymer &amp; Concrete Calculator">
+<meta property="og:description" content="Mix design and activator calculators for concrete and geopolymer concrete, worked step by step.">
+<meta property="og:image" content="https://brialendowment.org/og-cover.jpg">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/cormorant-garamond-normal-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/manrope-normal-latin.woff2">
+<link rel="stylesheet" href="/fonts/fonts.css?v=00000000">
+<style>
+:root{--bg:#0A1628;--bg2:#0D1E38;--card:#11264A;--line:#27406B;--field:#4A6694;--gold:#C9A961;--gold2:#E4C989;--tx:#EEF2F9;--mut:#B3C0D8;--in:#081428;--ok:#7FD6A0;--bad:#FF9C8F;--rail:286px;--serif:"Cormorant Garamond","Cormorant",Georgia,"Times New Roman",serif;--sans:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 var(--sans)}
+a{color:var(--gold2)}a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.skip{position:absolute;left:-999px;top:0;background:var(--gold);color:var(--bg);padding:.5rem 1rem;z-index:20}.skip:focus{left:0}
+.app{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);min-height:100vh}
+
+/* ---- rail: the list of tools ---- */
+.rail{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;background:#07101F;border-right:1px solid var(--line);padding:1.4rem 0 1.2rem;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:.65rem;text-decoration:none;color:var(--tx);padding:0 1.3rem}
+.brand svg{width:30px;height:30px;flex:none}
+.brand span{font-family:var(--serif);font-size:1.18rem;letter-spacing:.02em}
+.product{font-family:var(--serif);font-size:1.75rem;line-height:1.06;color:#fff;margin:1.5rem 1.3rem 0;letter-spacing:-.01em}
+.product em{color:var(--gold);font-style:italic}
+.tagline{margin:.6rem 1.3rem 0;font-size:.84rem;line-height:1.5;color:var(--mut)}
+.grp{margin-top:1.5rem}
+.grp-h{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;padding:0 1.3rem .45rem;font:500 .68rem var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.grp ul{list-style:none;margin:0;padding:0}
+.tool{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;min-height:44px;padding:.5rem 1.3rem .5rem 1.15rem;background:none;border:0;border-left:3px solid transparent;color:var(--mut);font:500 .95rem var(--sans);text-align:left;cursor:pointer}
+.tool:hover{color:#fff;background:rgba(201,169,97,.06)}
+.tool[aria-current=true]{color:#fff;background:rgba(201,169,97,.11);border-left-color:var(--gold)}
+.badge{flex:none;font:500 .62rem var(--mono);letter-spacing:.16em;text-transform:uppercase;padding:.16rem .4rem;border:1px solid var(--gold);color:var(--gold2);border-radius:2px}
+.rail-foot{margin-top:auto;padding:1.4rem 1.3rem 0;display:grid;gap:.7rem}
+.pro-cta{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;padding:.8rem .95rem;background:linear-gradient(120deg,#EAD9A8,#C9A961 55%,#B08F4C);color:#131A33;border:0;border-radius:3px;font:700 .78rem var(--sans);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.pro-cta:hover{filter:brightness(1.07)}
+.lib{font-size:.86rem}
+
+/* ---- stage ---- */
+.stage{min-width:0;display:flex;flex-direction:column;background:radial-gradient(90% 60% at 100% 0%,#13294C 0%,rgba(10,22,40,0) 60%)}
+.mbar,.mpick{display:none}
+main{flex:1;padding:clamp(1.2rem,3vw,2.6rem) clamp(1rem,3.4vw,3rem) 2.5rem;max-width:1240px;width:100%}
+.pro-note{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin:0 0 1.4rem;padding:.7rem .95rem;border:1px solid rgba(201,169,97,.45);background:rgba(201,169,97,.08);font-size:.9rem;color:var(--tx);border-radius:3px}
+.pro-note button{background:none;border:0;padding:0;color:var(--gold2);font:inherit;text-decoration:underline;cursor:pointer}
+.err{background:#3A1F28;border:1px solid #C4695F;color:#FFD9D3;border-radius:4px;padding:.7rem .9rem;margin:0}
+footer{border-top:1px solid var(--line);padding:1.4rem clamp(1rem,3.4vw,3rem) 2rem;color:var(--mut);font-size:.84rem}
+footer p{margin:.35rem 0;max-width:92ch}
+.pr-only{display:none}
+
+/* ---- Pro dialog ---- */
+dialog{width:min(560px,calc(100vw - 2rem));background:var(--bg2);color:var(--tx);border:1px solid var(--gold);border-radius:4px;padding:0;box-shadow:0 40px 90px -30px #000}
+dialog::backdrop{background:rgba(4,9,18,.72)}
+.dlg{padding:1.7rem 1.7rem 1.5rem}
+.dlg h2{font-family:var(--serif);font-weight:500;font-size:2.1rem;line-height:1.05;margin:0 0 .7rem;color:#fff}
+.dlg h2 em{color:var(--gold);font-style:italic}
+.dlg p{margin:.6rem 0;color:var(--mut)}
+.dlg ul{margin:.9rem 0;padding:0;list-style:none;display:grid;gap:.45rem}
+.dlg li{display:flex;gap:.7rem;align-items:baseline;color:var(--tx)}
+.dlg li small{color:var(--mut)}
+.dlg li::before{content:"";flex:none;width:7px;height:7px;background:var(--gold);transform:rotate(45deg) translateY(-1px)}
+.dlg .close{margin-top:1rem;background:transparent;color:var(--gold2);border:1px solid var(--gold);border-radius:3px;padding:.6rem 1.1rem;font:600 .8rem var(--sans);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;min-height:44px}
+.dlg .close:hover{background:var(--gold);color:var(--bg)}
+
+@media (max-width:900px){
+ .app{display:block}
+ .rail{display:none}
+ .mbar{display:block;background:#07101F;padding:.7rem 1rem 0}
+ .mpick{display:block;position:sticky;top:0;z-index:10;background:#07101F;border-bottom:1px solid var(--line);padding:.55rem 1rem .7rem}
+ .mbar .row{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+ .mbar .brand{padding:0}
+ .mbar .brand span{font-size:1.05rem}
+ .mbar .name{font-family:var(--serif);font-size:1.35rem;line-height:1.1;color:#fff;margin:.55rem 0 0}
+ .mpick label{position:absolute;left:-999px}
+ .mpick select{width:100%;min-height:46px;background:var(--in);color:var(--tx);border:1px solid var(--gold);border-radius:4px;padding:.5rem .6rem;font:600 1rem var(--sans)}
+ .mbar .pro-cta{width:auto;padding:.55rem .8rem;font-size:.7rem}
+}
+@media (prefers-reduced-motion:no-preference){.tool{transition:background .15s,color .15s}}
+@media print{
+ :root{--bg:#fff;--bg2:#fff;--card:#fff;--line:#999;--field:#999;--tx:#000;--mut:#333;--gold:#7a5c10;--gold2:#5c4408;--in:#f3f3f3}
+ body{background:#fff;color:#000;font-size:11pt}
+ .app{display:block}.rail,.mbar,.mpick,.pro-note,.skip,dialog{display:none!important}
+ .stage{background:none}main{padding:0;max-width:none}
+ .pr-only{display:block;font-size:10pt;margin:0 0 .6rem}
+ footer{border-top:1px solid #999;color:#000;padding:1rem 0 0}a{color:#000;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the calculator</a>
+<div class="app">
+ <aside class="rail" aria-label="Calculator tools">
+  <a class="brand" href="https://brialendowment.org/" aria-label="The Brial Endowment, home">
+   <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><polygon points="32.0,2.0 36.8,20.5 53.2,10.8 43.5,27.2 62.0,32.0 43.5,36.8 53.2,53.2 36.8,43.5 32.0,62.0 27.2,43.5 10.8,53.2 20.5,36.8 2.0,32.0 20.5,27.2 10.8,10.8 27.2,20.5" fill="none" stroke="#C9A961" stroke-width="2.4" stroke-linejoin="round"/><circle cx="32" cy="32" r="7" fill="#C9A961"/></svg>
+   <span>The Brial Endowment</span>
+  </a>
+  <p class="product">Geopolymer &amp; Concrete <em>Calculator</em></p>
+  <p class="tagline">Every result is worked step by step, with the methods, tables and rounding of the books.</p>
+  <nav id="tools" aria-label="Tools"></nav>
+  <div class="rail-foot">
+   <button class="pro-cta" type="button" data-pro>About Pro <span aria-hidden="true">&rarr;</span></button>
+   <a class="lib" href="https://brialendowment.org/ebooks">The books behind the tools</a>
+  </div>
+ </aside>
+ <div class="stage">
+  <div class="mbar">
+   <div class="row">
+    <a class="brand" href="https://brialendowment.org/" aria-label="The Brial Endowment, home">
+     <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><polygon points="32.0,2.0 36.8,20.5 53.2,10.8 43.5,27.2 62.0,32.0 43.5,36.8 53.2,53.2 36.8,43.5 32.0,62.0 27.2,43.5 10.8,53.2 20.5,36.8 2.0,32.0 20.5,27.2 10.8,10.8 27.2,20.5" fill="none" stroke="#C9A961" stroke-width="2.4" stroke-linejoin="round"/><circle cx="32" cy="32" r="7" fill="#C9A961"/></svg>
+     <span>The Brial Endowment</span>
+    </a>
+    <button class="pro-cta" type="button" data-pro>About Pro</button>
+   </div>
+   <p class="name">Geopolymer &amp; Concrete Calculator</p>
+  </div>
+  <div class="mpick">
+   <label for="picker">Choose a tool</label>
+   <select id="picker"></select>
+  </div>
+  <main id="main">
+   <p class="pr-only" id="printed-from">Printed from brialendowment.org/calculator</p>
+   <noscript><p class="err">This calculator needs JavaScript. Nothing is sent anywhere: all calculations run in your browser.</p></noscript>
+   <div class="pro-note" id="pro-note" hidden><span class="badge">Pro</span><span>This is a Pro tool. It is open to everyone while subscriptions are being set up.</span><button type="button" data-pro>About Pro</button></div>
+   <div id="app-cti"></div>
+   <div id="app-gpc" hidden></div>
+  </main>
+  <footer>
+   <p><b>Educational tool.</b> This calculator is not a substitute for the standards, the project specification or a qualified engineer. Every mix it produces must be proved by trial batches before use. Results follow the rounding rules of the books and are only as good as the data entered.</p>
+   <p>Sodium hydroxide and silicate solutions are hazardous: read the safety data sheet before you weigh or mix. Not affiliated with ACI, ASTM or CEN. Tables are the author's reproductions as printed in the books; check the current editions of the standards for design work.</p>
+   <p>Runs entirely in your browser: no cookies, no tracking, no data leaves this page.</p>
+   <p>&copy; The Brial Endowment. <a href="https://brialendowment.org/ebooks">The Library</a></p>
+  </footer>
+ </div>
+</div>
+<dialog id="pro" aria-labelledby="pro-h">
+ <div class="dlg">
+  <h2 id="pro-h">Calculator <em>Pro</em></h2>
+  <p>Pro tools take the longer calculations of the books and work them step by step, with every number shown.</p>
+  <ul id="pro-list"></ul>
+  <p>They are open to everyone for now. Subscriptions open soon, and every subscription supports the work of The Brial Endowment.</p>
+  <p>In development: a step by step geopolymer mix designer, from target strength to trial batch.</p>
+  <button class="close" type="button" data-close>Close</button>
+ </div>
+</dialog>
+<template id="tpl-inner"><style>/*INNER_CSS*/</style><nav class="tabs" role="tablist" hidden><button role="tab" id="t1" aria-controls="p1" aria-selected="true"></button><button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1"></button><button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1"></button><button role="tab" id="t4" aria-controls="p4" aria-selected="false" tabindex="-1"></button><button role="tab" id="t5" aria-controls="p5" aria-selected="false" tabindex="-1"></button></nav><section class="panel" id="p1"></section><section class="panel" id="p2" hidden></section><section class="panel" id="p3" hidden></section><section class="panel" id="p4" hidden></section><section class="panel" id="p5" hidden></section></template>
+<script id="calc-core">
+/*CTI_CORE*/
+</script>
+<script id="calc-core-gpc">
+/*GPC_CORE*/
+</script>
+<script id="shell">
+// The page around the calculators: the list of tools, which one is open, and the Pro notice.
+// Each book's module set (src/calculator/<name>-app.js) runs untouched inside its own shadow root.
+(function () {
+'use strict';
+const GROUPS = {
+  cti: { label: 'Concrete', title: 'Concrete mix design', book: 'Concrete Technology Illustrated' },
+  gpc: { label: 'Geopolymer', title: 'Geopolymer concrete', book: 'Alternative Materials for Geopolymer Concrete' }
+};
+// pro: true marks a Pro tool. PRO_OPEN: Pro tools stay open to everyone until subscriptions are live.
+const PRO_OPEN = true;
+const TOOLS = [
+  { app: 'cti', n: 1, name: 'Required strength' },
+  { app: 'cti', n: 2, name: 'ACI mix design' },
+  { app: 'cti', n: 3, name: 'BRE (DoE) mix design', pro: true },
+  { app: 'cti', n: 4, name: 'Moisture correction' },
+  { app: 'cti', n: 5, name: 'EN 206 checks', pro: true },
+  { app: 'gpc', n: 1, name: 'Na⁺ and NaOH' },
+  { app: 'gpc', n: 2, name: 'Silicate and Ms', pro: true },
+  { app: 'gpc', n: 3, name: 'Oxides to molar ratios', pro: true },
+  { app: 'gpc', n: 4, name: 'Batch to m³ and yd³' },
+  { app: 'gpc', n: 5, name: 'CO₂ per m³', pro: true }
+];
+const $ = id => document.getElementById(id);
+const key = t => t.app + '-' + t.n;
+const find = k => TOOLS.find(t => key(t) === k);
+const home = /^\/geopolymer-calculator/.test(location.pathname) ? 'gpc' : 'cti';
+let current = null;
+
+// a module set asks for its root here, before it draws anything
+window.__calcMount = function (app) {
+  const host = $('app-' + app), root = host.attachShadow({ mode: 'open' });
+  root.appendChild($('tpl-inner').content.cloneNode(true));
+  host.addEventListener('tool', e => sync(find(app + '-' + e.detail)));
+  return root;
+};
+
+function sync(t) {
+  if (!t) return;
+  current = t;
+  Object.keys(GROUPS).forEach(a => { $('app-' + a).hidden = a !== t.app; });
+  document.querySelectorAll('#tools .tool').forEach(b => b.setAttribute('aria-current', b.dataset.k === key(t)));
+  $('picker').value = key(t);
+  $('pro-note').hidden = !(t.pro && PRO_OPEN);
+  document.title = t.name + ' | Geopolymer & Concrete Calculator';
+  $('printed-from').textContent = 'Printed from brialendowment.org/calculator#' + key(t);
+  if (location.hash !== '#' + key(t)) history.replaceState(null, '', '#' + key(t));
+}
+function go(k) {
+  const t = find(k); if (!t) return;
+  const host = $('app-' + t.app);
+  if (host.__show) host.__show(t.n); else sync(t);
+}
+function fromHash() {
+  const h = location.hash.slice(1);
+  if (find(h)) return h;
+  const old = /^t?([1-5])$/.exec(h);            // links printed before the two calculators were joined
+  return home + '-' + (old ? old[1] : 1);
+}
+
+// the rail and the phone picker, from the same list
+const nav = $('tools'), pick = $('picker');
+Object.keys(GROUPS).forEach(a => {
+  const g = GROUPS[a], list = TOOLS.filter(t => t.app === a);
+  const sec = document.createElement('div'); sec.className = 'grp';
+  sec.innerHTML = '<div class="grp-h"><span>' + g.label + '</span></div><ul>' + list.map(t =>
+    '<li><button class="tool" type="button" data-k="' + key(t) + '" aria-current="false"><span>' + t.name + '</span>' + (t.pro ? '<span class="badge">Pro</span>' : '') + '</button></li>').join('') + '</ul>';
+  nav.appendChild(sec);
+  const og = document.createElement('optgroup'); og.label = g.title;
+  list.forEach(t => { const o = document.createElement('option'); o.value = key(t); o.textContent = t.name + (t.pro ? ' (Pro)' : ''); og.appendChild(o); });
+  pick.appendChild(og);
+});
+$('pro-list').innerHTML = TOOLS.filter(t => t.pro).map(t => '<li><span>' + t.name + ' <small>' + GROUPS[t.app].label + '</small></span></li>').join('');
+nav.addEventListener('click', e => { const b = e.target.closest('.tool'); if (b) { go(b.dataset.k); window.scrollTo(0, 0); } });
+pick.addEventListener('change', () => go(pick.value));
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-pro]')) $('pro').showModal();
+  if (e.target.closest('[data-close]') || e.target === $('pro')) $('pro').close();
+});
+window.addEventListener('hashchange', () => { const k = fromHash(); if (!current || key(current) !== k) go(k); });
+// module sets load after this script; open the first tool once they are in
+window.addEventListener('DOMContentLoaded', () => go(fromHash()));
+})();
+</script>
+<script id="app-cti-js">
+/*CTI_APP*/
+</script>
+<script id="app-gpc-js">
+/*GPC_APP*/
+</script>
+</body>
+</html>

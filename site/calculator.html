@@ -3,132 +3,219 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CTI Mix Design Calculator | The Brial Endowment Library</title>
-<meta name="description" content="Free companion calculator for Concrete Technology Illustrated (2027 Edition), Volume 1: required average strength, ACI absolute volume mix, BRE (DoE) mix, moisture correction and EN 206 checks.">
+<title>Geopolymer &amp; Concrete Calculator | The Brial Endowment</title>
+<meta name="description" content="Mix design and activator calculators for concrete and geopolymer concrete, worked step by step with the methods, tables and rounding of the books of The Brial Endowment Library.">
+<link rel="canonical" href="https://brialendowment.org/calculator">
+<link rel="icon" href="/favicon.ico">
+<meta property="og:title" content="Geopolymer &amp; Concrete Calculator">
+<meta property="og:description" content="Mix design and activator calculators for concrete and geopolymer concrete, worked step by step.">
+<meta property="og:image" content="https://brialendowment.org/og-cover.jpg">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/cormorant-garamond-normal-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/manrope-normal-latin.woff2">
+<link rel="stylesheet" href="/fonts/fonts.css?v=1de54646">
 <style>
-:root{--bg:#0B1A33;--bg2:#0F2342;--card:#13294C;--line:#2B4673;--gold:#C8A24A;--gold2:#E0C37A;--tx:#EEF2F9;--mut:#B3C0D8;--in:#0A1730;--ok:#7FD6A0;--bad:#FF9C8F;--serif:"Cormorant Garamond","Cormorant",Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:root{--bg:#0A1628;--bg2:#0D1E38;--card:#11264A;--line:#27406B;--field:#4A6694;--gold:#C9A961;--gold2:#E4C989;--tx:#EEF2F9;--mut:#B3C0D8;--in:#081428;--ok:#7FD6A0;--bad:#FF9C8F;--rail:286px;--serif:"Cormorant Garamond","Cormorant",Georgia,"Times New Roman",serif;--sans:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 var(--sans)}
 a{color:var(--gold2)}a:hover{color:#fff}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.skip{position:absolute;left:-999px;top:0;background:var(--gold);color:#0B1A33;padding:.5rem 1rem;z-index:9}.skip:focus{left:0}
-header.top{border-bottom:1px solid var(--line);background:var(--bg2)}
-.wrap{max-width:1180px;margin:0 auto;padding:0 1rem}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 0;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:.7rem;text-decoration:none;color:var(--tx)}
-.brand svg{width:34px;height:34px;flex:none}
-.brand span{font-family:var(--serif);font-size:1.3rem;letter-spacing:.02em}
-.brand b{color:var(--gold);font-weight:600}
-.back{font-size:.92rem}
-.hero{padding:1.6rem 0 1rem}
-h1{font-family:var(--serif);font-weight:600;font-size:clamp(1.9rem,4.5vw,2.8rem);line-height:1.1;margin:0 0 .5rem;color:#fff}
-h1 em{color:var(--gold);font-style:normal}
-.promo{margin:0;color:var(--mut);max-width:62ch}
-.promo b{color:var(--tx)}
-nav.tabs{display:flex;gap:.35rem;overflow-x:auto;padding:.2rem 0 0;margin-top:1.1rem;border-bottom:1px solid var(--line);scrollbar-width:thin}
-nav.tabs button{flex:none;background:none;border:1px solid transparent;border-bottom:none;color:var(--mut);font:600 .92rem var(--sans);padding:.65rem .9rem;border-radius:8px 8px 0 0;cursor:pointer;min-height:44px}
-nav.tabs button:hover{color:#fff}
-nav.tabs button[aria-selected=true]{background:var(--card);color:var(--gold2);border-color:var(--line);box-shadow:inset 0 2px 0 var(--gold)}
-main{padding:1.2rem 0 2.5rem}
-.panel[hidden]{display:none}
-.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:.9rem}
-h2{font-family:var(--serif);font-weight:600;font-size:1.7rem;margin:0 0 .15rem;color:#fff}
-h3{font-family:var(--serif);font-weight:600;font-size:1.3rem;margin:0 0 .6rem;color:var(--gold2)}
-.ref{margin:0;font-size:.88rem;color:var(--gold2);font-style:italic}
-.btn{background:transparent;color:var(--gold2);border:1px solid var(--gold);border-radius:8px;padding:.55rem 1rem;font:600 .9rem var(--sans);cursor:pointer;min-height:44px}
-.btn:hover{background:var(--gold);color:#0B1A33}
-.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:1.2rem;align-items:start;margin-bottom:1.4rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.1rem}
-.card.out{min-width:0}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:.7rem .8rem}
-.f{display:flex;flex-direction:column;gap:.25rem;min-width:0}
-.f.full{grid-column:1/-1}
-label{font-size:.86rem;color:var(--mut)}
-label .u{color:var(--gold2)}
-input,select,textarea{width:100%;background:var(--in);color:var(--tx);border:1px solid #4A6694;border-radius:7px;padding:.55rem .6rem;font:1rem var(--sans);min-height:44px}
-input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--gold)}
-.chk{flex-direction:row;align-items:center;gap:.6rem}
-.chk label{color:var(--tx);font-size:.95rem}
-small.h{color:var(--mut);font-size:.78rem;line-height:1.3}
-fieldset{border:1px solid var(--line);border-radius:8px;margin:.8rem 0 0;padding:.6rem .7rem .8rem}
-legend{color:var(--gold2);font-size:.85rem;padding:0 .4rem}
-.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:.3rem .5rem}
-.xgrid label{display:flex;gap:.4rem;align-items:center;color:var(--tx);font-size:.9rem;min-height:36px}
-table{border-collapse:collapse;width:100%;font-size:.93rem}
-th,td{padding:.45rem .55rem;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
-th:first-child,td:first-child{text-align:left}
-th{color:var(--gold2);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
-tr.tot td{font-weight:700;color:#fff;border-top:2px solid var(--gold)}
-.tw{overflow-x:auto}
-ol.steps{list-style:none;counter-reset:s;margin:1rem 0 0;padding:0}
-ol.steps>li{counter-increment:s;position:relative;padding:.1rem 0 .9rem 2.6rem}
-ol.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:1.9rem;height:1.9rem;border-radius:50%;border:1px solid var(--gold);color:var(--gold2);display:grid;place-items:center;font:700 .85rem var(--sans)}
-ol.steps b{display:block;color:#fff}
-.eq{font:.88rem/1.5 var(--mono);color:var(--tx);background:var(--in);border-left:3px solid var(--gold);padding:.25rem .6rem;margin:.25rem 0;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
-.big{display:flex;flex-wrap:wrap;gap:.6rem;margin:0 0 .8rem}
-.kpi{background:var(--in);border:1px solid var(--line);border-radius:10px;padding:.55rem .8rem;min-width:7.5rem}
-.kpi span{display:block;font-size:.76rem;color:var(--mut)}
-.kpi strong{font:600 1.5rem var(--serif);color:var(--gold2)}
-.ok{color:var(--ok)}.no{color:var(--bad)}
-.note{font-size:.86rem;color:var(--mut);margin:.5rem 0 0}
-.err{background:#3A1F28;border:1px solid #C4695F;color:#FFD9D3;border-radius:8px;padding:.7rem .9rem;margin:0}
-.sub{margin-top:1.2rem}
-footer{border-top:1px solid var(--line);background:var(--bg2);padding:1.4rem 0 2rem;color:var(--mut);font-size:.86rem}
-footer p{margin:.3rem 0;max-width:90ch}
+[hidden]{display:none!important}
+.skip{position:absolute;left:-999px;top:0;background:var(--gold);color:var(--bg);padding:.5rem 1rem;z-index:20}.skip:focus{left:0}
+.app{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);min-height:100vh}
+
+/* ---- rail: the list of tools ---- */
+.rail{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;background:#07101F;border-right:1px solid var(--line);padding:1.4rem 0 1.2rem;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:.65rem;text-decoration:none;color:var(--tx);padding:0 1.3rem}
+.brand svg{width:30px;height:30px;flex:none}
+.brand span{font-family:var(--serif);font-size:1.18rem;letter-spacing:.02em}
+.product{font-family:var(--serif);font-size:1.75rem;line-height:1.06;color:#fff;margin:1.5rem 1.3rem 0;letter-spacing:-.01em}
+.product em{color:var(--gold);font-style:italic}
+.tagline{margin:.6rem 1.3rem 0;font-size:.84rem;line-height:1.5;color:var(--mut)}
+.grp{margin-top:1.5rem}
+.grp-h{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;padding:0 1.3rem .45rem;font:500 .68rem var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.grp ul{list-style:none;margin:0;padding:0}
+.tool{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;min-height:44px;padding:.5rem 1.3rem .5rem 1.15rem;background:none;border:0;border-left:3px solid transparent;color:var(--mut);font:500 .95rem var(--sans);text-align:left;cursor:pointer}
+.tool:hover{color:#fff;background:rgba(201,169,97,.06)}
+.tool[aria-current=true]{color:#fff;background:rgba(201,169,97,.11);border-left-color:var(--gold)}
+.badge{flex:none;font:500 .62rem var(--mono);letter-spacing:.16em;text-transform:uppercase;padding:.16rem .4rem;border:1px solid var(--gold);color:var(--gold2);border-radius:2px}
+.rail-foot{margin-top:auto;padding:1.4rem 1.3rem 0;display:grid;gap:.7rem}
+.pro-cta{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;padding:.8rem .95rem;background:linear-gradient(120deg,#EAD9A8,#C9A961 55%,#B08F4C);color:#131A33;border:0;border-radius:3px;font:700 .78rem var(--sans);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.pro-cta:hover{filter:brightness(1.07)}
+.lib{font-size:.86rem}
+
+/* ---- stage ---- */
+.stage{min-width:0;display:flex;flex-direction:column;background:radial-gradient(90% 60% at 100% 0%,#13294C 0%,rgba(10,22,40,0) 60%)}
+.mbar,.mpick{display:none}
+main{flex:1;padding:clamp(1.2rem,3vw,2.6rem) clamp(1rem,3.4vw,3rem) 2.5rem;max-width:1240px;width:100%}
+.pro-note{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin:0 0 1.4rem;padding:.7rem .95rem;border:1px solid rgba(201,169,97,.45);background:rgba(201,169,97,.08);font-size:.9rem;color:var(--tx);border-radius:3px}
+.pro-note button{background:none;border:0;padding:0;color:var(--gold2);font:inherit;text-decoration:underline;cursor:pointer}
+.err{background:#3A1F28;border:1px solid #C4695F;color:#FFD9D3;border-radius:4px;padding:.7rem .9rem;margin:0}
+footer{border-top:1px solid var(--line);padding:1.4rem clamp(1rem,3.4vw,3rem) 2rem;color:var(--mut);font-size:.84rem}
+footer p{margin:.35rem 0;max-width:92ch}
 .pr-only{display:none}
-@media (max-width:860px){.grid{grid-template-columns:1fr}.fields{grid-template-columns:1fr 1fr}}
-@media (max-width:420px){.fields{grid-template-columns:1fr}.card{padding:.85rem}}
+
+/* ---- Pro dialog ---- */
+dialog{width:min(560px,calc(100vw - 2rem));background:var(--bg2);color:var(--tx);border:1px solid var(--gold);border-radius:4px;padding:0;box-shadow:0 40px 90px -30px #000}
+dialog::backdrop{background:rgba(4,9,18,.72)}
+.dlg{padding:1.7rem 1.7rem 1.5rem}
+.dlg h2{font-family:var(--serif);font-weight:500;font-size:2.1rem;line-height:1.05;margin:0 0 .7rem;color:#fff}
+.dlg h2 em{color:var(--gold);font-style:italic}
+.dlg p{margin:.6rem 0;color:var(--mut)}
+.dlg ul{margin:.9rem 0;padding:0;list-style:none;display:grid;gap:.45rem}
+.dlg li{display:flex;gap:.7rem;align-items:baseline;color:var(--tx)}
+.dlg li small{color:var(--mut)}
+.dlg li::before{content:"";flex:none;width:7px;height:7px;background:var(--gold);transform:rotate(45deg) translateY(-1px)}
+.dlg .close{margin-top:1rem;background:transparent;color:var(--gold2);border:1px solid var(--gold);border-radius:3px;padding:.6rem 1.1rem;font:600 .8rem var(--sans);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;min-height:44px}
+.dlg .close:hover{background:var(--gold);color:var(--bg)}
+
+@media (max-width:900px){
+ .app{display:block}
+ .rail{display:none}
+ .mbar{display:block;background:#07101F;padding:.7rem 1rem 0}
+ .mpick{display:block;position:sticky;top:0;z-index:10;background:#07101F;border-bottom:1px solid var(--line);padding:.55rem 1rem .7rem}
+ .mbar .row{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+ .mbar .brand{padding:0}
+ .mbar .brand span{font-size:1.05rem}
+ .mbar .name{font-family:var(--serif);font-size:1.35rem;line-height:1.1;color:#fff;margin:.55rem 0 0}
+ .mpick label{position:absolute;left:-999px}
+ .mpick select{width:100%;min-height:46px;background:var(--in);color:var(--tx);border:1px solid var(--gold);border-radius:4px;padding:.5rem .6rem;font:600 1rem var(--sans)}
+ .mbar .pro-cta{width:auto;padding:.55rem .8rem;font-size:.7rem}
+}
+@media (prefers-reduced-motion:no-preference){.tool{transition:background .15s,color .15s}}
 @media print{
- :root{--bg:#fff;--bg2:#fff;--card:#fff;--line:#999;--tx:#000;--mut:#333;--gold:#7a5c10;--gold2:#5c4408;--in:#f3f3f3}
+ :root{--bg:#fff;--bg2:#fff;--card:#fff;--line:#999;--field:#999;--tx:#000;--mut:#333;--gold:#7a5c10;--gold2:#5c4408;--in:#f3f3f3}
  body{background:#fff;color:#000;font-size:11pt}
- nav.tabs,.btn,.back,.skip,.hero .promo,.noprint{display:none!important}
- header.top{border:none}.brand svg polygon{stroke:#000}.brand span,h1,h2{color:#000}
- .panel[hidden]{display:none}.grid{grid-template-columns:1fr}.card{border:1px solid #999;break-inside:avoid-page}
- input,select,textarea{border:1px solid #999;color:#000;background:#fff}
- .eq{background:#f3f3f3;color:#000}.kpi strong{color:#000}.ok,.no{color:#000}
- .pr-only{display:block}footer{border-top:1px solid #999;color:#000}
- a{color:#000;text-decoration:none}
+ .app{display:block}.rail,.mbar,.mpick,.pro-note,.skip,dialog{display:none!important}
+ .stage{background:none}main{padding:0;max-width:none}
+ .pr-only{display:block;font-size:10pt;margin:0 0 .6rem}
+ footer{border-top:1px solid #999;color:#000;padding:1rem 0 0}a{color:#000;text-decoration:none}
 }
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the calculator</a>
-<header class="top"><div class="wrap">
- <div class="bar">
+<div class="app">
+ <aside class="rail" aria-label="Calculator tools">
   <a class="brand" href="https://brialendowment.org/" aria-label="The Brial Endowment, home">
-   <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><polygon points="32.0,2.0 36.8,20.5 53.2,10.8 43.5,27.2 62.0,32.0 43.5,36.8 53.2,53.2 36.8,43.5 32.0,62.0 27.2,43.5 10.8,53.2 20.5,36.8 2.0,32.0 20.5,27.2 10.8,10.8 27.2,20.5" fill="none" stroke="#C8A24A" stroke-width="2.4" stroke-linejoin="round"/><circle cx="32" cy="32" r="7" fill="#C8A24A"/></svg>
-   <span>The Brial Endowment <b>&middot; Library</b></span>
+   <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><polygon points="32.0,2.0 36.8,20.5 53.2,10.8 43.5,27.2 62.0,32.0 43.5,36.8 53.2,53.2 36.8,43.5 32.0,62.0 27.2,43.5 10.8,53.2 20.5,36.8 2.0,32.0 20.5,27.2 10.8,10.8 27.2,20.5" fill="none" stroke="#C9A961" stroke-width="2.4" stroke-linejoin="round"/><circle cx="32" cy="32" r="7" fill="#C9A961"/></svg>
+   <span>The Brial Endowment</span>
   </a>
-  <a class="back" href="https://brialendowment.org/ebooks">&larr; Back to the eBooks</a>
+  <p class="product">Geopolymer &amp; Concrete <em>Calculator</em></p>
+  <p class="tagline">Every result is worked step by step, with the methods, tables and rounding of the books.</p>
+  <nav id="tools" aria-label="Tools"></nav>
+  <div class="rail-foot">
+   <button class="pro-cta" type="button" data-pro>About Pro <span aria-hidden="true">&rarr;</span></button>
+   <a class="lib" href="https://brialendowment.org/ebooks">The books behind the tools</a>
+  </div>
+ </aside>
+ <div class="stage">
+  <div class="mbar">
+   <div class="row">
+    <a class="brand" href="https://brialendowment.org/" aria-label="The Brial Endowment, home">
+     <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><polygon points="32.0,2.0 36.8,20.5 53.2,10.8 43.5,27.2 62.0,32.0 43.5,36.8 53.2,53.2 36.8,43.5 32.0,62.0 27.2,43.5 10.8,53.2 20.5,36.8 2.0,32.0 20.5,27.2 10.8,10.8 27.2,20.5" fill="none" stroke="#C9A961" stroke-width="2.4" stroke-linejoin="round"/><circle cx="32" cy="32" r="7" fill="#C9A961"/></svg>
+     <span>The Brial Endowment</span>
+    </a>
+    <button class="pro-cta" type="button" data-pro>About Pro</button>
+   </div>
+   <p class="name">Geopolymer &amp; Concrete Calculator</p>
+  </div>
+  <div class="mpick">
+   <label for="picker">Choose a tool</label>
+   <select id="picker"></select>
+  </div>
+  <main id="main">
+   <p class="pr-only" id="printed-from">Printed from brialendowment.org/calculator</p>
+   <noscript><p class="err">This calculator needs JavaScript. Nothing is sent anywhere: all calculations run in your browser.</p></noscript>
+   <div class="pro-note" id="pro-note" hidden><span class="badge">Pro</span><span>This is a Pro tool. It is open to everyone while subscriptions are being set up.</span><button type="button" data-pro>About Pro</button></div>
+   <div id="app-cti"></div>
+   <div id="app-gpc" hidden></div>
+  </main>
+  <footer>
+   <p><b>Educational tool.</b> This calculator is not a substitute for the standards, the project specification or a qualified engineer. Every mix it produces must be proved by trial batches before use. Results follow the rounding rules of the books and are only as good as the data entered.</p>
+   <p>Sodium hydroxide and silicate solutions are hazardous: read the safety data sheet before you weigh or mix. Not affiliated with ACI, ASTM or CEN. Tables are the author's reproductions as printed in the books; check the current editions of the standards for design work.</p>
+   <p>Runs entirely in your browser: no cookies, no tracking, no data leaves this page.</p>
+   <p>&copy; The Brial Endowment. <a href="https://brialendowment.org/ebooks">The Library</a></p>
+  </footer>
  </div>
- <div class="hero">
-  <h1>CTI Mix Design <em>Calculator</em></h1>
-  <p class="promo">A free companion to <b>Concrete Technology Illustrated (2027 Edition), Volume 1</b>. It follows the book's methods, tables and rounding step by step, so you can check the worked examples and try your own numbers.</p>
-  <p class="pr-only">Printed from brialendowment.org/calculator</p>
+</div>
+<dialog id="pro" aria-labelledby="pro-h">
+ <div class="dlg">
+  <h2 id="pro-h">Calculator <em>Pro</em></h2>
+  <p>Pro tools take the longer calculations of the books and work them step by step, with every number shown.</p>
+  <ul id="pro-list"></ul>
+  <p>They are open to everyone for now. Subscriptions open soon, and every subscription supports the work of The Brial Endowment.</p>
+  <p>In development: a step by step geopolymer mix designer, from target strength to trial batch.</p>
+  <button class="close" type="button" data-close>Close</button>
  </div>
- <nav class="tabs" role="tablist" aria-label="Calculator modules">
-  <button role="tab" id="t1" aria-controls="p1" aria-selected="true">1 Required strength</button>
-  <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">2 ACI mix</button>
-  <button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">3 BRE (DoE) mix</button>
-  <button role="tab" id="t4" aria-controls="p4" aria-selected="false" tabindex="-1">4 Moisture correction</button>
-  <button role="tab" id="t5" aria-controls="p5" aria-selected="false" tabindex="-1">5 EN 206 checks</button>
- </nav>
-</div></header>
-<main id="main" class="wrap">
- <noscript><p class="err">This calculator needs JavaScript. Nothing is sent anywhere: all calculations run in your browser.</p></noscript>
- <section class="panel" id="p1" role="tabpanel" aria-labelledby="t1"></section>
- <section class="panel" id="p2" role="tabpanel" aria-labelledby="t2" hidden></section>
- <section class="panel" id="p3" role="tabpanel" aria-labelledby="t3" hidden></section>
- <section class="panel" id="p4" role="tabpanel" aria-labelledby="t4" hidden></section>
- <section class="panel" id="p5" role="tabpanel" aria-labelledby="t5" hidden></section>
-</main>
-<footer><div class="wrap">
- <p><b>Educational tool.</b> This calculator is not a substitute for the standards, the project specification or a qualified engineer. Every mix it produces must be proved by trial batches before use. Results follow the rounding rules of the book and are only as good as the data entered.</p>
- <p>Not affiliated with ACI, ASTM or CEN. Tables are the author's reproductions as printed in Concrete Technology Illustrated; check the current editions of the standards for design work. Runs entirely in your browser: no cookies, no tracking, no data leaves this page.</p>
- <p>&copy; The Brial Endowment. <a href="https://brialendowment.org/ebooks">Back to the eBooks</a></p>
-</div></footer>
-
+</dialog>
+<template id="tpl-inner"><style>/* Styles inside each calculator (one shadow root per book's module set).
+   Colours and fonts come from the page (:root in shell.html), so every module set looks the same. */
+:host{display:block}
+*{box-sizing:border-box}
+a{color:var(--gold2)}a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+nav.tabs{display:none}
+.panel[hidden]{display:none}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1.4rem;padding-bottom:1.1rem;border-bottom:1px solid var(--line)}
+h2{font-family:var(--serif);font-weight:500;font-size:clamp(2rem,3.6vw,2.7rem);line-height:1.05;letter-spacing:-.01em;margin:0 0 .35rem;color:#fff}
+h3{font-family:var(--serif);font-weight:600;font-size:1.35rem;margin:0 0 .7rem;color:var(--gold2)}
+.ref{margin:0;font-size:.88rem;color:var(--mut);max-width:70ch}
+.btn{background:transparent;color:var(--gold2);border:1px solid var(--gold);border-radius:3px;padding:.55rem 1rem;font:600 .82rem var(--sans);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;min-height:44px}
+.btn:hover{background:var(--gold);color:var(--bg)}
+.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:1.2rem;align-items:start;margin-bottom:1.4rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1.2rem}
+.card.out{min-width:0;background:linear-gradient(180deg,var(--card),var(--bg2));border-color:rgba(201,169,97,.32)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:.8rem .8rem}
+.f{display:flex;flex-direction:column;gap:.3rem;min-width:0}
+.f.full{grid-column:1/-1}
+label{font-size:.86rem;color:var(--mut)}
+label .u{color:var(--gold2)}
+input,select,textarea{width:100%;background:var(--in);color:var(--tx);border:1px solid var(--field);border-radius:4px;padding:.55rem .6rem;font:1rem var(--sans);font-variant-numeric:tabular-nums;min-height:44px}
+input:hover,select:hover,textarea:hover{border-color:var(--gold)}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--gold)}
+.chk{flex-direction:row;align-items:center;gap:.6rem}
+.chk label{color:var(--tx);font-size:.95rem}
+small.h{color:var(--mut);font-size:.78rem;line-height:1.3}
+fieldset{border:1px solid var(--line);border-radius:4px;margin:.8rem 0 0;padding:.6rem .7rem .8rem}
+legend{color:var(--gold2);font-size:.85rem;padding:0 .4rem}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:.3rem .5rem}
+.xgrid label{display:flex;gap:.4rem;align-items:center;color:var(--tx);font-size:.9rem;min-height:36px}
+table{border-collapse:collapse;width:100%;font-size:.93rem;font-variant-numeric:tabular-nums}
+th,td{padding:.45rem .55rem;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--gold2);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+tr.tot td{font-weight:700;color:#fff;border-top:2px solid var(--gold)}
+.tw{overflow-x:auto}
+ol.steps{list-style:none;counter-reset:s;margin:1rem 0 0;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:.1rem 0 .9rem 2.6rem}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:1.9rem;height:1.9rem;border-radius:50%;border:1px solid var(--gold);color:var(--gold2);display:grid;place-items:center;font:500 .8rem var(--mono)}
+ol.steps b{display:block;color:#fff}
+.eq{font:.86rem/1.55 var(--mono);color:var(--tx);background:var(--in);border-left:2px solid var(--gold);padding:.3rem .65rem;margin:.3rem 0;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.big{display:flex;flex-wrap:wrap;gap:.6rem;margin:0 0 .9rem}
+.kpi{background:var(--in);border:1px solid var(--line);border-radius:4px;padding:.6rem .9rem;min-width:7.5rem}
+.kpi span{display:block;font-size:.76rem;color:var(--mut)}
+.kpi strong{font:500 1.9rem/1.15 var(--serif);color:var(--gold2)}
+.ok{color:var(--ok)}.no{color:var(--bad)}
+.note{font-size:.86rem;color:var(--mut);margin:.5rem 0 0}
+.err{background:#3A1F28;border:1px solid #C4695F;color:#FFD9D3;border-radius:4px;padding:.7rem .9rem;margin:0}
+.warn{background:#3B3510;border:1px solid var(--gold);color:#FFF3C4;border-radius:4px;padding:.7rem .9rem;margin:0 0 1rem;font-size:.92rem}
+.sub{margin-top:1.2rem}
+.rowg{display:grid;grid-template-columns:1.4fr .9fr 1fr;gap:.4rem;margin-bottom:.4rem}
+.rowg5{display:grid;grid-template-columns:1.3fr .8fr .9fr .9fr .8fr;gap:.35rem;margin-bottom:.35rem}
+.rowg input,.rowg select,.rowg5 input{min-height:40px;padding:.4rem .5rem}
+.cap{font-size:.74rem;color:var(--mut)}
+.pr-only{display:none}
+@media (max-width:1180px){.grid{grid-template-columns:1fr}}
+@media (max-width:420px){.fields{grid-template-columns:1fr}.card{padding:.9rem}.rowg5,.rowg{grid-template-columns:1fr 1fr}}
+@media print{
+ h2{color:#000}.btn,.noprint{display:none!important}
+ .grid{grid-template-columns:1fr}.card,.card.out{background:#fff;border:1px solid #999;break-inside:avoid-page}
+ input,select,textarea{border:1px solid #999;color:#000;background:#fff}
+ .eq{background:#f3f3f3;color:#000}.kpi strong{color:#000}.ok,.no{color:#000}
+ .warn{background:#fff;color:#000;border:1px solid #000}
+ .pr-only{display:block}a{color:#000;text-decoration:none}
+}</style><nav class="tabs" role="tablist" hidden><button role="tab" id="t1" aria-controls="p1" aria-selected="true"></button><button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1"></button><button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1"></button><button role="tab" id="t4" aria-controls="p4" aria-selected="false" tabindex="-1"></button><button role="tab" id="t5" aria-controls="p5" aria-selected="false" tabindex="-1"></button></nav><section class="panel" id="p1"></section><section class="panel" id="p2" hidden></section><section class="panel" id="p3" hidden></section><section class="panel" id="p4" hidden></section><section class="panel" id="p5" hidden></section></template>
 <script id="calc-core">
 const CTI = (function () {
 'use strict';
@@ -361,12 +448,273 @@ return { T, PSI, KG, round: { hu, py, rE, r5m, ceil0, floor2, ceil10 }, kfac, fc
   wcFrom, wdens, sandp, kdefOf, bre, breFA, enLimits, kvalue, conformInitial, conformContinuous, cubeOf, usv,
   psi: v => 10 * Math.floor(v * PSI / 10 + 0.5), mpa: v => hu(v / PSI, 1) };
 })();
-
 </script>
-<script id="app">
+<script id="calc-core-gpc">
+const GPC = (function () {
+'use strict';
+// Constants and formulas follow Chapters 2, 3, 4, 7 and 11 (p9_ch0N_verify.py). One plain object, no DOM.
+const T = {"PQ":[["N",3.22,28.7,8.9,1.39,180],["E",3.22,27.7,8.6,1.38,100],["O",3.22,29.5,9.15,1.41,400],["K",2.88,31.7,11.0,1.48,960],["M",2.58,32.1,12.45,1.52,780],["STAR",2.5,26.5,10.6,1.41,60],["RU",2.4,33.2,13.85,1.56,2100],["D",2.0,29.4,14.7,1.53,400],["B-W 50",1.6,26.2,16.35,1.53,280],["STIXSO RR",3.25,30.0,9.22,1.42,830]],"NAOH_SOL":{"8":262,"10":314,"12":361,"14":404,"16":444}};
+const M = { Na: 22.99, NaOH: 40.00, Na2O: 61.98, SiO2: 60.08, H2O: 18.02, Al2O3: 101.96, CaO: 56.08, Na2SiO3: 122.06, Na2SiO3_5H2O: 212.16 };
+const NA2 = 45.98;            // 2 x Na
+const KGYD = 1.6856;          // lb/yd3 per kg/m3 (printed factor)
+const KSI = 11.62;            // lb/(yd3 ksi) per kg/(m3 MPa)
+const LB_G = 453.59237, OZ_G = 28.349523, GAL_L = 3.785411784, BTU_KJ = 1.05506, FT3_YD3 = 27;
+const OXY = { n: [3, 5], cal: [179.7, 232.9] };   // OxyChem Table 11, heat of solution, cal/g at 3 and 5 mol water per mol NaOH
+const DH_DIL = 44.5;          // kJ/mol, dilute solution
+const hu = (v, n) => { const s = Math.pow(10, n || 0); return (v < 0 ? -1 : 1) * Math.floor(Math.abs(v) * s + 0.5 + 1e-9) / s; };
+const fail = m => { throw new Error(m); };
+const pos = (v, name) => { if (!(v > 0)) fail(name + ' must be greater than zero.'); return v; };
+const sum = a => a.reduce((x, y) => x + y, 0);
+
+// ---- Module 1: Na+ dosing, NaOH mass, molarity, heat (Chapter 4) ----
+function naohFromNa(bin, pct, pur) {
+  pos(bin, 'Binder mass'); pos(pur, 'Purity');
+  const na = hu(bin * pct / 100, 1), pure = hu(na * M.NaOH / M.Na, 1), weigh = hu(pure / (pur / 100), 1);
+  const na2o = hu(na * M.Na2O / NA2, 1), na2oPct = hu(na2o / bin * 100, 1);
+  return { na, pure, weigh, na2o, na2oPct, mol: hu(na / M.Na, 2) };
+}
+function naFromNaOH(naoh, bin) {
+  pos(bin, 'Binder mass');
+  const na = hu(naoh * M.Na / M.NaOH, 2), pct = hu(na / bin * 100, 1);
+  return { na, pct, na2oPct: hu(pct * M.Na2O / NA2, 1) };
+}
+function dH10() { return hu(OXY.cal[1] * 4.184 * M.NaOH / 1000, 1); }   // 39.0 kJ/mol at 5 mol water per mol (about 10 M, 30 %)
+function molarity(Mv, pur, vol) {
+  pos(Mv, 'Molarity'); pos(pur, 'Purity'); vol = vol || 1;
+  const pure = hu(Mv * M.NaOH, 1), weigh = hu(pure / (pur / 100), 1), d = dH10();
+  const Q = hu(Mv * d, 0), Qd = hu(Mv * DH_DIL, 0);
+  return { pure, weigh, dH: d, Q, QBtu: Math.round(hu(Q / BTU_KJ, 0)), Qdil: Qd, QdilBtu: Math.round(hu(Qd / BTU_KJ, 0)),
+    pureV: hu(pure * vol, 1), weighV: hu(weigh * vol, 1), QV: hu(Q * vol, 0), vol };
+}
+function heatMix(naoh, water) {
+  pos(naoh, 'NaOH mass'); pos(water, 'Water mass');
+  const mol = hu(naoh / M.NaOH, 2), n = hu((water / M.H2O) / mol, 2);
+  const cal = hu(OXY.cal[0] + (OXY.cal[1] - OXY.cal[0]) * (n - OXY.n[0]) / (OXY.n[1] - OXY.n[0]), 1);
+  const Q = hu(naoh * cal * 4.184 / 1000, 0), Qd = hu(mol * DH_DIL, 0);
+  return { mol, n, cal, Q, QBtu: Math.round(hu(Q / BTU_KJ, 0)), Qdil: Qd, QdilBtu: Math.round(hu(Qd / BTU_KJ, 0)),
+    pct: hu(naoh / (naoh + water) * 100, 0), molal: hu(mol / (water / 1000), 1), inRange: n >= OXY.n[0] && n <= OXY.n[1] };
+}
+function metasilicate(bin, pct, water) {
+  pos(bin, 'Binder mass');
+  const frac = hu(NA2 / M.Na2SiO3, 4), na = hu(bin * pct / 100, 1), ms = hu(na / frac, 1), si = hu(ms * M.SiO2 / M.Na2SiO3, 1);
+  const frac5 = hu(NA2 / M.Na2SiO3_5H2O, 4), penta = hu(na / frac5, 1), pw = hu(penta - ms, 1), wnew = hu(water - pw, 1);
+  return { frac, na, ms, si, frac5, penta, pw, wnew, wb: hu(water / bin, 2) };
+}
+
+// ---- Module 2: silicate ratio, Ms, water to solids (Chapter 4, Chapter 7) ----
+const msRaw = (si, na) => hu((si / M.SiO2) / (na / M.Na2O), 2);            // Eq. 4.3 on percentages or masses
+function silicateMs(si, na) {
+  const sm = hu(si / M.SiO2, 4), nm = hu(na / M.Na2O, 4);
+  return { sm, nm, ms: hu(sm / nm, 2), msRaw: msRaw(si, na), solids: hu(si + na, 1), water: hu(100 - hu(si + na, 1), 1), wr: hu(si / na, 2), msFromWr: hu(si / na * (M.Na2O / M.SiO2), 2) };
+}
+function pqTable() { return T.PQ.map(r => { const s = silicateMs(r[2], r[3]); return { grade: r[0], wr: r[1], SiO2: r[2], Na2O: r[3], solids: s.solids, water: s.water, density: r[4], visc: r[5], Ms: s.msRaw }; }); }
+function blendMs(si, na, target, pur, batch) {
+  pos(target, 'Target Ms'); pos(pur, 'Purity');
+  const sm = hu(si / M.SiO2, 4), nm = hu(na / M.Na2O, 4), ms = hu(sm / nm, 2);
+  const need = hu(sm / target, 4), add = hu(need - nm, 4);
+  const out = { sm, nm, ms, need, add, needsNaOH: add > 0 };
+  if (add > 0) {
+    out.pure = hu(2 * add * M.NaOH, 2); out.weigh = hu(out.pure / (pur / 100), 2); out.water = hu(add * M.H2O, 2);
+    out.weighDirect = hu(2 * add * M.NaOH / (pur / 100), 2);
+    out.naPct = hu((nm + add) * 2 * M.Na / (100 + out.weighDirect) * 100, 1);
+    if (batch > 0) out.perBatch = hu(out.weigh * batch / 100, 1);
+  }
+  return out;
+}
+function waterSolids(o) {   // o: binder, sil, naoh, wadd, si, na (silicate % SiO2, Na2O), pur
+  const bin = pos(o.binder, 'Binder mass'), sil = o.sil || 0, naoh = o.naoh || 0, wadd = o.wadd || 0, pur = o.pur || 100;
+  const solFrac = hu((o.si + o.na) / 100, 3), silS = hu(sil * solFrac, 1), silW = hu(sil - silS, 1);
+  const W = hu(wadd + silW, 1), S = hu(bin + silS + naoh, 1);
+  const siMass = hu(sil * o.si / 100, 2), naSil = hu(sil * o.na / 100, 2), naNaOH = hu(naoh * pur / 100 * hu(M.Na2O / (2 * M.NaOH), 4), 2);
+  const naTot = hu(naSil + naNaOH, 2);
+  return { solFrac, silS, silW, W, S, ws: hu(W / S, 2), ls: hu((sil + naoh + wadd) / bin, 2), naive: hu(wadd / bin, 2),
+    siMass, naSil, naNaOH, naTot, Ms: (siMass > 0 && naTot > 0) ? hu((siMass / M.SiO2) / (naTot / M.Na2O), 2) : null, na2oPct: hu(naTot / bin * 100, 1) };
+}
+function liquidParts(binder, L, nsol, sil, mol, grade, pur, dp) {
+  const frac = T.NAOH_SOL[mol] / 1000; if (!frac) fail('Choose a molarity from the table.');
+  const sS = hu(sil * grade.si / 100, 1), sN = hu(sil * grade.na / 100, 1), sSol = hu(sil * (grade.si + grade.na) / 100, 1), sW = hu(sil - sSol, 1);
+  const nS = hu(nsol * frac, 1), nW = hu(nsol - nS, 1);
+  const na2oN = hu(nS * M.Na2O / (2 * M.NaOH), 1), na2o = hu(sN + na2oN, 1), na = hu(na2o * NA2 / M.Na2O, 1);
+  const W = hu(sW + nW, 1), S = hu(binder + sSol + nS, 1), flakes = hu(nS / (pur / 100), 1);
+  return { L, nsol, sil, frac, silParts: { SiO2: sS, Na2O: sN, solids: sSol, water: sW }, naohParts: { solids: nS, water: nW }, na2oN, na2o, na, naPct: hu(na / binder * 100, 1),
+    na2oPct: hu(na2o / binder * 100, 1), W, S, ws: hu(W / S, 2), Ms: msRaw(sS, na2o), flakes, solWater: hu(nsol - flakes, 1) };
+}
+function liquidBatch(binder, LF, ratio, mol, grade, pur) {   // WE 7.2: grams, 1 decimal
+  pos(binder, 'Binder mass'); pos(LF, 'Liquid to fly ash ratio'); pos(ratio, 'Silicate to NaOH ratio');
+  const L = hu(LF * binder, 1), nsol = hu(L / (1 + ratio), 1), sil = hu(L - nsol, 1);
+  return liquidParts(binder, L, nsol, sil, mol, grade, pur);
+}
+function liquidM3(rhoC, aggFrac, LF, ratio, mol, grade, pur) {   // WE 7.6: Method C per m3, integers for main masses
+  pos(rhoC, 'Concrete density'); pos(LF, 'Liquid to fly ash ratio'); pos(ratio, 'Silicate to NaOH ratio');
+  const agg = hu(aggFrac * rhoC, 0), FL = hu(rhoC - agg, 0), FA = hu(FL / (1 + LF), 0), L = hu(FL - FA, 0), nsol = hu(L / (1 + ratio), 0), sil = hu(L - nsol, 0);
+  const p = liquidParts(FA, L, nsol, sil, mol, grade, pur); p.agg = agg; p.FL = FL; p.FA = FA; return p;
+}
+
+// ---- Module 3: oxide analysis to molar ratios (Chapters 2 and 3) ----
+function oxideRatios(o) {
+  const si = hu(o.SiO2 / M.SiO2, 4), al2 = hu(o.Al2O3 / M.Al2O3, 4), al = hu(2 * al2, 4), ca = hu((o.CaO || 0) / M.CaO, 4), na2 = hu((o.Na2O || 0) / M.Na2O, 4);
+  if (!(al > 0)) fail('Al2O3 must be greater than zero.');
+  return { nSiO2: si, nAl2O3: al2, nAl: al, SiAl: hu(si / al, 2), SiO2Al2O3: hu(si / al2, 2), nCaO: ca, CaSi: hu(ca / si, 3), CaSi2: hu(ca / si, 2), nNa2O: na2, NaAlAsh: hu(2 * na2 / al, 3) };
+}
+function blendOx(parts) {   // parts: [{w, ox}] masses or fractions; the blend is rounded to 1 decimal as in WE 3.2
+  const tot = sum(parts.map(p => p.w)); pos(tot, 'Blend mass');
+  const b = {}; ['SiO2', 'Al2O3', 'CaO', 'Na2O', 'Fe2O3'].forEach(k => { b[k] = hu(sum(parts.map(p => p.w / tot * (p.ox[k] || 0))), 1); });
+  b.sum = hu(b.SiO2 + b.Al2O3 + b.Fe2O3, 1);
+  return b;
+}
+function mixRatios(o) {   // WE 2.3: o = ash, water, naPct, SiO2, Al2O3, Na2O (ash oxides, %), optional sil, silSi, silNa
+  pos(o.ash, 'Binder mass');
+  const gSi = hu(o.SiO2 / 100 * o.ash, 1), gAl = hu(o.Al2O3 / 100 * o.ash, 1), gNaAsh = hu((o.Na2O || 0) / 100 * o.ash, 1);
+  let nSi = hu(gSi / M.SiO2, 3); const nAl = hu(gAl / M.Al2O3, 3), gNa = hu(o.naPct / 100 * o.ash, 1), nNa = hu(gNa / M.Na, 3), nAct = hu(nNa / 2, 3), nAsh = hu(gNaAsh / M.Na2O, 3);
+  let nNa2O = hu(nAct + nAsh, 3), nH2O = hu((o.water || 0) / M.H2O, 3), silWater = 0;
+  const sil = o.sil || 0;
+  if (sil > 0) {
+    const ss = hu(sil * (o.silSi || 0) / 100, 1), sn = hu(sil * (o.silNa || 0) / 100, 1);
+    silWater = hu(sil - hu(sil * ((o.silSi || 0) + (o.silNa || 0)) / 100, 1), 1);
+    nSi = hu(nSi + hu(ss / M.SiO2, 3), 3); nNa2O = hu(nNa2O + hu(sn / M.Na2O, 3), 3); nH2O = hu(nH2O + hu(silWater / M.H2O, 3), 3);
+  }
+  if (!(nAl > 0)) fail('Al2O3 must be greater than zero.');
+  if (!(nNa2O > 0)) fail('The mix needs some Na2O: enter Na+ % or silicate.');
+  const sa = hu(nSi / nAl, 2), altH = hu(nH2O + nAct, 3);
+  return { gSi, gAl, gNaAsh, nSi, nAl, gNa, nNa, nAct, nAsh, nNa2O, nH2O, silWater, SiO2Al2O3: sa, Na2OAl2O3: hu(nNa2O / nAl, 2), H2ONa2O: hu(nH2O / nNa2O, 2),
+    SiAl: hu(sa / 2, 2), SiAlAbout: hu(nSi / nAl / 2, 1), NaAlAct: hu(nAct / nAl, 2), nH2Oalt: altH, H2ONa2Oalt: hu(altH / nNa2O, 2) };
+}
+
+// ---- Module 4: lab batch to 1 m3 and 1 yd3 (Chapter 7, Eq. 7.7) ----
+function scaleBatch(masses, rho, mixerFt3) {
+  const s = hu(sum(masses), 1); pos(s, 'Batch mass'); pos(rho, 'Unit weight');
+  const k = hu(rho / s, 4), m3 = masses.map(m => hu(k * m, 1)), yd3 = m3.map(v => Math.round(hu(v * KGYD, 0)));
+  const o = { sum: s, k, m3, total: hu(sum(m3), 1), yd3, totalYd3: sum(yd3), rhoLbFt3: hu(rho * KGYD / FT3_YD3, 1), vol: hu(s / (rho / 1000), 0) };
+  if (mixerFt3 > 0) { const fr = mixerFt3 / FT3_YD3; o.fr = hu(fr, 4); o.mixer = yd3.map(v => hu(v * fr, 1)); o.mixerTotal = hu(sum(o.mixer.map(x => x)), 1); }
+  return o;
+}
+const SPEC = { prism: 0.256, cube50: 0.125, cube100: 1.0, cyl100: 1.571 };
+function yieldOf(litres, spare) {
+  const v = litres * (spare == null ? 0.9 : spare);
+  return { prisms: Math.floor(v / SPEC.prism + 1e-9), cubes50: Math.floor(v / SPEC.cube50 + 1e-9), cubes100: Math.floor(v / SPEC.cube100 + 1e-9), cyl: Math.floor(v / SPEC.cyl100 + 1e-9) };
+}
+function labYield(sumG, rho, n) {
+  const L = sumG * n / rho;   // g over kg/m3 is litres
+  return Object.assign({ L: hu(L, 2), mass: hu(sumG * n / 1000, 2) }, yieldOf(L));
+}
+
+// ---- Module 5: CO2 per m3 and per MPa (Chapter 11) ----
+function perMpa(gPerMpa, fc) { return hu(gPerMpa * fc, 1); }
+function compare(refPerMpa, refFc, mixPerMpa, mixFc) {
+  const rm3 = perMpa(refPerMpa, refFc), mm3 = perMpa(mixPerMpa, mixFc);
+  return { refM3: rm3, mixM3: mm3, redMpa: hu((1 - mixPerMpa / refPerMpa) * 100, 1), redM3: hu((1 - mm3 / rm3) * 100, 1),
+    refLbYd: hu(rm3 * KGYD, 0), mixLbYd: hu(mm3 * KGYD, 0), refKsi: hu(refPerMpa * KSI, 1), mixKsi: hu(mixPerMpa * KSI, 1) };
+}
+function inventory(rows, fc) {
+  const out = rows.map(r => ({ co2: hu(r.q * r.f, 1), lo: hu(r.q * (r.alt != null ? Math.min(r.f, r.alt) : r.f), 1), hi: hu(r.q * (r.alt != null ? Math.max(r.f, r.alt) : r.f), 1) }));
+  const tot = hu(sum(out.map(o => o.co2)), 1), lo = hu(sum(out.map(o => o.lo)), 1), hi = hu(sum(out.map(o => o.hi)), 1);
+  const res = { rows: out, total: tot, lo, hi, lbYd: hu(tot * KGYD, 0) };
+  if (fc > 0) { res.perMpa = hu(tot / fc, 2); res.perKsi = hu(tot / fc * KSI, 1); }
+  return res;
+}
+function sensitivity(tot, sharePct, fOld, fNew) {
+  pos(tot, 'Total'); pos(fOld, 'Old factor');
+  const part = hu(tot * sharePct / 100, 1), rest = hu(tot - part, 1), ratio = hu(fNew / fOld, 3), newp = hu(part * ratio, 1), newt = hu(rest + newp, 1);
+  return { part, rest, ratio, newp, newt, cut: hu((tot - newt) / tot * 100, 1), newtLb: hu(newt * KGYD, 0), totLb: hu(tot * KGYD, 0) };
+}
+function activatorShare(q, fLo, fHi, tot) {
+  const lo = hu(q * fLo, 1), hi = hu(q * fHi, 1);
+  return { lo, hi, shLo: hu(lo / tot * 100, 1), shHi: hu(hi / tot * 100, 1) };
+}
+const toLb = kg => hu(kg * 2.2046, 1), toOz = g => hu(g / OZ_G, 2), lbToG = lb => hu(lb * LB_G, 0), galOf = l => hu(l / GAL_L, 3);
+
+return { T, M, NA2, KGYD, KSI, hu, naohFromNa, naFromNaOH, dH10, molarity, heatMix, metasilicate, msRaw, silicateMs, pqTable, blendMs, waterSolids, liquidBatch, liquidM3,
+  oxideRatios, blendOx, mixRatios, scaleBatch, yieldOf, labYield, perMpa, compare, inventory, sensitivity, activatorShare, toLb, toOz, lbToG, galOf, BTU_KJ, GAL_L, FT3_YD3 };
+})();
+</script>
+<script id="shell">
+// The page around the calculators: the list of tools, which one is open, and the Pro notice.
+// Each book's module set (src/calculator/<name>-app.js) runs untouched inside its own shadow root.
 (function () {
 'use strict';
-const C = CTI, T = C.T, $ = id => document.getElementById(id);
+const GROUPS = {
+  cti: { label: 'Concrete', title: 'Concrete mix design', book: 'Concrete Technology Illustrated' },
+  gpc: { label: 'Geopolymer', title: 'Geopolymer concrete', book: 'Alternative Materials for Geopolymer Concrete' }
+};
+// pro: true marks a Pro tool. PRO_OPEN: Pro tools stay open to everyone until subscriptions are live.
+const PRO_OPEN = true;
+const TOOLS = [
+  { app: 'cti', n: 1, name: 'Required strength' },
+  { app: 'cti', n: 2, name: 'ACI mix design' },
+  { app: 'cti', n: 3, name: 'BRE (DoE) mix design', pro: true },
+  { app: 'cti', n: 4, name: 'Moisture correction' },
+  { app: 'cti', n: 5, name: 'EN 206 checks', pro: true },
+  { app: 'gpc', n: 1, name: 'Na⁺ and NaOH' },
+  { app: 'gpc', n: 2, name: 'Silicate and Ms', pro: true },
+  { app: 'gpc', n: 3, name: 'Oxides to molar ratios', pro: true },
+  { app: 'gpc', n: 4, name: 'Batch to m³ and yd³' },
+  { app: 'gpc', n: 5, name: 'CO₂ per m³', pro: true }
+];
+const $ = id => document.getElementById(id);
+const key = t => t.app + '-' + t.n;
+const find = k => TOOLS.find(t => key(t) === k);
+const home = /^\/geopolymer-calculator/.test(location.pathname) ? 'gpc' : 'cti';
+let current = null;
+
+// a module set asks for its root here, before it draws anything
+window.__calcMount = function (app) {
+  const host = $('app-' + app), root = host.attachShadow({ mode: 'open' });
+  root.appendChild($('tpl-inner').content.cloneNode(true));
+  host.addEventListener('tool', e => sync(find(app + '-' + e.detail)));
+  return root;
+};
+
+function sync(t) {
+  if (!t) return;
+  current = t;
+  Object.keys(GROUPS).forEach(a => { $('app-' + a).hidden = a !== t.app; });
+  document.querySelectorAll('#tools .tool').forEach(b => b.setAttribute('aria-current', b.dataset.k === key(t)));
+  $('picker').value = key(t);
+  $('pro-note').hidden = !(t.pro && PRO_OPEN);
+  document.title = t.name + ' | Geopolymer & Concrete Calculator';
+  $('printed-from').textContent = 'Printed from brialendowment.org/calculator#' + key(t);
+  if (location.hash !== '#' + key(t)) history.replaceState(null, '', '#' + key(t));
+}
+function go(k) {
+  const t = find(k); if (!t) return;
+  const host = $('app-' + t.app);
+  if (host.__show) host.__show(t.n); else sync(t);
+}
+function fromHash() {
+  const h = location.hash.slice(1);
+  if (find(h)) return h;
+  const old = /^t?([1-5])$/.exec(h);            // links printed before the two calculators were joined
+  return home + '-' + (old ? old[1] : 1);
+}
+
+// the rail and the phone picker, from the same list
+const nav = $('tools'), pick = $('picker');
+Object.keys(GROUPS).forEach(a => {
+  const g = GROUPS[a], list = TOOLS.filter(t => t.app === a);
+  const sec = document.createElement('div'); sec.className = 'grp';
+  sec.innerHTML = '<div class="grp-h"><span>' + g.label + '</span></div><ul>' + list.map(t =>
+    '<li><button class="tool" type="button" data-k="' + key(t) + '" aria-current="false"><span>' + t.name + '</span>' + (t.pro ? '<span class="badge">Pro</span>' : '') + '</button></li>').join('') + '</ul>';
+  nav.appendChild(sec);
+  const og = document.createElement('optgroup'); og.label = g.title;
+  list.forEach(t => { const o = document.createElement('option'); o.value = key(t); o.textContent = t.name + (t.pro ? ' (Pro)' : ''); og.appendChild(o); });
+  pick.appendChild(og);
+});
+$('pro-list').innerHTML = TOOLS.filter(t => t.pro).map(t => '<li><span>' + t.name + ' <small>' + GROUPS[t.app].label + '</small></span></li>').join('');
+nav.addEventListener('click', e => { const b = e.target.closest('.tool'); if (b) { go(b.dataset.k); window.scrollTo(0, 0); } });
+pick.addEventListener('change', () => go(pick.value));
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-pro]')) $('pro').showModal();
+  if (e.target.closest('[data-close]') || e.target === $('pro')) $('pro').close();
+});
+window.addEventListener('hashchange', () => { const k = fromHash(); if (!current || key(current) !== k) go(k); });
+// module sets load after this script; open the first tool once they are in
+window.addEventListener('DOMContentLoaded', () => go(fromHash()));
+})();
+</script>
+<script id="app-cti-js">
+(function (ROOT) {
+'use strict';
+const C = CTI, T = C.T, $ = id => ROOT.getElementById(id);
 const nf = (v, d) => (d == null ? String(v) : Number(v).toFixed(d)).replace('-', '−');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const EQ = s => '<div class="eq">' + s + '</div>';
@@ -383,7 +731,7 @@ function F(id, label, val, o) {
   if (o.type === 'text') return '<div class="' + cls + '"><label for="' + id + '">' + label + '</label><input type="text" id="' + id + '" value="' + esc(val) + '" autocomplete="off">' + hint + '</div>';
   return '<div class="' + cls + '"><label for="' + id + '">' + label + (o.unit ? ' <span class="u">(' + o.unit + ')</span>' : '') + '</label><input type="number" id="' + id + '" value="' + val + '" step="' + (o.step || 'any') + '" inputmode="decimal">' + hint + '</div>';
 }
-function num(id) { const el = $(id), v = parseFloat(el.value); if (!isFinite(v)) { const l = document.querySelector('label[for=' + id + ']'); throw new Error('Enter a number for "' + (l ? l.textContent.replace(/\s+/g, ' ').trim() : id) + '".'); } return v; }
+function num(id) { const el = $(id), v = parseFloat(el.value); if (!isFinite(v)) { const l = ROOT.querySelector('label[for=' + id + ']'); throw new Error('Enter a number for "' + (l ? l.textContent.replace(/\s+/g, ' ').trim() : id) + '".'); } return v; }
 function list(id, min) { const a = $(id).value.split(/[\s,;]+/).filter(Boolean).map(Number); if (a.some(x => !isFinite(x)) || a.length < min) throw new Error('Enter at least ' + min + ' numbers separated by commas.'); return a; }
 function stepsHTML(st) { return '<ol class="steps">' + st.map(s => '<li><b>' + s[0] + '</b>' + s[1].map(x => x.indexOf('<') === 0 ? x : EQ(x)).join('') + '</li>').join('') + '</ol>'; }
 function wrap(panel, fn) { // run with error display
@@ -659,7 +1007,7 @@ function mod5() {
   p.addEventListener('input', all); p.addEventListener('change', all); all();
   $('k_use').addEventListener('click', () => { const g = C.enLimits(sel(), $('x_s').value); if (g.wc != null) $('k_wc').value = g.wc; if (g.cmin != null) $('k_cm').value = g.cmin; all(); });
 }
-const sel = () => Array.prototype.slice.call(document.querySelectorAll('.xc:checked')).map(x => x.value);
+const sel = () => Array.prototype.slice.call(ROOT.querySelectorAll('.xc:checked')).map(x => x.value);
 function en5a() {
   const ex = sel(); if (!ex.length) throw new Error('Tick at least one exposure class.');
   const g = C.enLimits(ex, $('x_s').value), d = x => x == null ? '–' : x;
@@ -683,21 +1031,305 @@ function en5c() {
 }
 
 // ---------- tabs ----------
-function show(n) {
+function show(n) { ROOT.host.dispatchEvent(new CustomEvent('tool', { detail: n }));
   for (let i = 1; i <= 5; i++) { const t = $('t' + i), on = i === n; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $('p' + i).hidden = !on; }
   $('t' + n).scrollIntoView && $('t' + n).scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
-document.querySelector('nav.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.id.slice(1)); });
-document.querySelector('nav.tabs').addEventListener('keydown', e => {
-  const cur = +document.querySelector('nav.tabs [aria-selected=true]').id.slice(1); let n = cur;
+ROOT.querySelector('nav.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.id.slice(1)); });
+ROOT.querySelector('nav.tabs').addEventListener('keydown', e => {
+  const cur = +ROOT.querySelector('nav.tabs [aria-selected=true]').id.slice(1); let n = cur;
   if (e.key === 'ArrowRight') n = cur % 5 + 1; else if (e.key === 'ArrowLeft') n = (cur + 3) % 5 + 1; else if (e.key === 'Home') n = 1; else if (e.key === 'End') n = 5; else return;
   e.preventDefault(); show(n); $('t' + n).focus();
 });
-document.addEventListener('click', e => { if (e.target.closest('[data-print]')) window.print(); });
+ROOT.addEventListener('click', e => { if (e.target.closest('[data-print]')) window.print(); });
 mod1(); mod2(); mod3(); mod4(); mod5();
-const h = /^#t?([1-5])$/.exec(location.hash); if (h) show(+h[1]);
-})();
+ROOT.host.__show = show;
+})(window.__calcMount('cti'));
+</script>
+<script id="app-gpc-js">
+(function (ROOT) {
+'use strict';
+const C = GPC, T = C.T, $ = id => ROOT.getElementById(id);
+const nf = (v, d) => (d == null ? String(v) : Number(v).toFixed(d)).replace('-', '−');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const EQ = s => '<div class="eq">' + s + '</div>';
+const NOTE = s => '<p class="note">' + s + '</p>';
+const KPI = (l, v) => '<div class="kpi"><span>' + l + '</span><strong>' + v + '</strong></div>';
+const BIG = a => '<div class="big">' + a.join('') + '</div>';
+const KG = C.KGYD;
 
+function F(id, label, val, o) {
+  o = o || {};
+  const hint = o.hint ? '<small class="h">' + o.hint + '</small>' : '', cls = 'f' + (o.full ? ' full' : '');
+  if (o.opts) return '<div class="' + cls + '"><label for="' + id + '">' + label + '</label><select id="' + id + '">' +
+    o.opts.map(x => '<option value="' + esc(x[0]) + '"' + (String(x[0]) === String(val) ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select>' + hint + '</div>';
+  if (o.type === 'text') return '<div class="' + cls + '"><label for="' + id + '">' + label + '</label><input type="text" id="' + id + '" value="' + esc(val) + '" autocomplete="off">' + hint + '</div>';
+  return '<div class="' + cls + '"><label for="' + id + '">' + label + (o.unit ? ' <span class="u">(' + o.unit + ')</span>' : '') + '</label><input type="number" id="' + id + '" value="' + val + '" step="any" inputmode="decimal">' + hint + '</div>';
+}
+function num(id) { const el = $(id), v = parseFloat(el.value); if (!isFinite(v)) { const l = ROOT.querySelector('label[for=' + id + ']'); throw new Error('Enter a number for "' + (l ? l.textContent.replace(/\s+/g, ' ').trim() : id) + '".'); } return v; }
+function opt0(id) { const v = parseFloat($(id).value); return isFinite(v) ? v : 0; }
+function stepsHTML(st) { return '<ol class="steps">' + st.map(s => '<li><b>' + s[0] + '</b>' + s[1].map(x => x.indexOf('<') === 0 ? x : EQ(x)).join('') + '</li>').join('') + '</ol>'; }
+function head(title, ref) { return '<div class="ph"><div><h2>' + title + '</h2><p class="ref">Book reference: ' + ref + '</p></div><button class="btn noprint" type="button" data-print>Print results</button></div>'; }
+function block(title, fields, outId) { return '<div class="grid"><div class="card"><h3>' + title + '</h3><div class="fields">' + fields + '</div></div><div class="card out" id="' + outId + '" aria-live="polite"></div></div>'; }
+// run a renderer on any input in a panel, with error display
+function live(panel, pairs) {
+  const run = () => pairs.forEach(p => { const out = $(p[0]); try { out.innerHTML = p[1](); } catch (e) { out.innerHTML = '<p class="err" role="alert">' + esc(e.message) + '</p>'; } });
+  const el = $(panel); el.addEventListener('input', run); el.addEventListener('change', run); run(); return run;
+}
+const cleanTable = (cols, rows, tot) => '<div class="tw"><table><thead><tr>' + cols.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' +
+  rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + (tot ? '<tr class="tot">' + tot.map(c => '<td>' + c + '</td>').join('') + '</tr>' : '') + '</tbody></table></div>';
+const UOPT = [['si', 'SI (g, mL, kJ)'], ['us', 'US (lb, gal, Btu)']];
+
+// ================= Module 1 =================
+function mod1() {
+  const p = $('p1');
+  p.innerHTML = head('Na+ dose, Na2O and NaOH mass', 'Chapter 4, Eq. 4.1 and 4.2, Worked Examples 4.1, 4.3 and 4.5; Chapter 7, Table 7.3') +
+  block('A. Na+ % of binder to NaOH to weigh', F('a_u', 'Units', 'si', { opts: UOPT }) + F('a_b', 'Binder mass <span class="u" id="a_bu">(g)</span>', 450) + F('a_n', 'Na+ dose, % of binder mass', 10) + F('a_p', 'NaOH purity (%)', 99.09, { hint: 'Use the purity on your bag or certificate. The book uses 99.09 (Table 4.2) and 97 to 98.4 for other flakes.' }), 'p1a') +
+  block('B. NaOH mass known: what Na+ % is that?', F('b_n', 'NaOH mass <span class="u" id="b_nu">(g)</span>', 80) + F('b_b', 'Binder mass <span class="u" id="b_bu">(g)</span>', 450, { hint: 'Worked Example 4.1 back-check: 80 g in 450 g of fly ash.' }), 'p1b') +
+  block('C. Molarity to NaOH mass, and its heat', F('c_m', 'Molarity (mol/L)', 10) + F('c_p', 'NaOH purity (%)', 98.4) + F('c_v', 'Volume <span class="u">(L)</span>', 1, { hint: 'US gallons are shown in the result.' }), 'p1c') +
+  block('D. Heat and concentration of a NaOH solution you make', F('d_n', 'NaOH mass (g)', 80) + F('d_w', 'Water mass (g)', 140, { hint: 'Worked Example 4.3 (Lab study 1): 80 g NaOH in 140 g water.' }), 'p1d') +
+  block('E. One-part route: sodium metasilicate for the same Na+', F('e_b', 'Binder mass (g)', 450) + F('e_n', 'Na+ dose, % of binder mass', 10) + F('e_w', 'Mix water without the activator (g)', 300), 'p1e');
+  $('a_u').addEventListener('change', () => { const u = $('a_u').value === 'us' ? 'lb' : 'g'; $('a_bu').textContent = '(' + u + ')'; $('a_b').value = u === 'lb' ? 2000 : 450; });
+  live('p1', [['p1a', m1a], ['p1b', m1b], ['p1c', m1c], ['p1d', m1d], ['p1e', m1e]]);
+}
+function m1a() {
+  const us = $('a_u').value === 'us', u = us ? 'lb' : 'g', b = num('a_b'), n = num('a_n'), pu = num('a_p'), r = C.naohFromNa(b, n, pu);
+  const alt = us ? C.lbToG(r.weigh) + ' g' : C.toOz(r.weigh) + ' oz';
+  const rows = [6, 8, 10, 12].map(x => { const q = C.naohFromNa(b, x, pu); return [x + ' %', nf(q.na, 1), nf(q.pure, 1), nf(q.weigh, 1), nf(q.na2oPct, 1) + ' %', nf(q.mol, 2)]; });
+  return '<h3>Result</h3>' + BIG([KPI('NaOH to weigh', nf(r.weigh, 1) + ' ' + u), KPI('Na2O, % of binder', nf(r.na2oPct, 1) + ' %'), KPI('Pure NaOH', nf(r.pure, 1) + ' ' + u)]) + NOTE('NaOH to weigh = ' + alt + '. Na+ in the solution is the Na+ the binder needs; the water in the flakes and bag is inside the purity.') +
+    stepsHTML([['Na+ mass', ['Na = binder × dose / 100 = ' + b + ' × ' + n + ' / 100 = ' + nf(r.na, 1) + ' ' + u]],
+      ['Pure NaOH (Eq. 4.2)', ['NaOH = Na × 40.00 / 22.99 = ' + nf(r.na, 1) + ' × 1.74 = ' + nf(r.pure, 1) + ' ' + u]],
+      ['Correct for purity', ['NaOH to weigh = ' + nf(r.pure, 1) + ' / ' + nf(pu / 100, 4) + ' = ' + nf(r.weigh, 1) + ' ' + u]],
+      ['Na2O equivalent', ['Na2O = Na × 61.98 / (2 × 22.99) = ' + nf(r.na, 1) + ' × 1.348 = ' + nf(r.na2o, 1) + ' ' + u, 'Na2O % of binder = ' + nf(r.na2o, 1) + ' / ' + b + ' × 100 = ' + nf(r.na2oPct, 1) + ' %']]]) +
+    '<h3 class="sub">Dose table for this binder</h3>' + cleanTable(['Na+ dose', 'Na+ ' + u, 'Pure NaOH ' + u, 'Weigh ' + u, 'Na2O % binder', 'mol NaOH'], rows);
+}
+function m1b() {
+  const b = num('b_b'), x = num('b_n'), r = C.naFromNaOH(x, b);
+  return '<h3>Result</h3>' + BIG([KPI('Na+, % of binder', nf(r.pct, 1) + ' %'), KPI('Na2O, % of binder', nf(r.na2oPct, 1) + ' %'), KPI('Na+ mass', nf(r.na, 2))]) +
+    stepsHTML([['Na+ in the NaOH', ['Na = NaOH × 22.99 / 40.00 = ' + x + ' × 0.575 = ' + nf(r.na, 2)]], ['Dose', ['Na+ % = ' + nf(r.na, 2) + ' / ' + b + ' × 100 = ' + nf(r.pct, 1) + ' %']]]) + NOTE('The same unit for NaOH and binder (g with g, or lb with lb).');
+}
+function m1c() {
+  const Mv = num('c_m'), pu = num('c_p'), v = num('c_v'), r = C.molarity(Mv, pu, v), gal = C.galOf(v);
+  return '<h3>Result</h3>' + BIG([KPI('NaOH to weigh per L', nf(r.weigh, 1) + ' g'), KPI('For ' + nf(v, 2) + ' L', nf(r.weighV, 1) + ' g'), KPI('Heat per L', nf(r.Q, 0) + ' kJ')]) +
+    NOTE('Volume ' + nf(v, 2) + ' L = ' + nf(gal, 3) + ' US gal. NaOH to weigh = ' + nf(C.hu(r.weighV / 453.59237, 2), 2) + ' lb (' + nf(C.hu(r.weighV / 28.349523, 1), 1) + ' oz). Heat per L = ' + r.QBtu + ' Btu.') +
+    stepsHTML([['Pure NaOH per litre (Worked Example 4.3)', ['NaOH = M × 40.00 = ' + Mv + ' × 40.00 = ' + nf(r.pure, 1) + ' g']], ['Purity', ['NaOH to weigh = ' + nf(r.pure, 1) + ' / ' + nf(pu / 100, 4) + ' = ' + nf(r.weigh, 1) + ' g']],
+      ['Heat released (strong solution)', ['ΔH = ' + nf(r.dH, 1) + ' kJ/mol (OxyChem Table 11, 232.9 cal/g at 5 mol water per mol NaOH, about 10 M)', 'Q = ' + Mv + ' × ' + nf(r.dH, 1) + ' = ' + nf(r.Q, 0) + ' kJ per litre (' + r.QBtu + ' Btu)']],
+      ['If you used the dilute value', ['Q = ' + Mv + ' × 44.5 = ' + nf(r.Qdil, 0) + ' kJ (' + r.QdilBtu + ' Btu): a high estimate for a strong solution']]]) +
+    NOTE('Dissolve NaOH in water in small portions, never the reverse, with eye and skin protection. The solution gets hot. See the safety section of Chapter 4.');
+}
+function m1d() {
+  const x = num('d_n'), w = num('d_w'), r = C.heatMix(x, w);
+  return '<h3>Result</h3>' + BIG([KPI('Concentration', nf(r.pct, 0) + ' % NaOH'), KPI('Molality', nf(r.molal, 1) + ' mol/kg'), KPI('Heat', nf(r.Q, 0) + ' kJ')]) +
+    (r.inRange ? '' : NOTE('<span class="no">Outside the table range (3 to 5 mol water per mol NaOH): the heat is an extrapolation.</span>')) +
+    stepsHTML([['Moles of NaOH', ['n(NaOH) = ' + x + ' / 40.00 = ' + nf(r.mol, 2) + ' mol']], ['Water per mole', ['n = (' + w + ' / 18.02) / ' + nf(r.mol, 2) + ' = ' + nf(r.n, 2) + ' mol water per mol NaOH']],
+      ['Heat per gram (interpolated)', ['179.7 + (232.9 − 179.7) × (' + nf(r.n, 2) + ' − 3) / 2 = ' + nf(r.cal, 1) + ' cal/g']], ['Heat', ['Q = ' + x + ' × ' + nf(r.cal, 1) + ' × 4.184 / 1000 = ' + nf(r.Q, 0) + ' kJ (' + r.QBtu + ' Btu)', 'Dilute value: ' + nf(r.mol, 2) + ' × 44.5 = ' + nf(r.Qdil, 0) + ' kJ']],
+      ['Strength of the solution', ['NaOH % = ' + x + ' / (' + x + ' + ' + w + ') × 100 = ' + nf(r.pct, 0) + ' %', 'molality = ' + nf(r.mol, 2) + ' / ' + nf(w / 1000, 3) + ' kg = ' + nf(r.molal, 1) + ' mol/kg']]]);
+}
+function m1e() {
+  const b = num('e_b'), n = num('e_n'), w = num('e_w'), r = C.metasilicate(b, n, w);
+  return '<h3>Result</h3>' + BIG([KPI('Metasilicate (anhydrous)', nf(r.ms, 1) + ' g'), KPI('Pentahydrate instead', nf(r.penta, 1) + ' g'), KPI('Water left to add', nf(r.wnew, 1) + ' g')]) +
+    stepsHTML([['Na+ per gram of Na2SiO3', ['2 × 22.99 / 122.06 = ' + nf(r.frac, 4)]], ['Na+ needed', ['Na = ' + b + ' × ' + n + ' / 100 = ' + nf(r.na, 1) + ' g']],
+      ['Anhydrous metasilicate', ['Na2SiO3 = ' + nf(r.na, 1) + ' / ' + nf(r.frac, 4) + ' = ' + nf(r.ms, 1) + ' g, carrying ' + nf(r.si, 1) + ' g SiO2']],
+      ['Pentahydrate (Na2SiO3·5H2O)', ['Na+ per gram = 45.98 / 212.16 = ' + nf(r.frac5, 4), 'mass = ' + nf(r.na, 1) + ' / ' + nf(r.frac5, 4) + ' = ' + nf(r.penta, 1) + ' g, of which ' + nf(r.pw, 1) + ' g is crystal water', 'water to add = ' + w + ' − ' + nf(r.pw, 1) + ' = ' + nf(r.wnew, 1) + ' g']]]) +
+    NOTE('Water/binder of the original mix: ' + nf(r.wb, 2) + '. Check the Na+ and water balance when your supplier gives a different hydrate.');
+}
+
+// ================= Module 2 =================
+function grOpts() { return T.PQ.map(r => [r[0], r[0] + ' (ratio ' + r[1] + ', ' + r[2] + ' % SiO2, ' + r[3] + ' % Na2O)']).concat([['custom', 'Custom: enter oxide percentages below']]); }
+function grade(pre) { const g = $(pre + '_g').value; if (g === 'custom') return { si: num(pre + '_si'), na: num(pre + '_na') }; const r = T.PQ.find(x => x[0] === g); return { si: r[2], na: r[3] }; }
+const gradeFields = (pre, def) => F(pre + '_g', 'Silicate solution grade', def, { opts: grOpts(), full: true }) + F(pre + '_si', 'Custom SiO2 (%)', 28.7) + F(pre + '_na', 'Custom Na2O (%)', 8.9);
+function mod2() {
+  const p = $('p2');
+  p.innerHTML = head('Silicate ratio, modulus Ms and water to solids', 'Chapter 4, Eq. 4.3 to 4.5, Table 4.1, Worked Examples 4.2 and 4.4; Chapter 7, Eq. 7.3, 7.5 and 7.6, Worked Examples 7.1, 7.2 and 7.6') +
+  block('A. Silicate grade, Ms and blend to a target Ms', gradeFields('s', 'N') + F('s_t', 'Target Ms (SiO2/Na2O, molar)', 2.0) + F('s_p', 'NaOH purity (%)', 99.09) + F('s_b', 'Silicate solution to treat (g)', 150, { hint: 'Worked Example 4.2: grade N to Ms 2.0, 150 g.' }), 'p2a') +
+  block('B. Water to solids and Ms of the blended activator', F('w_us', 'Units of the masses below', 'us', { opts: [['us', 'Pounds (Worked Example 4.4)'], ['si', 'Grams or kg']] }) + F('w_f', 'Binder (fly ash)', 100) + F('w_s', 'Silicate solution', 40) + F('w_n', 'NaOH flakes', 6) + F('w_w', 'Added water', 20) + gradeFields('w', 'N') + F('w_p', 'NaOH purity (%)', 99.09, { hint: 'Used only for the Na2O carried by NaOH. NaOH counts as solids as weighed.' }), 'p2b') +
+  block('C. Liquid activator route (silicate and NaOH solution)', F('l_m', 'Mode', 'batch', { opts: [['batch', 'Lab batch of binder (Worked Example 7.2)'], ['m3', 'Concrete per m³, Method C (Worked Example 7.6)']] }) + F('l_b', 'Binder mass (g)', 450) + F('l_lf', 'Liquid to fly ash ratio, L/F', 0.35) + F('l_r', 'Silicate to NaOH solution ratio, R', 2.5) + F('l_mol', 'NaOH solution molarity', 8, { opts: Object.keys(T.NAOH_SOL).map(k => [k, k + ' M (' + T.NAOH_SOL[k] + ' g NaOH per kg solution)']) }) + F('l_rho', 'Concrete density (kg/m³)', 2400) + F('l_ag', 'Aggregate fraction (by mass)', 0.77) + gradeFields('l', 'D') + F('l_p', 'NaOH flake purity (%)', 97), 'p2c');
+  $('s_g').value = 'N'; $('l_g').value = 'D'; const sync = () => { ['s', 'w', 'l'].forEach(x => { const c = $(x + '_g').value === 'custom'; $(x + '_si').disabled = !c; $(x + '_na').disabled = !c; }); };
+  const fill = x => { const r = T.PQ.find(y => y[0] === $(x + '_g').value); if (r) { $(x + '_si').value = r[2]; $(x + '_na').value = r[3]; } };
+  ['s', 'w', 'l'].forEach(x => { $(x + '_g').addEventListener('change', () => { fill(x); sync(); }); fill(x); });
+  $('l_lf').value = 0.35; sync();
+  const run = live('p2', [['p2a', m2a], ['p2b', m2b], ['p2c', m2c]]); sync(); run();
+}
+function m2a() {
+  const g = grade('s'), t = num('s_t'), pu = num('s_p'), b = num('s_b'), s = C.silicateMs(g.si, g.na), r = C.blendMs(g.si, g.na, t, pu, b);
+  const tab = C.pqTable();
+  const rows = [3.0, 2.5, 2.0, 1.5, 1.0].map(x => { const q = C.blendMs(g.si, g.na, x, pu, 0); return q.needsNaOH ? [nf(x, 1), nf(q.add, 4), nf(q.weighDirect, 2), nf(q.water, 2), nf(q.naPct, 1) + ' %'] : [nf(x, 1), 'none', '', '', '']; });
+  let out = '<h3>Result</h3>' + BIG([KPI('Ms of the silicate', nf(s.ms, 2)), KPI('Mass ratio SiO2/Na2O', nf(s.wr, 2)), KPI('Solids', nf(s.solids, 1) + ' %')]);
+  if (r.needsNaOH) out += BIG([KPI('NaOH to add per 100 g', nf(r.weigh, 2) + ' g'), KPI('For ' + b + ' g', nf(r.perBatch, 1) + ' g'), KPI('Water formed', nf(r.water, 2) + ' g')]);
+  else out += NOTE('<span class="no">The target Ms is at or above the Ms of this silicate: NaOH cannot raise it. Add silica or choose a lower target.</span>');
+  out += stepsHTML([['Moles per 100 g of silicate', ['SiO2: ' + g.si + ' / 60.08 = ' + nf(s.sm, 4) + ' mol', 'Na2O: ' + g.na + ' / 61.98 = ' + nf(s.nm, 4) + ' mol']],
+    ['Modulus Ms (Eq. 4.3)', ['Ms = ' + nf(s.sm, 4) + ' / ' + nf(s.nm, 4) + ' = ' + nf(s.ms, 2) + '; mass ratio ' + nf(s.wr, 2) + ' × 1.032 = ' + nf(s.msFromWr, 2)]]]);
+  if (r.needsNaOH) out += stepsHTML([['Na2O needed for Ms ' + t, ['Na2O = ' + nf(r.sm, 4) + ' / ' + t + ' = ' + nf(r.need, 4) + ' mol', 'add = ' + nf(r.need, 4) + ' − ' + nf(r.nm, 4) + ' = ' + nf(r.add, 4) + ' mol Na2O']],
+    ['NaOH for that Na2O', ['pure NaOH = 2 × ' + nf(r.add, 4) + ' × 40.00 = ' + nf(r.pure, 2) + ' g; with purity ' + pu + ' %: ' + nf(r.weigh, 2) + ' g', 'water formed = ' + nf(r.add, 4) + ' × 18.02 = ' + nf(r.water, 2) + ' g (2 NaOH give Na2O and H2O)']],
+    ['Scale to the batch', [nf(r.weigh, 2) + ' × ' + b + ' / 100 = ' + nf(r.perBatch, 1) + ' g NaOH']]]);
+  out += '<h3 class="sub">Targets for this grade, per 100 g of silicate</h3>' + cleanTable(['Target Ms', 'Na2O added, mol', 'NaOH to weigh, g', 'Water formed, g', 'Na+ in blend'], rows);
+  out += '<h3 class="sub">Table 4.1: commercial grades</h3>' + cleanTable(['Grade', 'Mass ratio', 'SiO2 %', 'Na2O %', 'Solids %', 'Water %', 'Ms', 'Density g/cm³'], tab.map(x => [x.grade, nf(x.wr, 2), nf(x.SiO2, 1), nf(x.Na2O, 2), nf(x.solids, 1), nf(x.water, 1), nf(x.Ms, 2), nf(x.density, 2)]));
+  return out;
+}
+function m2b() {
+  const g = grade('w'), us = $('w_us').value === 'us', u = us ? 'lb' : 'g', f = num('w_f'), s = opt0('w_s'), n = opt0('w_n'), w = opt0('w_w'), pu = num('w_p');
+  const r = C.waterSolids({ binder: f, sil: s, naoh: n, wadd: w, si: g.si, na: g.na, pur: pu });
+  return '<h3>Result</h3>' + BIG([KPI('Water / solids', nf(r.ws, 2)), KPI('Ms of the activator', r.Ms == null ? 'no silicate' : nf(r.Ms, 2)), KPI('Na2O, % of binder', nf(r.na2oPct, 1) + ' %')]) +
+    NOTE('Counting only the added water gives ' + nf(r.naive, 2) + ', which understates it: the water inside the silicate solution counts too. Liquid/binder = ' + nf(r.ls, 2) + '.') +
+    stepsHTML([['Solids and water of the silicate', ['solids fraction = (' + g.si + ' + ' + g.na + ') / 100 = ' + nf(r.solFrac, 3), 'silicate solids = ' + s + ' × ' + nf(r.solFrac, 3) + ' = ' + nf(r.silS, 1) + ' ' + u + '; silicate water = ' + nf(r.silW, 1) + ' ' + u]],
+      ['All water, all solids (Eq. 4.4)', ['W = added ' + w + ' + silicate ' + nf(r.silW, 1) + ' = ' + nf(r.W, 1) + ' ' + u, 'S = binder ' + f + ' + silicate solids ' + nf(r.silS, 1) + ' + NaOH ' + n + ' = ' + nf(r.S, 1) + ' ' + u, 'w/s = ' + nf(r.W, 1) + ' / ' + nf(r.S, 1) + ' = ' + nf(r.ws, 2)]],
+      ['Oxides in the activator', ['SiO2 = ' + s + ' × ' + g.si + ' / 100 = ' + nf(r.siMass, 2) + ' ' + u, 'Na2O from silicate = ' + s + ' × ' + g.na + ' / 100 = ' + nf(r.naSil, 2), 'Na2O from NaOH = ' + n + ' × ' + pu + ' / 100 × 0.7748 = ' + nf(r.naNaOH, 2), 'Na2O total = ' + nf(r.naTot, 2) + ' (' + nf(r.na2oPct, 1) + ' % of binder)']],
+      ['Modulus of the blend (Eq. 4.3 on the whole activator)', [r.Ms == null ? 'No silicate: Ms is not defined' : 'Ms = (' + nf(r.siMass, 2) + ' / 60.08) / (' + nf(r.naTot, 2) + ' / 61.98) = ' + nf(r.Ms, 2)]]]) +
+    (us ? NOTE('Binder ' + f + ' lb = ' + nf(C.hu(f * 0.45359237, 1), 1) + ' kg. The ratios do not depend on the unit.') : '');
+}
+function m2c() {
+  const g = grade('l'), mol = $('l_mol').value, lf = num('l_lf'), R = num('l_r'), pu = num('l_p'), m3 = $('l_m').value === 'm3';
+  const r = m3 ? C.liquidM3(num('l_rho'), num('l_ag'), lf, R, mol, g, pu) : C.liquidBatch(num('l_b'), lf, R, mol, g, pu), u = m3 ? 'kg/m³' : 'g', FA = m3 ? r.FA : num('l_b');
+  const st = [];
+  if (m3) st.push(['Aggregate and paste (Eq. 7.5)', ['aggregate = ' + $('l_ag').value + ' × ' + $('l_rho').value + ' = ' + r.agg + ' kg/m³; fly ash plus liquid = ' + r.FL, 'fly ash = ' + r.FL + ' / (1 + ' + lf + ') = ' + r.FA + '; liquid = ' + r.L]]);
+  else st.push(['Liquid mass', ['L = ' + lf + ' × ' + FA + ' = ' + nf(r.L, 1) + ' g']]);
+  st.push(['Silicate and NaOH solution (R = ' + R + ')', ['NaOH solution = ' + nf(r.L, m3 ? 0 : 1) + ' / (1 + ' + R + ') = ' + nf(r.nsol, m3 ? 0 : 1) + ' ' + u, 'silicate = ' + nf(r.L, m3 ? 0 : 1) + ' − ' + nf(r.nsol, m3 ? 0 : 1) + ' = ' + nf(r.sil, m3 ? 0 : 1) + ' ' + u]]);
+  st.push(['Parts of each liquid', ['silicate: SiO2 ' + nf(r.silParts.SiO2, 1) + ', Na2O ' + nf(r.silParts.Na2O, 1) + ', solids ' + nf(r.silParts.solids, 1) + ', water ' + nf(r.silParts.water, 1), 'NaOH solution (' + mol + ' M = ' + nf(r.frac, 3) + ' solids): solids ' + nf(r.naohParts.solids, 1) + ', water ' + nf(r.naohParts.water, 1)]]);
+  st.push(['Na2O, Na+ and Ms', ['Na2O from NaOH = ' + nf(r.naohParts.solids, 1) + ' × 0.7748 = ' + nf(r.na2oN, 1), 'Na2O total = ' + nf(r.silParts.Na2O, 1) + ' + ' + nf(r.na2oN, 1) + ' = ' + nf(r.na2o, 1) + ' (' + nf(r.na2oPct, 1) + ' % of fly ash)', 'Na+ = ' + nf(r.na2o, 1) + ' × 45.98 / 61.98 = ' + nf(r.na, 1) + ' (' + nf(r.naPct, 1) + ' % of fly ash)', 'Ms = (' + nf(r.silParts.SiO2, 1) + ' / 60.08) / (' + nf(r.na2o, 1) + ' / 61.98) = ' + nf(r.Ms, 2)]]);
+  st.push(['Water to solids', ['W = ' + nf(r.silParts.water, 1) + ' + ' + nf(r.naohParts.water, 1) + ' = ' + nf(r.W, 1), 'S = ' + FA + ' + ' + nf(r.silParts.solids, 1) + ' + ' + nf(r.naohParts.solids, 1) + ' = ' + nf(r.S, 1), 'w/s = ' + nf(r.ws, 2)]]);
+  st.push(['NaOH flakes to weigh', ['flakes = ' + nf(r.naohParts.solids, 1) + ' / ' + nf(pu / 100, 2) + ' = ' + nf(r.flakes, 1) + ' ' + u + ', dissolved in ' + nf(r.solWater, 1) + ' ' + u + ' of water']]);
+  const lb = m3 ? NOTE('Per yd³: fly ash ' + Math.round(C.hu(r.FA * KG, 0)) + ', aggregate ' + Math.round(C.hu(r.agg * KG, 0)) + ', silicate ' + Math.round(C.hu(r.sil * KG, 0)) + ', NaOH solution ' + Math.round(C.hu(r.nsol * KG, 0)) + ' lb (1 kg/m³ = 1.6856 lb/yd³).') : NOTE('Batch of ' + FA + ' g binder = ' + nf(C.hu(FA / 453.59237, 3), 3) + ' lb.');
+  return '<h3>Result</h3>' + BIG([KPI('Silicate', nf(r.sil, m3 ? 0 : 1) + ' ' + u), KPI('NaOH solution', nf(r.nsol, m3 ? 0 : 1) + ' ' + u), KPI('w/s', nf(r.ws, 2)), KPI('Ms', nf(r.Ms, 2))]) + lb + stepsHTML(st);
+}
+
+// ================= Module 3 =================
+const OXN = [['SiO2', 'SiO2'], ['Al2O3', 'Al2O3'], ['CaO', 'CaO'], ['Na2O', 'Na2O'], ['Fe2O3', 'Fe2O3']];
+function oxF(pre, v) { return OXN.map((o, i) => F(pre + o[0], o[1] + ' (%)', v[i])).join(''); }
+function ox(pre) { const o = {}; OXN.forEach(k => { o[k[0]] = opt0(pre + k[0]); }); if (!(o.SiO2 > 0)) throw new Error('Enter SiO2 for ' + pre.toUpperCase() + '.'); return o; }
+function mod3() {
+  const p = $('p3');
+  p.innerHTML = head('Oxide analysis to molar ratios', 'Chapter 2, Eq. 2.1 to 2.4, Worked Examples 2.2 and 2.3; Chapter 3, Worked Example 3.2') +
+  block('A. One binder, or a blend of two', '<div class="f full"><small class="h">Material A: Worked Example 2.2 (Paka et al. 2026 fly ash, as printed). Material B is used only when its share is above zero (Worked Example 3.2: fly ash and slag 50/50).</small></div>' + oxF('x', [51.7, 26.1, 2.75, 0.64, 6.9]) + F('x_wa', 'Share of A (mass %)', 100) +
+    '<div class="f full"><small class="h">Material B</small></div>' + oxF('y', [39.19, 10.04, 34.33, 0, 1.43]) + F('y_wb', 'Share of B (mass %)', 0), 'p3a') +
+  block('B. Complete mix: ratios with the activator', F('m_a', 'Binder mass (g)', 450) + F('m_w', 'Water in the mix (g)', 150, { hint: 'All added water, including the water of NaOH solution.' }) + F('m_n', 'Na+ from NaOH, % of binder', 14) +
+    '<div class="f full"><small class="h">Binder oxides (percent of binder mass): Worked Example 2.3 uses the class F ash of Atis et al. (2015).</small></div>' + F('m_si', 'SiO2 (%)', 61.81) + F('m_al', 'Al2O3 (%)', 19.54) + F('m_na', 'Na2O in the binder (%)', 2.43) +
+    '<div class="f full"><small class="h">Optional silicate solution (no printed check value; same stoichiometry)</small></div>' + F('m_s', 'Silicate solution (g)', 0) + F('m_ssi', 'Silicate SiO2 (%)', 28.7) + F('m_sna', 'Silicate Na2O (%)', 8.9), 'p3b');
+  live('p3', [['p3a', m3a], ['p3b', m3b]]);
+}
+function m3a() {
+  const wa = opt0('x_wa'), wb = opt0('y_wb'), A = ox('x');
+  let o = A, lead = '';
+  if (wb > 0) { const B = ox('y'); o = C.blendOx([{ w: wa, ox: A }, { w: wb, ox: B }]); lead = '<h3 class="sub">Blend of ' + nf(wa, 0) + ' / ' + nf(wb, 0) + '</h3>' + cleanTable(['Oxide', 'A %', 'B %', 'Blend %'], ['SiO2', 'Al2O3', 'CaO', 'Na2O', 'Fe2O3'].map(k => [k, nf(A[k], 2), nf(B[k], 2), nf(o[k], 1)])); }
+  const r = C.oxideRatios(o);
+  return '<h3>Result</h3>' + BIG([KPI('Si/Al (atoms)', nf(r.SiAl, 2)), KPI('SiO2/Al2O3 (mol)', nf(r.SiO2Al2O3, 2)), KPI('Ca/Si (atoms)', nf(r.CaSi, 2))]) +
+    stepsHTML([['Moles of oxide per 100 g', ['SiO2: ' + nf(o.SiO2, wb > 0 ? 1 : 2) + ' / 60.08 = ' + nf(r.nSiO2, 4), 'Al2O3: ' + nf(o.Al2O3, wb > 0 ? 1 : 2) + ' / 101.96 = ' + nf(r.nAl2O3, 4) + '; Al atoms = 2 × ' + nf(r.nAl2O3, 4) + ' = ' + nf(r.nAl, 4), 'CaO: ' + nf(o.CaO, wb > 0 ? 1 : 2) + ' / 56.08 = ' + nf(r.nCaO, 4), 'Na2O: ' + nf(o.Na2O, 2) + ' / 61.98 = ' + nf(r.nNa2O, 4)]],
+      ['Ratios', ['Si/Al = ' + nf(r.nSiO2, 4) + ' / ' + nf(r.nAl, 4) + ' = ' + nf(r.SiAl, 2), 'SiO2/Al2O3 = ' + nf(r.nSiO2, 4) + ' / ' + nf(r.nAl2O3, 4) + ' = ' + nf(r.SiO2Al2O3, 2) + ' (twice the Si/Al)', 'Ca/Si = ' + nf(r.nCaO, 4) + ' / ' + nf(r.nSiO2, 4) + ' = ' + nf(r.CaSi, 3), 'Na/Al carried by the binder = 2 × ' + nf(r.nNa2O, 4) + ' / ' + nf(r.nAl, 4) + ' = ' + nf(r.NaAlAsh, 3)]]]) + lead +
+    NOTE('Oxide analyses are of the binder as received. The Si/Al of the whole mix also depends on the activator: use part B.');
+}
+function m3b() {
+  const r = C.mixRatios({ ash: num('m_a'), water: opt0('m_w'), naPct: opt0('m_n'), SiO2: num('m_si'), Al2O3: num('m_al'), Na2O: opt0('m_na'), sil: opt0('m_s'), silSi: opt0('m_ssi'), silNa: opt0('m_sna') });
+  const sil = opt0('m_s') > 0;
+  return '<h3>Result</h3>' + BIG([KPI('SiO2/Al2O3', nf(r.SiO2Al2O3, 2)), KPI('Na2O/Al2O3', nf(r.Na2OAl2O3, 2)), KPI('H2O/Na2O', nf(r.H2ONa2O, 2))]) +
+    NOTE('Si/Al = ' + nf(r.SiAl, 2) + ' (about ' + nf(r.SiAlAbout, 1) + '). Na/Al from the NaOH alone = ' + nf(r.NaAlAct, 2) + '. If the water made when NaOH becomes Na2O is also counted, H2O/Na2O = ' + nf(r.H2ONa2Oalt, 2) + '.') +
+    stepsHTML([['Mass of each oxide in the binder', ['SiO2 = ' + $('m_si').value + ' / 100 × ' + $('m_a').value + ' = ' + nf(r.gSi, 1) + ' g', 'Al2O3 = ' + $('m_al').value + ' / 100 × ' + $('m_a').value + ' = ' + nf(r.gAl, 1) + ' g', 'Na2O in the binder = ' + nf(r.gNaAsh, 1) + ' g']],
+      ['Moles', ['n(SiO2) = ' + nf(r.gSi, 1) + ' / 60.08 = ' + nf(r.nSi, 3) + (sil ? ' (with the silicate)' : ''), 'n(Al2O3) = ' + nf(r.gAl, 1) + ' / 101.96 = ' + nf(r.nAl, 3)]],
+      ['Na2O from the activator', ['Na+ = ' + $('m_n').value + ' / 100 × ' + $('m_a').value + ' = ' + nf(r.gNa, 1) + ' g = ' + nf(r.nNa, 3) + ' mol', 'as Na2O: ' + nf(r.nNa, 3) + ' / 2 = ' + nf(r.nAct, 3) + ' mol; binder Na2O ' + nf(r.nAsh, 3) + ' mol; total ' + nf(r.nNa2O, 3) + ' mol']],
+      ['Water', ['n(H2O) = ' + $('m_w').value + ' / 18.02 = ' + nf(r.nH2O, 3) + ' mol' + (sil ? ' (including silicate water ' + nf(r.silWater, 1) + ' g)' : '')]],
+      ['Molar ratios', ['SiO2/Al2O3 = ' + nf(r.nSi, 3) + ' / ' + nf(r.nAl, 3) + ' = ' + nf(r.SiO2Al2O3, 2), 'Na2O/Al2O3 = ' + nf(r.nNa2O, 3) + ' / ' + nf(r.nAl, 3) + ' = ' + nf(r.Na2OAl2O3, 2), 'H2O/Na2O = ' + nf(r.nH2O, 3) + ' / ' + nf(r.nNa2O, 3) + ' = ' + nf(r.H2ONa2O, 2)]]]);
+}
+
+// ================= Module 4 =================
+const TYPES = [['fa', 'Binder (fly ash, pumice, other)'], ['slag', 'Slag'], ['sand', 'Sand or aggregate'], ['naoh', 'NaOH'], ['sil', 'Silicate solution'], ['water', 'Water'], ['oth', 'Other (SP, fibers)']];
+const PRE = {
+  SF0: { rho: 2190, rows: [['Fly ash', 'fa', 450], ['Fine sand', 'sand', 1350], ['NaOH', 'naoh', 80], ['Water', 'water', 140]], txt: 'Worked Examples 7.8 and 7.9 (Lab study 1, mix SF0, 75 °C, 48 h).' },
+  K3: { rho: 2162, rows: [['Fly ash', 'fa', 450], ['Sand', 'sand', 1350], ['NaOH', 'naoh', 80], ['Water', 'water', 130]], txt: 'Table 7.10, mix K3.' },
+  F50: { rho: 1390, rows: [['Fly ash', 'fa', 225], ['Slag', 'slag', 225], ['Pumice', 'sand', 650], ['Na2SiO3 (dry)', 'sil', 95.6], ['Water', 'water', 300]], txt: 'Table 7.10, F50S50N8 (metasilicate computed by Eq. 4.5).' },
+  PER: { rho: 950, rows: [['Fly ash', 'fa', 450], ['Expanded perlite', 'sand', 220], ['NaOH', 'naoh', 79.0], ['Water', 'water', 105], ['Superplasticizer', 'oth', 6]], txt: 'Table 7.10, perlite reference mix.' },
+  CUS: { rho: 2200, rows: [['Binder', 'fa', 450], ['Sand', 'sand', 1350], ['NaOH', 'naoh', 80], ['Water', 'water', 140]], txt: 'Your own lab batch: type the masses and the measured fresh unit weight.' }
+};
+let last4 = null;
+function mod4() {
+  const p = $('p4'), NR = 7;
+  let rows = ''; for (let i = 0; i < NR; i++) rows += '<div class="rowg"><input type="text" id="r' + i + 'n" aria-label="Ingredient ' + (i + 1) + '"><select id="r' + i + 't" aria-label="Type ' + (i + 1) + '">' + TYPES.map(t => '<option value="' + t[0] + '">' + t[1] + '</option>').join('') + '</select><input type="number" id="r' + i + 'm" step="any" inputmode="decimal" aria-label="Mass ' + (i + 1) + ' in grams"></div>';
+  p.innerHTML = head('Lab batch to 1 m³ and 1 yd³', 'Chapter 7, Eq. 7.7, Worked Examples 7.8 and 7.9, Tables 7.10 to 7.12') +
+  '<div class="grid"><div class="card"><h3>Lab batch</h3><div class="fields">' + F('q_p', 'Start from', 'SF0', { full: true, opts: [['SF0', 'SF0 fly ash mortar'], ['K3', 'K3 fly ash mortar'], ['F50', 'F50S50N8 pumice mortar'], ['PER', 'Perlite reference mortar'], ['CUS', 'My own batch']] }) +
+    '<div class="f full"><label>Ingredient, type, mass of the lab batch (g)</label>' + rows + '<small class="h">Leave unused rows empty. Masses of every ingredient in the same unit (g).</small></div>' +
+    F('q_r', 'Fresh unit weight (kg/m³)', 2190, { hint: 'Measured on the fresh mix, or the published value.' }) + F('q_f', 'Mixer volume <span class="u">(ft³)</span>', 1.5, { hint: 'For a mixer batch from the yd³ masses (Worked Example 7.9).' }) + F('q_n', 'Number of lab batches for the yield', 1) + '</div><p class="note" id="q_txt"></p></div><div class="card out" id="p4a" aria-live="polite"></div></div>';
+  const load = k => { const d = PRE[k]; $('q_r').value = d.rho; for (let i = 0; i < NR; i++) { const r = d.rows[i]; $('r' + i + 'n').value = r ? r[0] : ''; $('r' + i + 't').value = r ? r[1] : 'oth'; $('r' + i + 'm').value = r ? r[2] : ''; } $('q_txt').textContent = d.txt; };
+  $('q_p').addEventListener('change', () => load($('q_p').value)); load('SF0');
+  live('p4', [['p4a', m4]]);
+}
+function m4() {
+  const rows = []; for (let i = 0; i < 7; i++) { const m = parseFloat($('r' + i + 'm').value); if (isFinite(m) && m > 0) rows.push({ n: $('r' + i + 'n').value || ('Ingredient ' + (i + 1)), t: $('r' + i + 't').value, m }); }
+  if (!rows.length) throw new Error('Enter at least one ingredient mass.');
+  const rho = num('q_r'), ft = opt0('q_f'), nb = Math.max(1, Math.round(opt0('q_n') || 1)), r = C.scaleBatch(rows.map(x => x.m), rho, ft), y = C.labYield(r.sum, rho, nb);
+  last4 = { rows, r, rho };
+  const body = rows.map((x, i) => [esc(x.n), nf(x.m, 1), nf(r.m3[i], 1), r.yd3[i].toLocaleString('en-US')].concat(ft > 0 ? [nf(r.mixer[i], 1)] : []));
+  const tot = ['Total', nf(r.sum, 1), nf(r.total, 1), r.totalYd3.toLocaleString('en-US')].concat(ft > 0 ? [nf(r.mixerTotal, 1)] : []);
+  return '<h3>Result</h3>' + BIG([KPI('Scale factor k', nf(r.k, 4)), KPI('Batch mass', nf(r.sum, 1) + ' g'), KPI('Batch volume', nf(C.hu(r.sum / rho, 2), 2) + ' L')]) +
+    '<div class="tw">' + cleanTable(['Ingredient', 'Lab batch, g', 'Per m³, kg', 'Per yd³, lb'].concat(ft > 0 ? ['Mixer ' + nf(ft, 1) + ' ft³, lb'] : []), body, tot) + '</div>' +
+    NOTE('Unit weight ' + nf(rho, 0) + ' kg/m³ = ' + nf(r.rhoLbFt3, 1) + ' lb/ft³. Round batch masses only at the end. After the first site batch, measure the yield and correct k (Chapter 7).') +
+    '<p class="noprint"><button class="btn" type="button" id="send5">Send these masses to the CO₂ module</button></p>' +
+    stepsHTML([['Sum of the lab batch', ['Σm = ' + rows.map(x => nf(x.m, 1)).join(' + ') + ' = ' + nf(r.sum, 1) + ' g']], ['Scale factor (Eq. 7.7)', ['k = ρ / Σm = ' + nf(rho, 0) + ' / ' + nf(r.sum, 1) + ' = ' + nf(r.k, 4) + ' (kg/m³ per g of lab batch)']],
+      ['Per m³', ['M = k × m for each ingredient, 1 decimal (first row: ' + nf(r.k, 4) + ' × ' + nf(rows[0].m, 1) + ' = ' + nf(r.m3[0], 1) + ' kg)']],
+      ['Per yd³', ['lb/yd³ = kg/m³ × 1.6856, whole pounds (first row: ' + nf(r.m3[0], 1) + ' × 1.6856 = ' + r.yd3[0] + ' lb)']]].concat(ft > 0 ? [['Mixer batch', ['fraction of 1 yd³ = ' + nf(ft, 2) + ' / 27 = ' + nf(r.fr, 4) + '; mixer lb = lb/yd³ × ' + nf(ft, 2) + ' / 27, 1 decimal']]] : [])) +
+    '<h3 class="sub">Yield of ' + nb + ' lab batch' + (nb > 1 ? 'es' : '') + '</h3>' + cleanTable(['Volume, L', 'Mass, kg', 'Prisms 40×40×160', 'Cubes 50 mm', 'Cubes 100 mm', 'Cylinders 100×200'], [[nf(y.L, 2), nf(y.mass, 2), y.prisms, y.cubes50, y.cubes100, y.cyl]]) + NOTE('Specimens from 90 % of the volume; the rest covers the flow test and losses (Table 7.11).');
+}
+
+// ================= Module 5 =================
+const ROWS5 = [['Fly ash', 'kg', 'fa', 0], ['Slag', 'kg', 'slag', 0], ['Sand or aggregate', 'kg', 'sand', 0], ['NaOH (flakes)', 'kg', 'naoh', 0.886, 1.43], ['Sodium silicate solution', 'kg', 'sil', 0.4], ['Water', 'kg', 'water', 0], ['Other material', 'kg', 'oth', 0], ['Transport', 't·km', null, 0], ['Electricity or fuel', 'kWh', null, 0]];
+function mod5() {
+  const p = $('p5');
+  let rows = '<div class="rowg5"><span class="cap">Line</span><span class="cap">Quantity per m³</span><span class="cap">Factor, kg CO₂-eq per unit</span><span class="cap">Alt. factor (optional)</span><span class="cap">Unit</span></div>';
+  ROWS5.forEach((r, i) => { rows += '<div class="rowg5"><input type="text" id="k' + i + 'n" value="' + esc(r[0]) + '" aria-label="Line ' + (i + 1) + '"><input type="number" id="k' + i + 'q" step="any" inputmode="decimal" aria-label="Quantity ' + (i + 1) + '"><input type="number" id="k' + i + 'f" step="any" inputmode="decimal" value="' + r[3] + '" aria-label="Factor ' + (i + 1) + '"><input type="number" id="k' + i + 'a" step="any" inputmode="decimal" value="' + (r[4] == null ? '' : r[4]) + '" aria-label="Alternative factor ' + (i + 1) + '"><input type="text" id="k' + i + 'u" value="' + r[1] + '" aria-label="Unit ' + (i + 1) + '"></div>'; });
+  p.innerHTML = head('CO₂ per m³ and per MPa', 'Chapter 11, Eq. 11.1, Worked Examples 11.1 to 11.3, Table 11.2') +
+  '<p class="warn" role="note"><b>Replace the default emission factors.</b> The numbers pre-filled below are examples: the NaOH range is the Europe membrane to global diaphragm value printed in Chapter 11 (Habert and Ouellet-Plamondon 2016), and the silicate value is that paper\'s 1.08 per kg of solids converted to a 37 % solution (0.40 per kg of solution). Factors for fly ash, sand, transport and the rest are left at zero because no single value is right for every region, supplier and system boundary. Enter your own sourced factors before you quote any result. This is not a life cycle assessment.</p>' +
+  block('A. Per m³ per MPa to per m³, and the reduction (Eq. 11.1)', '<div class="f full"><small class="h">Worked Example 11.1 values (Lab study 1: Portland cement mortar and mix SF2). Replace with your own figures.</small></div>' + F('a_rg', 'Reference: kg CO₂-eq per m³ per MPa', 11.359) + F('a_rf', 'Reference strength (MPa)', 47) + F('a_mg', 'Your mix: kg CO₂-eq per m³ per MPa', 6.271) + F('a_mf', 'Your mix strength (MPa)', 64.1), 'p5a') +
+  '<div class="grid"><div class="card"><h3>B. Inventory per m³ of mix</h3>' + rows + '<div class="fields" style="margin-top:.6rem">' + F('k_fc', 'Strength for the per MPa figure (MPa)', 0, { hint: 'Leave at 0 to skip.' }) + F('k_ref', 'Known total to compare the activator with (kg per m³)', 402, { hint: 'Worked Example 11.2: 402.0 for SF0 (Ergeshov 2025). 0 to skip.' }) + '</div><p class="noprint"><button class="btn" type="button" id="load4">Load the masses from module 4</button></p></div><div class="card out" id="p5b" aria-live="polite"></div></div>' +
+  block('C. What if one factor changes? (Worked Example 11.3)', F('c_t', 'Total, kg CO₂-eq per m³', 453.0) + F('c_s', 'Share of the main contributor (%)', 56.7) + F('c_o', 'Old factor', 1.43) + F('c_n', 'New factor', 0.886, { hint: 'Worked Example 11.3: NaOH at 56.7 % of 453.0, factor 1.43 changed to 0.886.' }), 'p5c');
+  const fill = () => {
+    if (!last4) return; const sum = { fa: 0, slag: 0, sand: 0, naoh: 0, sil: 0, water: 0, oth: 0 };
+    last4.rows.forEach((x, i) => { sum[x.t] += last4.r.m3[i]; });
+    ROWS5.forEach((r, i) => { if (r[2]) $('k' + i + 'q').value = sum[r[2]] > 0 ? C.hu(sum[r[2]], 1) : ''; });
+    run();
+  };
+  $('load4').addEventListener('click', fill);
+  const run = live('p5', [['p5a', m5a], ['p5b', m5b], ['p5c', m5c]]);
+  // default: SF0 per m3 from the printed Worked Example 7.8
+  const d = C.scaleBatch([450, 1350, 80, 140], 2190).m3; $('k0q').value = d[0]; $('k2q').value = d[1]; $('k3q').value = d[2]; $('k5q').value = d[3]; run();
+}
+function m5a() {
+  const r = C.compare(num('a_rg'), num('a_rf'), num('a_mg'), num('a_mf'));
+  return '<h3>Result</h3>' + BIG([KPI('Reduction per MPa', nf(r.redMpa, 1) + ' %'), KPI('Reduction per m³', nf(r.redM3, 1) + ' %'), KPI('Your mix per m³', nf(r.mixM3, 1) + ' kg')]) +
+    NOTE('The same two mixes can look very different per MPa and per m³: the unit must match the question you ask (Table 11.2). Per yd³: reference ' + r.refLbYd + ' lb, your mix ' + r.mixLbYd + ' lb. Per ksi: reference ' + nf(r.refKsi, 1) + ', your mix ' + nf(r.mixKsi, 1) + ' lb per yd³ per ksi.') +
+    stepsHTML([['Per m³ (Eq. 11.1)', ['reference = ' + $('a_rg').value + ' × ' + $('a_rf').value + ' = ' + nf(r.refM3, 1) + ' kg/m³', 'your mix = ' + $('a_mg').value + ' × ' + $('a_mf').value + ' = ' + nf(r.mixM3, 1) + ' kg/m³']],
+      ['Reduction', ['per MPa: (1 − ' + $('a_mg').value + ' / ' + $('a_rg').value + ') × 100 = ' + nf(r.redMpa, 1) + ' %', 'per m³: (1 − ' + nf(r.mixM3, 1) + ' / ' + nf(r.refM3, 1) + ') × 100 = ' + nf(r.redM3, 1) + ' %']],
+      ['US units', ['lb/yd³ = kg/m³ × 1.6856: ' + nf(r.refM3, 1) + ' → ' + r.refLbYd + ', ' + nf(r.mixM3, 1) + ' → ' + r.mixLbYd, 'lb per yd³ per ksi = kg per m³ per MPa × 11.62']]]);
+}
+function m5b() {
+  const rows = ROWS5.map((r, i) => { const q = opt0('k' + i + 'q'), f = opt0('k' + i + 'f'), av = parseFloat($('k' + i + 'a').value); return { n: $('k' + i + 'n').value || r[0], u: $('k' + i + 'u').value, q, f, alt: isFinite(av) ? av : null, mat: r[2] }; });
+  const fc = opt0('k_fc'), res = C.inventory(rows, fc), tr = opt0('k_ref');
+  const miss = rows.filter(x => x.q > 0 && !(x.f > 0)).map(x => esc(x.n));
+  const body = rows.map((x, i) => [esc(x.n), nf(x.q, 1) + ' ' + esc(x.u), nf(x.f, 3) + (x.alt != null ? ' to ' + nf(x.alt, 3) : ''), nf(res.rows[i].co2, 1), res.total > 0 ? nf(C.hu(res.rows[i].co2 / res.total * 100, 1), 1) + ' %' : '']);
+  let out = '<h3>Result</h3>' + BIG([KPI('Total per m³', nf(res.total, 1) + ' kg'), KPI('Per yd³', res.lbYd + ' lb')].concat(fc > 0 ? [KPI('Per MPa', nf(res.perMpa, 2) + ' kg')] : []));
+  if (miss.length) out += NOTE('<span class="no">Not counted: ' + miss.join(', ') + ' (factor is zero). Enter your sourced factor, or the total is too low.</span>');
+  if (res.hi > res.lo) out += NOTE('With the alternative factors the total runs from ' + nf(res.lo, 1) + ' to ' + nf(res.hi, 1) + ' kg per m³.');
+  out += '<div class="tw">' + cleanTable(['Line', 'Quantity', 'Factor', 'kg CO₂-eq', 'Share'], body, ['Total', '', '', nf(res.total, 1), '']) + '</div>';
+  const n3 = rows[3];
+  if (tr > 0 && n3.q > 0 && n3.alt != null) { const s = C.activatorShare(n3.q, Math.min(n3.f, n3.alt), Math.max(n3.f, n3.alt), tr); out += stepsHTML([['NaOH share of the known total (Worked Example 11.2)', [nf(n3.q, 1) + ' kg × ' + nf(Math.min(n3.f, n3.alt), 3) + ' = ' + nf(s.lo, 1) + ' kg and × ' + nf(Math.max(n3.f, n3.alt), 3) + ' = ' + nf(s.hi, 1) + ' kg', 'share of ' + nf(tr, 1) + ' kg: ' + nf(s.shLo, 1) + ' % to ' + nf(s.shHi, 1) + ' %']]]); }
+  out += stepsHTML([['Each line', ['kg CO₂-eq = quantity × factor, 1 decimal; the total is their sum']], ['Per MPa and US units', ['per MPa = total / strength; lb/yd³ = kg/m³ × 1.6856' + (fc > 0 ? '; per ksi = per MPa × 11.62 = ' + nf(res.perKsi, 1) : '')]]]);
+  return out;
+}
+function m5c() {
+  const r = C.sensitivity(num('c_t'), num('c_s'), num('c_o'), num('c_n'));
+  return '<h3>Result</h3>' + BIG([KPI('New total', nf(r.newt, 1) + ' kg'), KPI('Change', '−' + nf(r.cut, 1) + ' %'), KPI('New total, US', r.newtLb + ' lb/yd³')]) +
+    stepsHTML([['Contributor and the rest', ['part = ' + $('c_t').value + ' × ' + $('c_s').value + ' / 100 = ' + nf(r.part, 1), 'rest = ' + $('c_t').value + ' − ' + nf(r.part, 1) + ' = ' + nf(r.rest, 1)]], ['Factor ratio', ['ratio = ' + $('c_n').value + ' / ' + $('c_o').value + ' = ' + nf(r.ratio, 3) + '; new part = ' + nf(r.part, 1) + ' × ' + nf(r.ratio, 3) + ' = ' + nf(r.newp, 1)]],
+      ['New total', ['' + nf(r.rest, 1) + ' + ' + nf(r.newp, 1) + ' = ' + nf(r.newt, 1) + ' kg; reduction = (' + $('c_t').value + ' − ' + nf(r.newt, 1) + ') / ' + $('c_t').value + ' = ' + nf(r.cut, 1) + ' %']]]) +
+    NOTE('One factor can move the total by this much: report the factor, its source and its basis next to every result.');
+}
+
+// ================= tabs, print, send =================
+function show(n) { ROOT.host.dispatchEvent(new CustomEvent('tool', { detail: n })); for (let i = 1; i <= 5; i++) { const t = $('t' + i), on = i === n; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $('p' + i).hidden = !on; } }
+ROOT.querySelector('nav.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.id.slice(1)); });
+ROOT.querySelector('nav.tabs').addEventListener('keydown', e => {
+  const cur = +ROOT.querySelector('nav.tabs [aria-selected=true]').id.slice(1); let n = cur;
+  if (e.key === 'ArrowRight') n = cur % 5 + 1; else if (e.key === 'ArrowLeft') n = (cur + 3) % 5 + 1; else if (e.key === 'Home') n = 1; else if (e.key === 'End') n = 5; else return;
+  e.preventDefault(); show(n); $('t' + n).focus();
+});
+ROOT.addEventListener('click', e => { if (e.target.closest('[data-print]')) window.print(); if (e.target.id === 'send5') { show(5); $('load4').click(); $('t5').focus(); } });
+mod1(); mod2(); mod3(); mod4(); mod5();
+ROOT.host.__show = show;
+})(window.__calcMount('gpc'));
 </script>
 </body>
 </html>

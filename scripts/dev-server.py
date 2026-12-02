@@ -15,6 +15,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         path = self.path.split("?")[0].split("#")[0]
         if path.startswith("/impact/"):
             self.path = "/impact.html"
+        elif path.rstrip("/") == "/geopolymer-calculator":
+            self.path = "/calculator.html"
         elif path != "/" and "." not in path.rsplit("/", 1)[-1]:
             if os.path.isfile(os.path.join(SITE, path.strip("/") + ".html")):
                 self.path = path.rstrip("/") + ".html"

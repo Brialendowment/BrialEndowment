@@ -639,7 +639,7 @@ const Hero = ({
       justifyContent: "space-between",
       alignItems: "center"
     }
-  }, "Concrete Mix Design Calculator", /*#__PURE__*/React.createElement("span", {
+  }, "Geopolymer & Concrete Calculator", /*#__PURE__*/React.createElement("span", {
     style: {
       fontFamily: "'JetBrains Mono', monospace",
       fontSize: 11,
@@ -647,7 +647,7 @@ const Hero = ({
       whiteSpace: "nowrap",
       flexShrink: 0
     }
-  }, "FREE TOOL \u2192")))), /*#__PURE__*/React.createElement("div", {
+  }, "FREE TO START \u2192")))), /*#__PURE__*/React.createElement("div", {
     className: "b-metrics4",
     style: {
       marginTop: 110,

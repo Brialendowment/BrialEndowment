@@ -4,3 +4,8 @@
 
 # Impact reports: /impact/2026 is served by impact.html, which reads the year from the address.
 /impact/*  /impact  200
+
+# The geopolymer calculator printed in Alternative Materials for Geopolymer Concrete (Updated Edition 2027)
+# is part of the one calculator page, which opens its geopolymer tools when reached by this address.
+/geopolymer-calculator    /calculator  200
+/geopolymer-calculator/*  /calculator  200

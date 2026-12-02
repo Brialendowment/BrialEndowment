@@ -62,3 +62,14 @@ Backup data sebelum perubahan: skema privat `backup_20261011` di Supabase.
 - Every write to the reports goes through `be_impact_save` / `be_impact_server_put`, which refuse a write
   from an out-of-date copy, so the schedule and the founder's screen never overwrite each other.
 - Emails use the existing outbox: founder notes as `message`, donor letters as `announcement` (sent by `be-mail`).
+
+## Geopolymer & Concrete Calculator (2 Dec 2026)
+- `site/calculator.html` is BUILT. Do not edit it by hand: edit `src/calculator/` and run
+  `python scripts/build-calculator.py`, then `node src/calculator/test-cti.mjs`, `node src/calculator/test-gpc.mjs`
+  (the numbers printed in the books) and `python scripts/stamp-assets.py`.
+- One page holds every book's module set. Each set (`<name>-core.js` + `<name>-app.js`, as delivered by book
+  production with its test file) runs inside its own shadow root; `shell.html` lists the tools (`GROUPS`, `TOOLS`)
+  and marks which are Pro. `/geopolymer-calculator/` (printed in Alternative Materials 2027) is served by the same
+  page (`site/_redirects`) and opens the geopolymer tools.
+- Pro tools are still open to everyone (`PRO_OPEN = true` in `shell.html`). Locking them needs the subscription
+  backend first; until then the code of every tool is public.
