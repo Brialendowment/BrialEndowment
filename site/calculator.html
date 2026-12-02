@@ -222,6 +222,7 @@ dialog::backdrop{background:rgba(4,9,18,.72)}
   <p class="fine" id="lg-msg" role="status"></p>
   <div class="pw-act"><button class="pro-cta" id="lg-go" type="submit"></button><button class="close" id="lg-close" type="button" data-close>Close</button></div>
   <p class="fine" id="lg-alt"><button class="link" type="button" data-act="recover">Forgot your password, or paid without creating a login?</button></p>
+  <p class="fine" id="lg-new" hidden>No login yet? There is nothing to create first: subscribe, and you choose your password right after the payment. <button class="link" type="button" data-act="plans">See the plans</button></p>
  </form>
 </dialog>
 <template id="tpl-inner"><style>/* Styles inside each calculator (one shadow root per book's module set).
@@ -869,6 +870,7 @@ function acct(msg) {
     b.appendChild(el('p', '', 'You are not signed in on this device.'));
     row('Sign in', 'signin', 'With your Calculator Pro login: the email you paid with, and your password.');
     row('Get a link by email', 'recover', 'If you forgot the password, or paid and never created a login.');
+    row('See the plans', 'plans', 'No login yet? There is nothing to create first: subscribe, and you choose your password right after the payment.');
     b.appendChild(rows);
   }
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(CFG.support)) { const q = el('p', 'fine', 'Questions: '); const a = el('a', '', CFG.support); a.href = 'mailto:' + CFG.support; q.appendChild(a); b.appendChild(q); }
@@ -932,7 +934,7 @@ const session = () => { const t = read(localStorage, 'be-calc-session'); return 
 // a payment that came back from the checkout and still waits for its login
 const pend = () => read(sessionStorage, 'be-calc-pay') || '';
 const WHY = {
-  wrong: 'That email and password do not match.',
+  wrong: 'That email and password do not match. An email has a login only after it has subscribed.',
   too_many: 'Too many tries. Wait 15 minutes, or ask for a new password by email.',
   weak_password: 'Use a password of 8 characters or more.',
   bad_email: 'Enter a valid email address.',
@@ -964,7 +966,7 @@ function entered(r) {
 // One dialog, a few faces. `f` holds what the open face needs (the payment, the link, the email).
 let f = { mode: '' };
 const FACES = {
-  signin:  { h: 'Sign in', text: 'Use your Calculator Pro login. It works on any device, and you never pay twice for the same period.', email: 1, pass: 'Password', go: 'Sign in', alt: 1 },
+  signin:  { h: 'Sign in', text: 'Use your Calculator Pro login. It works on any device, and you never pay twice for the same period.', email: 1, pass: 'Password', go: 'Sign in', alt: 1, fresh0: 1 },
   create:  { h: 'Payment received', text: 'Thank you. One step is left: choose a password. You will sign in with this email on any device.', email: 2, pass: 'Choose a password (8 characters or more)', fresh: 1, go: 'Activate Calculator Pro' },
   paid:    { h: 'Payment received', text: 'Thank you. This email already has a Calculator Pro login: sign in and the new subscription is added to it.', email: 2, pass: 'Password', go: 'Sign in', alt: 1 },
   wait:    { h: 'Payment received', text: 'Thank you. Waiting for the payment to be confirmed, this takes a few seconds.' },
@@ -995,7 +997,7 @@ function face(mode, more) {
   ].forEach(t => list.appendChild(el('li', '', t)));
   $('lg-go').hidden = !F.go; $('lg-go').textContent = F.go || ''; $('lg-go').disabled = false;
   $('lg-close').textContent = F.list || mode === 'saved' ? 'Open the Pro tools' : 'Close';
-  $('lg-alt').hidden = !F.alt;
+  $('lg-alt').hidden = !F.alt; $('lg-new').hidden = !F.fresh0;
   say('');
   if (!d.open) d.showModal();
   const first = F.email === 1 || (F.email === 2 && !f.email) ? em : F.pass ? pw : F.go ? $('lg-go') : $('lg-close');
@@ -1070,6 +1072,7 @@ document.addEventListener('click', e => {
   else if (act === 'switch') { signOut(); $('lg-email').value = ''; face('signin', { text: 'You are signed out on this device. Sign in with the other Calculator Pro login.' }); }
   else if (act === 'newpass') face('recover', { email: ME.email || '', text: 'We send a link to choose a new password to the email of your login. Saving it signs out every device, then signs this one in.' });
   else if (act === 'recover') face('recover', { email: inWin ? '' : $('lg-email').value.trim() });
+  else if (act === 'plans') { if ($('login').open) $('login').close(); $('pro').showModal(); }
   else if (act === 'check') check();
 });
 window.addEventListener('hashchange', () => { const k = fromHash(); if (!current || key(current) !== k) go(k); });

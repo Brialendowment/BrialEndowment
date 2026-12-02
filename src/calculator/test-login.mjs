@@ -188,7 +188,7 @@ await page.click('#acct [data-act="account"]'); await page.waitForTimeout(150); 
 ok("account window: who and what", w.open && /lab@uni\.edu/.test(w.text) && /renews by itself on 1 January 2027/.test(w.text) && /share this login/.test(w.text) && /hello@brialendowment\.org/.test(w.text), w);
 ok("account window: the choices", w.acts.join() === "signout,switch,newpass" && w.links.join() === "Manage subscription", w);
 await page.click('#account [data-act="signout"]'); await page.waitForTimeout(300); w = await win(); s = await look();
-ok("account window: sign out stays open and says so", w.open && /You are signed out on this device/.test(w.text) && /not signed in/.test(w.text) && w.acts.join() === "signin,recover" && s.token === null && s.wall, { w, s });
+ok("account window: sign out stays open and says so", w.open && /You are signed out on this device/.test(w.text) && /not signed in/.test(w.text) && w.acts.join() === "signin,recover,plans" && s.token === null && s.wall, { w, s });
 await page.click('#account [data-act="signin"]'); await page.waitForTimeout(150); w = await win(); s = await look(); ok("account window: sign in from it", !w.open && s.dlg === "Sign in", { w, s });
 await type("lab@uni.edu", "password12"); s = await look(); ok("account: back in", s.dlg === "" && !s.wall && !!s.token, s);
 await page.click('#acct [data-act="account"]'); await page.waitForTimeout(150); await page.click('#account [data-act="switch"]'); await page.waitForTimeout(300); w = await win(); s = await look();
@@ -213,6 +213,19 @@ ok("test view: a new tab is locked too", await tab2.evaluate(() => !document.get
 await page.click('#test-note [data-act="unlock"]'); await page.waitForTimeout(800); s = await look(); t = await tn();
 ok("test view: left with its button", !s.wall && s.ctiShown && !t.note && t.flag === null && s.hash === "#cti-3", { s, t });
 S.cfgAccess = "locked"; await open(U + "?lock=1#cti-3"); t = await tn(); ok("real lock: no test label", !t.note, t); S.cfgAccess = "open"; await wipe();
+// a visitor without a login is told how one is made, and led to the plans
+await wipe(); S.cfgAccess = "locked"; await open(U + "#cti-3"); await page.click('#acct [data-act="signin"]'); await page.waitForTimeout(150);
+let nw = await page.evaluate(() => ({ shown: !document.getElementById("lg-new").hidden, text: document.getElementById("lg-new").innerText }));
+ok("sign in: says how a login is made", nw.shown && /right after the payment/.test(nw.text), nw);
+await type("nobody@lab.edu", "password99"); s = await look(); ok("sign in with an email that never subscribed", s.dlg === "Sign in" && /only after it has subscribed/.test(s.msg) && s.token === null, s);
+await page.click('#lg-new [data-act="plans"]'); await page.waitForTimeout(200);
+nw = await page.evaluate(() => ({ login: document.getElementById("login").open, pro: document.getElementById("pro").open, subs: document.querySelectorAll("#pro-body a.sub").length }));
+ok("see the plans: plans window with Subscribe", !nw.login && nw.pro && nw.subs === 1, nw);
+await page.evaluate(() => document.getElementById("pro").close()); await page.click('#acct [data-act="signin"]'); await page.waitForTimeout(150); await page.click('#lg-alt [data-act="recover"]'); await page.waitForTimeout(150);
+ok("other faces do not show the note", await page.evaluate(() => document.getElementById("lg-new").hidden), null); await page.click("#lg-close");
+await page.evaluate(() => { const b = document.createElement("button"); b.dataset.act = "account"; b.id = "t-open"; document.body.appendChild(b); b.click(); b.remove(); }); await page.waitForTimeout(150); w = await win();
+ok("account window, signed out: plans on offer", w.open && w.acts.join() === "signin,recover,plans", w); await page.evaluate(() => document.getElementById("account").close());
+S.cfgAccess = "open"; await wipe();
 // X) phone: the Account button next to the tool picker
 await m.fill("#lg-pass", "password56"); await m.click("#lg-go"); await m.waitForTimeout(400); await m.click("#lg-close"); await m.waitForTimeout(200);
 const mb = await m.evaluate(() => { const b = document.getElementById("acct-b"), r = b.getBoundingClientRect(), p = document.getElementById("picker").getBoundingClientRect(); return { hidden: b.hidden, shown: getComputedStyle(b).display !== "none", left: r.left, right: r.right, h: r.height, pw: p.width, w: innerWidth, sw: document.documentElement.scrollWidth, token: !!localStorage.getItem("be-calc-session") }; });
