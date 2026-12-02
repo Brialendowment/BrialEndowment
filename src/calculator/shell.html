@@ -180,6 +180,7 @@ dialog::backdrop{background:rgba(4,9,18,.72)}
    <p><b>Educational tool.</b> This calculator is not a substitute for the standards, the project specification or a qualified engineer. Every mix it produces must be proved by trial batches before use. Results follow the rounding rules of the books and are only as good as the data entered.</p>
    <p>Sodium hydroxide and silicate solutions are hazardous: read the safety data sheet before you weigh or mix. Not affiliated with ACI, ASTM or CEN. Tables are the author's reproductions as printed in the books; check the current editions of the standards for design work.</p>
    <p>Your numbers stay in your browser: nothing you enter is sent anywhere. No cookies, no tracking.</p>
+   <p id="foot-help">Found a bug, a wrong result or a problem with your account? Write to <a id="foot-mail" href="mailto:hello@brialendowment.org">hello@brialendowment.org</a> and tell us which tool and which numbers.</p>
    <p id="foot-signin" hidden>Calculator Pro: the payment is handled by Whop. Your login email is used only to sign you in and to send a password link; your password is stored as a one-way hash.</p>
    <p>&copy; The Brial Endowment. <a href="https://brialendowment.org/ebooks">The Library</a></p>
   </footer>
@@ -367,6 +368,8 @@ function draw() {
   $('notice').hidden = !CFG.notice; $('notice').textContent = CFG.notice;
   $('pro-note-text').textContent = CFG.proNote;
   $('foot-signin').hidden = !locked();
+  // the help address follows the support email set in the portal
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(CFG.support)) { $('foot-mail').textContent = CFG.support; $('foot-mail').href = 'mailto:' + CFG.support; }
 
   const body = $('pro-body'); body.textContent = '';
   body.appendChild(el('p', '', CFG.about));
