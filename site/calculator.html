@@ -76,7 +76,17 @@ dialog::backdrop{background:rgba(4,9,18,.72)}
 .plan small{font-size:.72rem;color:var(--mut)}
 .plan .soon{margin-top:.5rem;font:500 .62rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
 .plan .sub{margin-top:.5rem;text-align:center;padding:.45rem .5rem;background:var(--gold);color:var(--bg);text-decoration:none;font:700 .72rem var(--sans);letter-spacing:.1em;text-transform:uppercase;border-radius:2px}
-.dlg .fine{font-size:.82rem}
+.dlg .fine,.paywall .fine{font-size:.82rem;color:var(--mut);margin:.5rem 0}
+.paywall{max-width:640px;margin:1rem 0 2rem;padding:clamp(1.3rem,3vw,2.2rem);border:1px solid var(--gold);background:linear-gradient(160deg,var(--card),var(--bg2));border-radius:4px}
+.paywall h2{font-family:var(--serif);font-weight:500;font-size:clamp(1.9rem,3.4vw,2.5rem);line-height:1.05;margin:.8rem 0 .5rem;color:#fff}
+.paywall>p{margin:.5rem 0;color:var(--tx)}
+.pw-act{display:flex;flex-wrap:wrap;gap:.6rem;margin:.4rem 0 .6rem}
+.pw-act .pro-cta{width:auto}
+.pro-cta:disabled{opacity:.55;cursor:default}
+.acct{display:grid;gap:.25rem;font-size:.84rem;color:var(--mut)}
+.acct b{color:var(--gold2);font-weight:600}
+.macct{display:none}
+.acct .link{justify-self:start;background:none;border:0;padding:0;color:var(--gold2);font:inherit;text-decoration:underline;cursor:pointer}
 .dlg .close{margin-top:1rem;background:transparent;color:var(--gold2);border:1px solid var(--gold);border-radius:3px;padding:.6rem 1.1rem;font:600 .8rem var(--sans);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;min-height:44px}
 .dlg .close:hover{background:var(--gold);color:var(--bg)}
 
@@ -92,12 +102,13 @@ dialog::backdrop{background:rgba(4,9,18,.72)}
  .mpick label{position:absolute;left:-999px}
  .mpick select{width:100%;min-height:46px;background:var(--in);color:var(--tx);border:1px solid var(--gold);border-radius:4px;padding:.5rem .6rem;font:600 1rem var(--sans)}
  .mbar .pro-cta{width:auto;padding:.55rem .8rem;font-size:.7rem}
+ .macct:not([hidden]){display:grid;padding:1rem 1rem 1.2rem;border-top:1px solid var(--line)}
 }
 @media (prefers-reduced-motion:no-preference){.tool{transition:background .15s,color .15s}}
 @media print{
  :root{--bg:#fff;--bg2:#fff;--card:#fff;--line:#999;--field:#999;--tx:#000;--mut:#333;--gold:#7a5c10;--gold2:#5c4408;--in:#f3f3f3}
  body{background:#fff;color:#000;font-size:11pt}
- .app{display:block}.rail,.mbar,.mpick,.pro-note,.notice,.skip,dialog{display:none!important}
+ .app{display:block}.rail,.mbar,.mpick,.pro-note,.notice,.paywall,.macct,.skip,dialog{display:none!important}
  .stage{background:none}main{padding:0;max-width:none}
  .pr-only{display:block;font-size:10pt;margin:0 0 .6rem}
  footer{border-top:1px solid #999;color:#000;padding:1rem 0 0}a{color:#000;text-decoration:none}
@@ -116,6 +127,7 @@ dialog::backdrop{background:rgba(4,9,18,.72)}
   <p class="tagline">Every result is worked step by step, with the methods, tables and rounding of the books.</p>
   <nav id="tools" aria-label="Tools"></nav>
   <div class="rail-foot">
+   <div class="acct" id="acct" hidden></div>
    <button class="pro-cta" type="button" data-pro>About Pro <span aria-hidden="true">&rarr;</span></button>
    <a class="lib" href="https://brialendowment.org/ebooks">The books behind the tools</a>
   </div>
@@ -140,13 +152,27 @@ dialog::backdrop{background:rgba(4,9,18,.72)}
    <noscript><p class="err">This calculator needs JavaScript. Nothing is sent anywhere: all calculations run in your browser.</p></noscript>
    <div class="notice" id="notice" role="status" hidden></div>
    <div class="pro-note" id="pro-note" hidden><span class="badge">Pro</span><span id="pro-note-text"></span><button type="button" data-pro>About Pro</button></div>
+   <section class="paywall" id="paywall" aria-labelledby="pw-title" hidden>
+    <span class="badge">Pro</span>
+    <h2 id="pw-title"></h2>
+    <p id="pw-text"></p>
+    <div class="plans" id="pw-plans"></div>
+    <div class="pw-act">
+     <button class="pro-cta" id="pw-signin" type="button" data-act="signin">Sign in with Whop</button>
+     <button class="pro-cta" id="pw-check" type="button" data-act="check" hidden>Check again</button>
+    </div>
+    <p class="fine" id="pw-msg" role="status"></p>
+    <div id="pw-fine"></div>
+   </section>
    <div id="app-cti"></div>
    <div id="app-gpc" hidden></div>
   </main>
+  <div class="acct macct" id="acct-m" hidden></div>
   <footer>
    <p><b>Educational tool.</b> This calculator is not a substitute for the standards, the project specification or a qualified engineer. Every mix it produces must be proved by trial batches before use. Results follow the rounding rules of the books and are only as good as the data entered.</p>
    <p>Sodium hydroxide and silicate solutions are hazardous: read the safety data sheet before you weigh or mix. Not affiliated with ACI, ASTM or CEN. Tables are the author's reproductions as printed in the books; check the current editions of the standards for design work.</p>
    <p>Your numbers stay in your browser: nothing you enter is sent anywhere. No cookies, no tracking.</p>
+   <p id="foot-signin" hidden>Signing in with Whop tells this page one thing: whether that Whop account has an active Calculator Pro subscription. Your name and email address are not requested.</p>
    <p>&copy; The Brial Endowment. <a href="https://brialendowment.org/ebooks">The Library</a></p>
   </footer>
  </div>
@@ -637,27 +663,37 @@ return { T, M, NA2, KGYD, KSI, hu, naohFromNa, naFromNaOH, dH10, molarity, heatM
 })();
 </script>
 <script id="shell">
-// The page around the calculators: the list of tools, which one is open, and the Pro notice.
+// The page around the calculators: the list of tools, which one is open, Pro and sign-in.
 // Each book's module set (src/calculator/<name>-app.js) runs untouched inside its own shadow root.
 (function () {
 'use strict';
 // tools, groups and default settings: src/calculator/tools.json (placed here by the build)
 const REG = {"groups":{"cti":{"label":"Concrete","title":"Concrete mix design","book":"Concrete Technology Illustrated"},"gpc":{"label":"Geopolymer","title":"Geopolymer concrete","book":"Alternative Materials for Geopolymer Concrete"}},"tools":[{"app":"cti","n":1,"name":"Required strength","pro":false},{"app":"cti","n":2,"name":"ACI mix design","pro":false},{"app":"cti","n":3,"name":"BRE (DoE) mix design","pro":true},{"app":"cti","n":4,"name":"Moisture correction","pro":false},{"app":"cti","n":5,"name":"EN 206 checks","pro":true},{"app":"gpc","n":1,"name":"Na\u207a and NaOH","pro":false},{"app":"gpc","n":2,"name":"Silicate and Ms","pro":true},{"app":"gpc","n":3,"name":"Oxides to molar ratios","pro":true},{"app":"gpc","n":4,"name":"Batch to m\u00b3 and yd\u00b3","pro":false},{"app":"gpc","n":5,"name":"CO\u2082 per m\u00b3","pro":true}],"defaults":{"showPrices":false,"plans":[{"id":"p30","name":"1 month","days":30,"price":4.99,"url":"","shown":true,"best":false},{"id":"p90","name":"3 months","days":90,"price":12.99,"url":"","shown":true,"best":false},{"id":"p180","name":"6 months","days":180,"price":23.99,"url":"","shown":true,"best":false},{"id":"p365","name":"1 year","days":365,"price":39.99,"url":"","shown":true,"best":true}],"notice":{"on":false,"text":""},"proNote":"This is a Pro tool. It is open to everyone while subscriptions are being set up.","about":"Pro tools take the longer calculations of the books and work them step by step, with every number shown.","status":"They are open to everyone for now. Subscriptions open soon, and every subscription supports the work of The Brial Endowment.","soon":"In development: a step by step geopolymer mix designer, from target strength to trial batch.","policy":"Cancel any time. Your access continues until the end of the period you paid for. Payments are not refunded.","support":"hello@brialendowment.org","manageUrl":"https://whop.com/@me/settings/memberships/"}};
 const GROUPS = REG.groups, DEF = REG.defaults;
-// Pro tools stay open to everyone until subscriptions are live: locking them needs the subscription backend.
-const PRO_OPEN = true;
-// What the founder set in the portal (SaaS console): which tools are Pro or hidden, plans, texts.
-// These are public settings; nothing typed into a calculator is ever sent. The page works without them.
-const API = 'https://sdlrjqdbxxzddgivnjws.supabase.co/rest/v1/rpc/be_calc_config';
+// What the founder set in the portal (SaaS console): which tools are Pro or hidden, plans, texts, and
+// whether Pro tools are locked to subscribers. Public settings; the page works without them.
+const BASE = 'https://sdlrjqdbxxzddgivnjws.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkbHJqcWRieHh6ZGRnaXZuandzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5OTA5MDAsImV4cCI6MjA5NTU2NjkwMH0.QZOgo2_R7VrjAFbRBU33YJE8xnwRdni_T65uLeP4Nps';
+const HEAD = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+const RETURN_TO = 'https://brialendowment.org/calculator';
 const $ = id => document.getElementById(id);
 const key = t => t.app + '-' + t.n;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const txt = (v, d, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max || 400) : d);
 const https = v => (typeof v === 'string' && /^https:\/\/\S+\.\S+/i.test(v.trim()) ? v.trim() : '');
 const home = /^\/geopolymer-calculator/.test(location.pathname) ? 'gpc' : 'cti';
-let TOOLS = [], CFG = null, current = null;
+// small storage helpers: a browser that refuses storage simply forgets
+const mem = {};
+const keep = (box, k, v) => { try { v == null ? box.removeItem(k) : box.setItem(k, v); } catch (e) {} if (v == null) delete mem[k]; else mem[k] = v; };
+const read = (box, k) => { try { const v = box.getItem(k); if (v != null) return v; } catch (e) {} return mem[k] == null ? null : mem[k]; };
+// /calculator?lock=1 shows the page as subscribers will see it once Pro is locked (for testing); ?lock=0 ends it
+const q = new URLSearchParams(location.search);
+if (q.get('lock') === '1') keep(sessionStorage, 'be-calc-lock', '1'); else if (q.get('lock') === '0') keep(sessionStorage, 'be-calc-lock', null);
+const TEST_LOCK = read(sessionStorage, 'be-calc-lock') === '1';
+let TOOLS = [], CFG = null, current = null, ME = { signedIn: false, active: false }, busy = false, note = '';
 const find = k => TOOLS.find(t => key(t) === k);
+const locked = () => TEST_LOCK || CFG.access === 'locked';
+const canOpen = t => !t.pro || !locked() || ME.active === true;
 
 // defaults, with whatever the founder saved laid over them, checked field by field
 function settings(c) {
@@ -667,7 +703,7 @@ function settings(c) {
   const plans = (Array.isArray(c.plans) ? c.plans : DEF.plans).filter(p => p && p.shown !== false && txt(p.name, '') && Number(p.price) >= 0).slice(0, 6)
     .map(p => ({ name: txt(p.name, '', 40), price: Number(p.price), days: Math.round(Number(p.days)) || 0, url: https(p.url), best: p.best === true }));
   return {
-    tools, plans, showPrices: c.showPrices === true,
+    tools, plans, showPrices: c.showPrices === true, access: c.access === 'locked' ? 'locked' : 'open',
     notice: c.notice && c.notice.on === true ? txt(c.notice.text, '', 240) : '',
     proNote: txt(c.proNote, DEF.proNote, 240), about: txt(c.about, DEF.about), status: txt(c.status, DEF.status),
     soon: typeof c.soon === 'string' ? c.soon.trim().slice(0, 240) : DEF.soon,
@@ -679,21 +715,23 @@ function settings(c) {
 window.__calcMount = function (app) {
   const host = $('app-' + app), root = host.attachShadow({ mode: 'open' });
   root.appendChild($('tpl-inner').content.cloneNode(true));
-  host.addEventListener('tool', e => sync(find(app + '-' + e.detail) || REG.tools.map(t => ({ ...t })).find(t => key(t) === app + '-' + e.detail)));
+  host.addEventListener('tool', e => sync(find(app + '-' + e.detail) || CFG.tools.find(t => key(t) === app + '-' + e.detail)));
   return root;
 };
 
 function sync(t) {
   if (!t) return;
   current = t;
-  Object.keys(GROUPS).forEach(a => { $('app-' + a).hidden = a !== t.app; });
+  const live = find(key(t)) || t, open = canOpen(live);
+  Object.keys(GROUPS).forEach(a => { $('app-' + a).hidden = a !== t.app || !open; });
   document.querySelectorAll('#tools .tool').forEach(b => b.setAttribute('aria-current', b.dataset.k === key(t)));
   $('picker').value = key(t);
-  const live = find(key(t));
-  $('pro-note').hidden = !(live && live.pro && PRO_OPEN);
+  $('pro-note').hidden = !(live.pro && !locked());
+  $('paywall').hidden = open;
+  if (!open) wall(live);
   document.title = t.name + ' | Geopolymer & Concrete Calculator';
   $('printed-from').textContent = 'Printed from brialendowment.org/calculator#' + key(t);
-  if (location.hash !== '#' + key(t)) history.replaceState(null, '', '#' + key(t));
+  if (location.hash !== '#' + key(t)) history.replaceState(null, '', location.pathname + location.search + '#' + key(t));
 }
 function go(k) {
   const t = find(k) || TOOLS[0]; if (!t) return;
@@ -706,6 +744,50 @@ function fromHash() {
   const old = /^t?([1-5])$/.exec(h);            // links printed before the two calculators were joined
   const k = home + '-' + (old ? old[1] : 1);
   return find(k) ? k : key(TOOLS.find(t => t.app === home) || TOOLS[0]);
+}
+
+const day = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); };
+function plansInto(box) {
+  box.textContent = '';
+  CFG.plans.forEach(p => {
+    const card = el('div', 'plan' + (p.best ? ' best' : ''));
+    if (p.best) card.appendChild(el('span', 'badge', 'Best value'));
+    card.appendChild(el('b', '', p.name));
+    card.appendChild(el('strong', '', '$' + p.price.toFixed(2)));
+    if (p.days > 0) card.appendChild(el('small', '', 'Renews every ' + p.days + ' days'));
+    // a subscribe link is only offered once Pro tools are really locked behind it
+    if (locked() && p.url) { const a = el('a', 'sub', 'Subscribe'); a.href = p.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; card.appendChild(a); }
+    else card.appendChild(el('span', 'soon', 'Opening soon'));
+    box.appendChild(card);
+  });
+}
+function fineInto(box) {
+  box.appendChild(el('p', 'fine', CFG.policy));
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(CFG.support)) { const p = el('p', 'fine', 'Questions: '); const a = el('a', '', CFG.support); a.href = 'mailto:' + CFG.support; p.appendChild(a); box.appendChild(p); }
+}
+// what a visitor sees in place of a Pro tool that is locked
+function wall(t) {
+  $('pw-title').textContent = t.name;
+  $('pw-text').textContent = ME.signedIn ? 'You are signed in, but this Whop account has no active Calculator Pro subscription. If you have just subscribed, check again in a moment.'
+    : 'This tool is part of Calculator Pro. Subscribe to open it, or sign in if you already subscribe.';
+  plansInto($('pw-plans'));
+  $('pw-signin').hidden = ME.signedIn; $('pw-check').hidden = !ME.signedIn;
+  $('pw-signin').disabled = $('pw-check').disabled = busy;
+  const f = $('pw-fine'); f.textContent = ''; fineInto(f);
+  $('pw-msg').textContent = note;
+}
+function account() {
+  ['acct', 'acct-m'].forEach(id => fill($(id)));
+}
+function fill(box) {
+  box.textContent = ''; box.hidden = !locked();
+  if (!locked()) return;
+  if (ME.active) {
+    box.appendChild(el('b', '', 'Calculator Pro is active'));
+    if (ME.until) box.appendChild(el('small', '', (ME.canceling ? 'Ends on ' : 'Renews on ') + day(ME.until)));
+    const m = el('a', '', 'Manage subscription'); m.href = CFG.manageUrl; m.target = '_blank'; m.rel = 'noopener noreferrer'; box.appendChild(m);
+  } else if (ME.signedIn) box.appendChild(el('small', '', 'Signed in. No active subscription.'));
+  const b = el('button', 'link', ME.signedIn ? 'Sign out' : 'Sign in with Whop'); b.type = 'button'; b.dataset.act = ME.signedIn ? 'signout' : 'signin'; box.appendChild(b);
 }
 
 // the rail, the phone picker and the Pro window, all from the same settings
@@ -728,6 +810,7 @@ function draw() {
   });
   $('notice').hidden = !CFG.notice; $('notice').textContent = CFG.notice;
   $('pro-note-text').textContent = CFG.proNote;
+  $('foot-signin').hidden = !locked();
 
   const body = $('pro-body'); body.textContent = '';
   body.appendChild(el('p', '', CFG.about));
@@ -737,25 +820,11 @@ function draw() {
     pro.forEach(t => { const s = el('span', '', t.name + ' '); s.appendChild(el('small', '', GROUPS[t.app].label)); ul.appendChild(el('li')).appendChild(s); });
     body.appendChild(ul);
   }
-  body.appendChild(el('p', '', CFG.status));
+  // the standard line says "open to everyone for now": once Pro is locked it no longer fits
+  body.appendChild(el('p', '', locked() && CFG.status === DEF.status ? 'Subscribe to open the Pro tools. Every subscription supports the work of The Brial Endowment.' : CFG.status));
   if (CFG.soon) body.appendChild(el('p', '', CFG.soon));
-  if (CFG.showPrices && CFG.plans.length) {
-    const grid = el('div', 'plans');
-    CFG.plans.forEach(p => {
-      const card = el('div', 'plan' + (p.best ? ' best' : ''));
-      if (p.best) card.appendChild(el('span', 'badge', 'Best value'));
-      card.appendChild(el('b', '', p.name));
-      card.appendChild(el('strong', '', '$' + p.price.toFixed(2)));
-      if (p.days > 0) card.appendChild(el('small', '', 'Renews every ' + p.days + ' days'));
-      // a subscribe link is only offered once Pro tools are really locked behind it
-      if (!PRO_OPEN && p.url) { const a = el('a', 'sub', 'Subscribe'); a.href = p.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; card.appendChild(a); }
-      else card.appendChild(el('span', 'soon', 'Opening soon'));
-      grid.appendChild(card);
-    });
-    body.appendChild(grid);
-    body.appendChild(el('p', 'fine', CFG.policy));
-    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(CFG.support)) { const p = el('p', 'fine', 'Questions: '); const a = el('a', '', CFG.support); a.href = 'mailto:' + CFG.support; p.appendChild(a); body.appendChild(p); }
-  }
+  if ((CFG.showPrices || locked()) && CFG.plans.length) { const grid = el('div', 'plans'); plansInto(grid); body.appendChild(grid); fineInto(body); }
+  account();
 }
 function apply(c) {
   CFG = settings(c);
@@ -764,19 +833,68 @@ function apply(c) {
   draw();
   if (current) { if (find(key(current))) sync(find(key(current))); else go(key(TOOLS.find(t => t.app === current.app) || TOOLS[0])); }
 }
-apply(null);
+function refresh() { account(); if (current) sync(find(key(current)) || current); }
 
+// ---- sign in with Whop (only used once Pro is locked) ----
+const call = (action, extra) => fetch(BASE + '/functions/v1/be-calc', { method: 'POST', headers: HEAD, body: JSON.stringify(Object.assign({ action }, extra || {})) })
+  .then(r => r.json().then(j => (r.ok ? j : Promise.reject(j))));
+const rand = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return btoa(String.fromCharCode.apply(null, a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+async function signIn() {
+  if (busy) return; busy = true; note = ''; refresh();
+  try {
+    const c = await call('config');
+    if (!c.clientId || !c.ready || !window.crypto || !crypto.subtle) throw 0;
+    const verifier = rand(48), state = rand(16);
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+    const challenge = btoa(String.fromCharCode.apply(null, hash)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    keep(sessionStorage, 'be-calc-oauth', JSON.stringify({ state, verifier, tool: current ? key(current) : '' }));
+    location.href = c.authorize + '?' + new URLSearchParams({ response_type: 'code', client_id: c.clientId, redirect_uri: RETURN_TO, scope: 'openid', state, nonce: rand(16), code_challenge: challenge, code_challenge_method: 'S256' });
+  } catch (e) { busy = false; note = 'Sign in is not available right now. Please try again later.'; refresh(); }
+}
+async function check() {
+  const token = read(localStorage, 'be-calc-session');
+  if (!token) { ME = { signedIn: false, active: false }; return refresh(); }
+  busy = true; refresh();
+  try { ME = await call('session', { token }); if (!ME.signedIn) keep(localStorage, 'be-calc-session', null); note = ME.signedIn && !ME.active ? 'No active subscription found yet.' : ''; }
+  catch (e) { note = 'The subscription could not be checked. Please try again.'; }
+  busy = false; refresh();
+}
+async function signOut() {
+  const token = read(localStorage, 'be-calc-session');
+  keep(localStorage, 'be-calc-session', null); ME = { signedIn: false, active: false }; note = ''; refresh();
+  if (token) call('signout', { token }).catch(() => {});
+}
+// back from Whop: ?code=...&state=... on /calculator
+async function comeBack() {
+  const code = q.get('code'), state = q.get('state'), err = q.get('error');
+  if (!code && !err) return false;
+  let saved = null; try { saved = JSON.parse(read(sessionStorage, 'be-calc-oauth') || 'null'); } catch (e) {}
+  keep(sessionStorage, 'be-calc-oauth', null);
+  history.replaceState(null, '', location.pathname + (saved && find(saved.tool) ? '#' + saved.tool : location.hash));
+  if (saved && find(saved.tool)) go(saved.tool);      // back to the tool the visitor was on
+  if (err || !saved || saved.state !== state) { note = 'Sign in was not completed.'; return true; }
+  busy = true; refresh();
+  try { const r = await call('oauth', { code, verifier: saved.verifier, redirect_uri: RETURN_TO }); keep(localStorage, 'be-calc-session', r.token); ME = r; note = r.active ? '' : 'No active subscription found yet.'; }
+  catch (e) { note = 'Sign in was not completed. Please try again.'; }
+  busy = false; refresh();
+  return true;
+}
+
+apply(null);
 $('tools').addEventListener('click', e => { const b = e.target.closest('.tool'); if (b) { go(b.dataset.k); window.scrollTo(0, 0); } });
 $('picker').addEventListener('change', () => go($('picker').value));
 document.addEventListener('click', e => {
   if (e.target.closest('[data-pro]')) $('pro').showModal();
   if (e.target.closest('[data-close]') || e.target === $('pro')) $('pro').close();
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  if (a.dataset.act === 'signin') signIn(); else if (a.dataset.act === 'signout') signOut(); else if (a.dataset.act === 'check') check();
 });
 window.addEventListener('hashchange', () => { const k = fromHash(); if (!current || key(current) !== k) go(k); });
 // module sets load after this script; open the first tool once they are in
 window.addEventListener('DOMContentLoaded', () => go(fromHash()));
-if (window.fetch) fetch(API, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: '{}' })
-  .then(r => (r.ok ? r.json() : null)).then(c => { if (c && typeof c === 'object' && Object.keys(c).length) apply(c); }).catch(() => {});
+const start = () => { if (locked()) comeBack().then(done => { if (!done) check(); }); };
+if (window.fetch) fetch(BASE + '/rest/v1/rpc/be_calc_config', { method: 'POST', headers: HEAD, body: '{}' })
+  .then(r => (r.ok ? r.json() : null)).then(c => { if (c && typeof c === 'object' && Object.keys(c).length) apply(c); }).catch(() => {}).then(start);
 })();
 </script>
 <script id="app-cti-js">

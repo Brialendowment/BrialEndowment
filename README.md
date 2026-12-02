@@ -79,3 +79,18 @@ Backup data sebelum perubahan: skema privat `backup_20261011` di Supabase.
   Free, Pro or hidden per tool, plans and prices, announcement and Pro texts, policy and support. It saves the row
   `SAAS-CONFIG` (public settings only, never a key), which the calculator reads through `be_calc_config()`
   (migration `20261202_01_calc_config.sql`). If that cannot be read the page uses the defaults.
+
+## Calculator Pro subscriptions with Whop (2 Dec 2026, migration 20261202_02)
+- `supabase/functions/be-calc` (deployed with JWT verification off, it checks its own callers): receives Whop
+  webhooks (signature checked, repeated deliveries ignored, memberships kept in `be_private.calc_members`) and
+  serves the calculator's "Sign in with Whop" (OAuth with PKCE, scope `openid` only: no name or email is read).
+  `logic.js` holds the parts without network or database; test them with `node src/calculator/test-subscriptions.mjs`.
+- Secrets live only in Supabase (Edge Functions > Secrets), pasted by the founder: `WHOP_WEBHOOK_SECRET`
+  (production) and `WHOP_SANDBOX_WEBHOOK_SECRET` (testing). Product id, OAuth client id and environment are
+  public settings in the portal (SaaS > Subscriptions), stored in `SAAS-CONFIG`.
+- Pro is locked only when the founder switches it on in the portal (production connection required).
+  `/calculator?lock=1` shows the locked view to that browser only, for testing; `?lock=0` ends it.
+- The lock is enforced by the page after the server confirms the subscription. The code of the existing tools
+  is still part of the page, so this is a paywall, not secrecy: a tool whose code must stay private has to be
+  delivered by the server and is not built yet.
+- Founder numbers and charts: `be_calc_admin()` (founder only), shown in SaaS > Subscriptions.

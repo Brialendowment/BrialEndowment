@@ -429,6 +429,20 @@ input[type=date].fd-input,input[type=time].fd-input{color-scheme:dark}
 .fd-saas-row b{font-weight:600;font-size:14px}
 .fd-saas-plan{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:14px}
 .fd-saas-stack{display:grid;gap:14px}
+.fd-saas-charts{margin-bottom:16px}
+.fd-saas-charts .fd-card{margin:0}
+.fd-saas-svg{display:block;width:100%;height:auto;margin-top:10px}
+.fd-saas-axis{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint);margin-top:4px}
+.fd-saas-key{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 5px 0 10px}
+.fd-saas-key.new{background:var(--sage)}
+.fd-saas-key.end{background:var(--rose)}
+.fd-saas-bar{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0}
+.fd-saas-bar b{font-size:13.5px;font-weight:600}
+.fd-saas-bar span{height:10px;background:rgba(239,233,220,.07);border-radius:5px;overflow:hidden}
+.fd-saas-bar i{display:block;height:100%;background:var(--gilt2);border-radius:5px}
+.fd-saas-bar em{font-style:normal;font-size:13px;color:var(--muted)}
+.fd-saas-copy{font-size:12px;overflow-wrap:anywhere;color:var(--muted)}
+.fd-saas-mem{grid-template-columns:minmax(0,1fr) auto 104px}
 @media (max-width:640px){.fd-saas-row{grid-template-columns:minmax(0,1fr) auto}.fd-saas-row b{grid-column:1/-1}.fd-saas-plan{grid-template-columns:1fr}}
 .fd-crow{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:12px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .fd-crow:first-of-type{border-top:0}
@@ -6445,13 +6459,26 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
     const badUrl = u => !!String(u || "").trim() && !/^https:\/\/\S+\.\S+/i.test(String(u).trim());
     const badEmail = !!f.support.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.support.trim());
     const badPlan = p => p.shown && (!String(p.name).trim() || !(Number(p.days) > 0) || !(Number(p.price) > 0));
-    const invalid = f.plans.some(p => badUrl(p.url) || badPlan(p)) || badUrl(f.manageUrl) || badEmail;
+    const badIds = (!!f.whop.productId && !/^prod_\w+$/.test(f.whop.productId)) || (!!f.whop.clientId && !/^app_\w+$/.test(f.whop.clientId));
+    const invalid = f.plans.some(p => badUrl(p.url) || badPlan(p)) || badUrl(f.manageUrl) || badEmail || badIds;
+    // subscriber numbers and the state of the server secrets: read when the Subscriptions tab opens
+    const [adm, setAdm] = useState({ data: null, busy: false, err: false });
+    const [st, setSt] = useState(null);
+    const loadAdm = () => {
+      if (!store.calcAdmin) return;
+      setAdm(p => ({ ...p, busy: true, err: false }));
+      store.calcAdmin().then(d => setAdm({ data: d, busy: false, err: false })).catch(() => setAdm(p => ({ ...p, busy: false, err: true })));
+      store.calcStatus().then(setSt).catch(() => setSt(null));
+    };
+    useEffect(() => { if (tab === "billing") loadAdm(); }, [tab]);
+    const fmtDay = v => { const d = new Date(v); return isNaN(d) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
     const save = async () => {
       setBusy(true);
       try {
         await store.saveSaasConfig(f);
         const now = load(); setF(now); setSaved(JSON.stringify(now));
         flash("Saved. The calculator is updated.");
+        if (tab === "billing") loadAdm();
       } catch (e) { flash("Could not save. Check your connection and try again.", "err"); }
       setBusy(false);
     };
@@ -6547,33 +6574,107 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
     );
 
     if (tab === "billing") {
-      const linked = f.plans.filter(p => p.shown && p.url).length, offered = f.plans.filter(p => p.shown).length;
-      const steps = [
-        ["Tools sorted into free and Pro", true, `${shown.length - proCount} free, ${proCount} Pro`],
-        ["Plans and prices decided", offered > 0, offered ? `${offered} ${plural(offered, "plan", "plans")} offered` : "No plan offered"],
-        ["Plans created on Whop, checkout links pasted here", offered > 0 && linked === offered, `${linked} of ${offered} linked`],
-        ["Whop connected to the site (sign in, webhook, subscriber records)", false, "Not built yet"],
-        ["Pro tools locked to subscribers", false, "Open to everyone"],
+      const a = adm.data, c = (a && a.counts) || {}, daily = (a && a.daily) || [];
+      const planName = d => { const p = f.plans.find(x => Number(x.days) === Number(d)); return p && p.name.trim() ? p.name.trim() : d ? d + " days" : "Other"; };
+      const churn = a && a.start30 > 0 ? Math.round(a.ended30 / a.start30 * 1000) / 10 + "%" : "n/a";
+      const weeks = []; for (let i = daily.length - 1; i >= 0; i -= 7) { const w = daily.slice(Math.max(0, i - 6), i + 1); weeks.unshift({ label: fmtDay(w[0].d), n: w.reduce((s, x) => s + x.new, 0), e: w.reduce((s, x) => s + x.ended, 0) }); }
+      const maxA = Math.max(1, ...daily.map(x => x.active)), maxW = Math.max(1, ...weeks.map(w => Math.max(w.n, w.e)));
+      const X = i => 8 + i * 624 / Math.max(1, daily.length - 1), Y = v => 148 - v / maxA * 128;
+      const line = daily.map((x, i) => X(i).toFixed(1) + "," + Y(x.active).toFixed(1)).join(" ");
+      const maxP = Math.max(1, ...((a && a.plans) || []).map(p => p.active));
+      const tone = s => (s === "active" || s === "trialing" || s === "completed" ? "ok" : s === "past_due" ? "warn" : "bad");
+      const req = [
+        ["Connection set to Production", f.whop.env === "production"],
+        ["Whop product ID and OAuth client ID filled in", /^prod_\w+$/.test(f.whop.productId) && /^app_\w+$/.test(f.whop.clientId)],
+        ["At least one offered plan has its Whop checkout link", f.plans.some(p => p.shown && /^https:\/\//.test(p.url))],
+        ["Production signing secret present in Supabase", !!(st && st.production && st.production.webhook)],
       ];
+      const canLock = req.every(r => r[1]);
+      const fnUrl = "https://sdlrjqdbxxzddgivnjws.supabase.co/functions/v1/be-calc";
       return (
         <>
-          <Head title="Subscriptions" lede="Subscribers, renewals and cancellations, once Whop is connected." />
-          <div className="fd-card">
-            <div className="fd-card-head" style={{ marginBottom: 6 }}>
-              <div><h2 className="fd-h2">Whop is not connected yet</h2><p className="fd-sub">Nothing is being sold. Pro tools carry their label and stay open to everyone. When the connection is built, this page lists active subscribers, the next renewal of each, cancellations, and every event Whop sends.</p></div>
-              <span className="fd-tag warn"><i />Preview</span>
+          <Head title="Subscriptions" lede="Who subscribes to Calculator Pro, who is leaving, and what Whop last told the site.">
+            {dirty && <span className="fd-tag warn"><i />Unsaved changes</span>}
+            <Flash m={m} />
+            <button className="fd-btn ghost" onClick={loadAdm} disabled={adm.busy}>{adm.busy ? "Loading…" : "Refresh"}</button>
+            <button className="fd-btn primary" disabled={!dirty || invalid || busy} onClick={save}>{busy ? "Saving…" : "Save"}</button>
+          </Head>
+          {adm.err && <div className="fd-msg err" style={{ marginBottom: 14 }}>The subscription records could not be read. Check your connection and press Refresh.</div>}
+          <Stats items={[
+            { label: "Active subscribers", value: String(c.access || 0), sub: `${c.renewing || 0} renewing, ${c.canceling || 0} leaving at period end`, tone: "ok" },
+            { label: "Monthly recurring revenue", value: money(a ? a.mrr : 0), sub: "All active plans, as a 30 day amount" },
+            { label: "New, last 30 days", value: String(a ? a.new30 : 0) },
+            { label: "Unsubscribed, last 30 days", value: String(a ? a.ended30 : 0), sub: "Churn " + churn },
+            { label: "Payment overdue", value: String(c.pastDue || 0), sub: "Still has access while Whop retries", tone: c.pastDue ? "warn" : "" },
+            { label: "Ended, all time", value: String(c.ended || 0), sub: `${c.total || 0} subscriptions ever` },
+          ]} />
+          <div className="fd-grid2 fd-saas-charts">
+            <div className="fd-card">
+              <h2 className="fd-h2">Active subscribers</h2><p className="fd-sub">Each day of the last 90 days. Highest: {maxA === 1 && !daily.some(x => x.active) ? 0 : maxA}.</p>
+              <svg className="fd-saas-svg" viewBox="0 0 640 160" role="img" aria-label={`Active subscribers over 90 days, now ${c.access || 0}`}>
+                <path d="M8 148H632M8 84H632M8 20H632" stroke="var(--line)" strokeWidth="1" />
+                {daily.length > 1 && <><polygon points={`8,148 ${line} 632,148`} fill="rgba(201,169,97,.14)" /><polyline points={line} fill="none" stroke="var(--gilt2)" strokeWidth="2" strokeLinejoin="round" /></>}
+              </svg>
+              <div className="fd-saas-axis"><span>{daily.length ? fmtDay(daily[0].d) : ""}</span><span>{daily.length ? fmtDay(daily[daily.length - 1].d) : ""}</span></div>
             </div>
-            {steps.map(([label, done, note]) => (
-              <div key={label} className="fd-saas-row">
-                <b>{label}</b>
-                <span className="fd-sub" style={{ margin: 0 }}>{note}</span>
-                <span className={"fd-tag " + (done ? "ok" : "")}><i />{done ? "Done" : "To do"}</span>
-              </div>
-            ))}
+            <div className="fd-card">
+              <h2 className="fd-h2">New and unsubscribed</h2><p className="fd-sub">By week. <span className="fd-saas-key new" />new <span className="fd-saas-key end" />unsubscribed</p>
+              <svg className="fd-saas-svg" viewBox="0 0 640 160" role="img" aria-label="New and unsubscribed by week">
+                <path d="M8 148H632" stroke="var(--line)" strokeWidth="1" />
+                {weeks.map((w, i) => { const bw = 624 / weeks.length, x = 8 + i * bw; return <g key={i}><title>{`Week of ${w.label}: ${w.n} new, ${w.e} unsubscribed`}</title>
+                  <rect x={x + bw * 0.14} y={148 - w.n / maxW * 124} width={bw * 0.32} height={w.n / maxW * 124} fill="var(--sage)" />
+                  <rect x={x + bw * 0.54} y={148 - w.e / maxW * 124} width={bw * 0.32} height={w.e / maxW * 124} fill="var(--rose)" /></g>; })}
+              </svg>
+              <div className="fd-saas-axis"><span>{weeks.length ? weeks[0].label : ""}</span><span>{weeks.length ? weeks[weeks.length - 1].label : ""}</span></div>
+            </div>
+          </div>
+          <div className="fd-grid2 fd-saas-charts">
+            <div className="fd-card">
+              <h2 className="fd-h2">Active by plan</h2><p className="fd-sub">How long subscribers commit for.</p>
+              {a && a.plans.length ? a.plans.map(p => (
+                <div key={p.days} className="fd-saas-bar"><b>{planName(p.days)}</b><span><i style={{ width: Math.max(2, p.active / maxP * 100) + "%" }} /></span><em>{p.active}{p.canceling ? ` (${p.canceling} leaving)` : ""}</em></div>
+              )) : <p className="fd-sub">No active subscriber yet.</p>}
+            </div>
+            <div className="fd-card">
+              <h2 className="fd-h2">Why subscribers leave</h2><p className="fd-sub">The reason picked on Whop when cancelling.</p>
+              {a && a.reasons.length ? a.reasons.map(r => <div key={r.option} className="fd-saas-row"><b>{String(r.option).replace(/_/g, " ")}</b><span /><span className="fd-tag">{r.n}</span></div>) : <p className="fd-sub">No cancellation yet.</p>}
+            </div>
           </div>
           <div className="fd-card">
-            <h2 className="fd-h2">Keys stay out of this page</h2>
-            <p className="fd-sub">Everything saved in this console is public, because the calculator reads it. The Whop API key and the webhook secret are stored only in Supabase (Edge Functions, Secrets), by you.</p>
+            <h2 className="fd-h2">Latest subscriptions</h2><p className="fd-sub">Newest first. A subscriber is shown by the last characters of the Whop membership ID; names and emails stay on Whop.</p>
+            {a && a.members.length ? a.members.map(x => (
+              <div key={x.id + x.since} className="fd-saas-row fd-saas-mem">
+                <b><span className="fd-mono">…{x.id}</span> · {planName(x.days)}</b>
+                <span className="fd-sub" style={{ margin: 0 }}>Since {fmtDay(x.since)}{x.ended ? `, ended ${fmtDay(x.ended)}` : x.until ? `, ${x.canceling ? "ends" : "renews"} ${fmtDay(x.until)}` : ""}</span>
+                <span className={"fd-tag " + tone(x.status)}><i />{x.canceling && !x.ended ? "leaving" : String(x.status).replace(/_/g, " ")}</span>
+              </div>
+            )) : <p className="fd-sub">No subscription recorded yet.</p>}
+          </div>
+          <div className="fd-card">
+            <div className="fd-card-head" style={{ marginBottom: 6 }}>
+              <div><h2 className="fd-h2">{f.access === "locked" ? "Pro tools are locked to subscribers" : "Pro tools are open to everyone"}</h2><p className="fd-sub">Locked: a visitor must subscribe and sign in with Whop to open a Pro tool. Try it first at any time, without changing anything for visitors, by opening the calculator with ?lock=1.</p></div>
+              <Switch on={f.access === "locked"} onChange={v => (v ? canLock : true) && set({ access: v ? "locked" : "open" })}>{f.access === "locked" ? "Locked" : "Open"}</Switch>
+            </div>
+            {req.map(([label, ok]) => <div key={label} className="fd-saas-row"><b>{label}</b><span /><span className={"fd-tag " + (ok ? "ok" : "")}><i />{ok ? "Done" : "To do"}</span></div>)}
+            <div className="fd-actions" style={{ marginTop: 14 }}><a className="fd-btn ghost sm" href="/calculator?lock=1" target="_blank" rel="noopener noreferrer">Open the calculator as locked {ICON.ext}</a><a className="fd-btn quiet sm" href="/calculator?lock=0" target="_blank" rel="noopener noreferrer">End the test view</a></div>
+          </div>
+          <div className="fd-card">
+            <div className="fd-card-head" style={{ marginBottom: 6 }}><div><h2 className="fd-h2">Whop connection</h2><p className="fd-sub">Identifiers only. They are public and safe to store here; keys and signing secrets are not.</p></div>
+              <Seg items={[["sandbox", "Sandbox (testing)"], ["production", "Production"]]} value={f.whop.env} onChange={id => setF(p => ({ ...p, whop: { ...p.whop, env: id }, access: id === "production" ? p.access : "open" }))} /></div>
+            <div className="fd-grid2">
+              <Field label="Whop product ID" hint="Of the Calculator Pro product, starts with prod_"><input className="fd-input" value={f.whop.productId} onChange={e => setF(p => ({ ...p, whop: { ...p.whop, productId: e.target.value.trim() } }))} placeholder="prod_…" spellCheck={false} /></Field>
+              <Field label="OAuth client ID" hint="Of the Whop app used for sign in, starts with app_"><input className="fd-input" value={f.whop.clientId} onChange={e => setF(p => ({ ...p, whop: { ...p.whop, clientId: e.target.value.trim() } }))} placeholder="app_…" spellCheck={false} /></Field>
+            </div>
+            {badIds && <small className="fd-bad">A product ID starts with prod_ and a client ID with app_.</small>}
+            <div className="fd-saas-row"><b>Webhook address to enter on Whop</b><span className="fd-mono fd-saas-copy">{fnUrl}</span><button className="fd-btn quiet sm" onClick={() => { copy(fnUrl); flash("Copied."); }}>Copy</button></div>
+            <div className="fd-saas-row"><b>Redirect address to register for sign in</b><span className="fd-mono fd-saas-copy">https://brialendowment.org/calculator</span><button className="fd-btn quiet sm" onClick={() => { copy("https://brialendowment.org/calculator"); flash("Copied."); }}>Copy</button></div>
+            <div className="fd-saas-row"><b>Secret WHOP_WEBHOOK_SECRET (production)</b><span /><span className={"fd-tag " + (st && st.production.webhook ? "ok" : "")}><i />{st ? (st.production.webhook ? "Present" : "Missing") : "Unknown"}</span></div>
+            <div className="fd-saas-row"><b>Secret WHOP_SANDBOX_WEBHOOK_SECRET (testing)</b><span /><span className={"fd-tag " + (st && st.sandbox.webhook ? "ok" : "")}><i />{st ? (st.sandbox.webhook ? "Present" : "Missing") : "Unknown"}</span></div>
+            <p className="fd-sub" style={{ marginTop: 12 }}>Secrets are pasted by you in Supabase, Edge Functions, Secrets. This page only shows whether each one is there.{a && a.lastEvent ? ` Last message from Whop: ${fmtDay(a.lastEvent)}.` : " No message from Whop received yet."}</p>
+          </div>
+          <div className="fd-card">
+            <h2 className="fd-h2">Latest messages from Whop</h2><p className="fd-sub">Every webhook received in the {f.whop.env} connection.</p>
+            {a && a.events.length ? a.events.map((e, i) => <div key={i} className="fd-saas-row"><b className="fd-mono">{e.type}</b><span className="fd-sub" style={{ margin: 0 }}>{fmtDay(e.at)}{e.membership ? ` · …${e.membership}` : ""}{e.note ? ` · ${e.note}` : ""}</span><span /></div>) : <p className="fd-sub">Nothing received yet.</p>}
           </div>
         </>
       );
@@ -6584,8 +6685,8 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
         <Head title="Tools" lede="Choose which tools are free and which are Pro, and which are shown at all. The calculator follows as soon as you save.">{actions}</Head>
         <div className="fd-card">
           <div className="fd-card-head" style={{ marginBottom: 0 }}>
-            <div><h2 className="fd-h2">Pro tools are open to everyone</h2><p className="fd-sub">A Pro tool shows its label and a short notice. Locking Pro tools to subscribers becomes possible when Whop is connected (see Subscriptions).</p></div>
-            <span className="fd-tag warn"><i />Preview</span>
+            <div><h2 className="fd-h2">{f.access === "locked" ? "Pro tools are locked to subscribers" : "Pro tools are open to everyone"}</h2><p className="fd-sub">{f.access === "locked" ? "A visitor must subscribe and sign in with Whop to open a Pro tool. Free tools stay open." : "A Pro tool shows its label and a short notice. The lock is switched on in Subscriptions, once Whop is connected."}</p></div>
+            <span className={"fd-tag " + (f.access === "locked" ? "ok" : "warn")}><i />{f.access === "locked" ? "Locked" : "Preview"}</span>
           </div>
         </div>
         {Object.keys(reg.groups).map(a => (

@@ -1282,8 +1282,12 @@ window.BrialClipboard = { copy: copyToClipboard };
         price: Math.max(0, Math.round((Number(p && p.price) || 0) * 100) / 100),
         url: https(p && p.url), shown: !(p && p.shown === false), best: !!(p && p.best),
       }));
+      // Whop: public identifiers only (never a key). Pro can be locked only on the production connection.
+      const w = c.whop && typeof c.whop === "object" ? c.whop : {};
+      const whop = { env: w.env === "sandbox" ? "sandbox" : "production", productId: /^prod_\w+$/.test(str(w.productId, "", 60)) ? str(w.productId, "", 60) : "", clientId: /^app_\w+$/.test(str(w.clientId, "", 60)) ? str(w.clientId, "", 60) : "" };
+      const canLock = whop.env === "production" && !!whop.productId && !!whop.clientId && plans.some(p => p.shown && p.url);
       return {
-        v: 1, tools, plans, showPrices: c.showPrices === true,
+        v: 1, tools, plans, showPrices: c.showPrices === true, whop, access: c.access === "locked" && canLock ? "locked" : "open",
         notice: { on: !!(c.notice && c.notice.on), text: str(c.notice && c.notice.text, "", 240) },
         proNote: str(c.proNote, D.proNote, 240) || D.proNote,
         about: str(c.about, D.about) || D.about,
@@ -1300,6 +1304,22 @@ window.BrialClipboard = { copy: copyToClipboard };
       if (idx >= 0) _donations[idx] = rec; else _donations.push(rec);
       saveCache(); notify({ key: "saas" });
       return upsertDonation(rec);
+    },
+    // Subscribers and events of Calculator Pro (founder only): numbers for the SaaS console
+    async calcAdmin() {
+      const c = sbAuth();
+      if (!c || !_founderMode) throw new Error("forbidden");
+      const { data, error } = await c.rpc("be_calc_admin");
+      if (error) throw error;
+      return data;
+    },
+    // Which Whop signing secrets are present on the server (true or false, never the values)
+    async calcStatus() {
+      const c = sbAuth();
+      if (!c || !_founderMode) throw new Error("forbidden");
+      const { data, error } = await c.functions.invoke("be-calc", { body: { action: "status" } });
+      if (error) throw error;
+      return data;
     },
     // ----- Email: receipts and notices (founder only; sending happens on the server) -----
     async _mailRpc(fn, args) {
