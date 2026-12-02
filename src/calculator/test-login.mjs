@@ -81,7 +81,7 @@ let s;
 
 // A) open mode: nothing is locked, no call to the subscription service
 await open(U); await tool("cti-3");
-s = await look(); ok("open: pro tool opens with the preview note", !s.wall && s.ctiShown && s.note && s.acct === null, s); ok("open: no subscription calls", S.calls.length === 0, S.calls);
+s = await look(); ok("open: pro tool opens with the preview note, sign in on offer", !s.wall && s.ctiShown && s.note && s.acct === "Sign in", s); ok("open: no subscription calls", S.calls.length === 0, S.calls);
 // B) the locked test view
 await open(U + "?lock=1"); await tool("cti-3");
 s = await look(); ok("locked: pro tool shows the wall", s.wall && !s.ctiShown && !s.note && s.sub === 1 && s.subTarget === "" && s.signinBtn === "Sign in" && !s.checkBtn && /Already subscribed/.test(s.wallText), s);
@@ -202,8 +202,17 @@ await page.click("#lg-go"); await page.waitForTimeout(350); s = await look(); ok
 // a stored login is also shown while Pro is open to everyone, so that it can be signed out
 await page.click("#lg-close"); S.cfgAccess = "open"; S.calls.length = 0; await open(U + "#cti-3"); s = await look(); w = await win();
 ok("open mode with a stored login: account shown", !s.wall && s.ctiShown && /two@uni\.edu/.test(s.acct || "") && /Sign out/.test(s.acct) && S.calls.join() === "session", { s, calls: S.calls });
-await page.click('#acct [data-act="signout"]'); await page.waitForTimeout(300); s = await look(); ok("open mode: signed out, account gone", s.acct === null && s.token === null && !s.wall, s);
+await page.click('#acct [data-act="signout"]'); await page.waitForTimeout(300); s = await look(); ok("open mode: signed out, sign in still on offer", s.acct === "Sign in" && s.token === null && !s.wall, s);
 await page.evaluate(() => document.getElementById("account").open && document.getElementById("account").close());
+// the test view stays on in the browser, shows that it is one, and can be left
+const tn = () => page.evaluate(() => ({ note: !document.getElementById("test-note").hidden, flag: localStorage.getItem("be-calc-lock"), search: location.search }));
+await wipe(); await open(U + "?lock=1"); await open(U + "#cti-3"); s = await look(); let t = await tn();
+ok("test view: still locked on the next visit, and labelled", s.wall && !s.ctiShown && t.note && t.flag === "1", { s, t });
+const tab2 = await ctx.newPage(); await tab2.goto(U + "#cti-3", { waitUntil: "load" }); await tab2.waitForTimeout(600);
+ok("test view: a new tab is locked too", await tab2.evaluate(() => !document.getElementById("paywall").hidden), null); await tab2.close();
+await page.click('#test-note [data-act="unlock"]'); await page.waitForTimeout(800); s = await look(); t = await tn();
+ok("test view: left with its button", !s.wall && s.ctiShown && !t.note && t.flag === null && s.hash === "#cti-3", { s, t });
+S.cfgAccess = "locked"; await open(U + "?lock=1#cti-3"); t = await tn(); ok("real lock: no test label", !t.note, t); S.cfgAccess = "open"; await wipe();
 // X) phone: the Account button next to the tool picker
 await m.fill("#lg-pass", "password56"); await m.click("#lg-go"); await m.waitForTimeout(400); await m.click("#lg-close"); await m.waitForTimeout(200);
 const mb = await m.evaluate(() => { const b = document.getElementById("acct-b"), r = b.getBoundingClientRect(), p = document.getElementById("picker").getBoundingClientRect(); return { hidden: b.hidden, shown: getComputedStyle(b).display !== "none", left: r.left, right: r.right, h: r.height, pw: p.width, w: innerWidth, sw: document.documentElement.scrollWidth, token: !!localStorage.getItem("be-calc-session") }; });

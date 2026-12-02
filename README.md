@@ -102,10 +102,11 @@ Backup data sebelum perubahan: skema privat `backup_20261011` di Supabase.
   Product settings > Checkout redirect = `https://brialendowment.org/calculator?paid=1`.
 - The account: an "Account" button (rail on desktop, beside the tool picker on a phone) opens a window with the
   signed-in email, the state of the subscription, Sign out, Use another login, Change password (a link by email)
-  and Manage subscription. It is shown once Pro is locked, and to anyone with a stored login also while Pro is
-  open to everyone, so a login can always be signed out. Browser test: `node src/calculator/test-login.mjs`.
+  and Manage subscription. It is always shown, also while Pro is open to everyone, so a login can always be
+  used and signed out. Browser test: `node src/calculator/test-login.mjs`.
 - Pro is locked only when the founder switches it on in the portal (production connection required).
-  `/calculator?lock=1` shows the locked view to that browser only, for testing; `?lock=0` ends it.
+  `/calculator?lock=1` shows the locked view to that browser only, for testing. It stays on in that browser
+  (every tab, every visit) with a "Test view" notice, until its "Leave the test view" button or `?lock=0`.
 - The lock is enforced by the page after the server confirms the subscription of the signed-in login. The code of the existing tools
   is still part of the page, so this is a paywall, not secrecy: a tool whose code must stay private has to be
   delivered by the server and is not built yet.
