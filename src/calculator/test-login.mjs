@@ -177,5 +177,43 @@ await m.goto(U + "?paid=1&payment_id=pay_MMMM", { waitUntil: "load" }); await m.
 const box = await m.evaluate(() => { const r = document.getElementById("login").getBoundingClientRect(); return { open: document.getElementById("login").open, left: r.left, right: r.right, w: innerWidth, sw: document.documentElement.scrollWidth }; });
 ok("phone: the window fits", box.open && box.left >= 0 && box.right <= box.w && box.sw <= box.w, box);
 
+
+// W) the account window: who is signed in, sign out, another login, new password
+const win = (pg = page) => pg.evaluate(() => { const d = document.getElementById("account"); return { open: d.open, text: d.open ? document.getElementById("ac-body").innerText.replace(/\n+/g, " | ") : "", acts: [...d.querySelectorAll("#ac-body [data-act]")].map(b => b.dataset.act), links: [...d.querySelectorAll("#ac-body a.close")].map(a => a.textContent), btn: !document.getElementById("acct-b").hidden, wallAcct: !document.getElementById("pw-acct").hidden }; });
+let w;
+S.accounts["lab@uni.edu"] = "password12"; S.pays.pay_LAB1 = { email: "lab@uni.edu", member: "active", account: "lab@uni.edu" }; S.accounts["two@uni.edu"] = "password34";
+await wipe(); S.cfgAccess = "locked"; await open(U + "#cti-3");
+await page.click('#acct [data-act="signin"]'); await type("lab@uni.edu", "password12"); s = await look(); ok("account: signed in from the rail", s.dlg === "" && !s.wall && /Account/.test(s.acct) && /Sign out/.test(s.acct), s);
+await page.click('#acct [data-act="account"]'); await page.waitForTimeout(150); w = await win();
+ok("account window: who and what", w.open && /lab@uni\.edu/.test(w.text) && /renews by itself on 1 January 2027/.test(w.text) && /share this login/.test(w.text) && /hello@brialendowment\.org/.test(w.text), w);
+ok("account window: the choices", w.acts.join() === "signout,switch,newpass" && w.links.join() === "Manage subscription", w);
+await page.click('#account [data-act="signout"]'); await page.waitForTimeout(300); w = await win(); s = await look();
+ok("account window: sign out stays open and says so", w.open && /You are signed out on this device/.test(w.text) && /not signed in/.test(w.text) && w.acts.join() === "signin,recover" && s.token === null && s.wall, { w, s });
+await page.click('#account [data-act="signin"]'); await page.waitForTimeout(150); w = await win(); s = await look(); ok("account window: sign in from it", !w.open && s.dlg === "Sign in", { w, s });
+await type("lab@uni.edu", "password12"); s = await look(); ok("account: back in", s.dlg === "" && !s.wall && !!s.token, s);
+await page.click('#acct [data-act="account"]'); await page.waitForTimeout(150); await page.click('#account [data-act="switch"]'); await page.waitForTimeout(300); w = await win(); s = await look();
+ok("another login: signed out, sign-in window empty", !w.open && s.dlg === "Sign in" && s.email === "" && /other Calculator Pro login/.test(s.dlgText) && s.token === null, { w, s });
+await type("two@uni.edu", "password34"); s = await look(); ok("another login: signed in, no subscription", s.dlg === "Signed in" && !!s.token, s);
+await page.click("#lg-close"); await page.waitForTimeout(150); w = await win(); s = await look(); ok("wall offers the account", s.wall && s.checkBtn && w.wallAcct, { w, s });
+await page.click("#pw-acct"); await page.waitForTimeout(150); w = await win(); ok("account window without a subscription", w.open && /two@uni\.edu/.test(w.text) && /no active Calculator Pro subscription/.test(w.text) && w.links.length === 0 && w.acts.join() === "signout,switch,newpass", w);
+S.mails.length = 0; await page.click('#account [data-act="newpass"]'); await page.waitForTimeout(150); w = await win(); s = await look();
+ok("change password: link by email, address filled in", !w.open && s.dlg === "Get a link by email" && s.email === "two@uni.edu" && /signs out every device/.test(s.dlgText), { w, s });
+await page.click("#lg-go"); await page.waitForTimeout(350); s = await look(); ok("change password: sent", s.dlg === "Check your email" && S.mails.length === 1 && /^reset:/.test(S.mails[0]), { s, mails: S.mails });
+// a stored login is also shown while Pro is open to everyone, so that it can be signed out
+await page.click("#lg-close"); S.cfgAccess = "open"; S.calls.length = 0; await open(U + "#cti-3"); s = await look(); w = await win();
+ok("open mode with a stored login: account shown", !s.wall && s.ctiShown && /two@uni\.edu/.test(s.acct || "") && /Sign out/.test(s.acct) && S.calls.join() === "session", { s, calls: S.calls });
+await page.click('#acct [data-act="signout"]'); await page.waitForTimeout(300); s = await look(); ok("open mode: signed out, account gone", s.acct === null && s.token === null && !s.wall, s);
+await page.evaluate(() => document.getElementById("account").open && document.getElementById("account").close());
+// X) phone: the Account button next to the tool picker
+await m.fill("#lg-pass", "password56"); await m.click("#lg-go"); await m.waitForTimeout(400); await m.click("#lg-close"); await m.waitForTimeout(200);
+const mb = await m.evaluate(() => { const b = document.getElementById("acct-b"), r = b.getBoundingClientRect(), p = document.getElementById("picker").getBoundingClientRect(); return { hidden: b.hidden, shown: getComputedStyle(b).display !== "none", left: r.left, right: r.right, h: r.height, pw: p.width, w: innerWidth, sw: document.documentElement.scrollWidth, token: !!localStorage.getItem("be-calc-session") }; });
+ok("phone: Account button visible beside the picker", !mb.hidden && mb.shown && mb.right <= mb.w && mb.h >= 44 && mb.pw >= 200 && mb.sw <= mb.w && mb.token, mb);
+await m.click("#acct-b"); await m.waitForTimeout(200);
+const mw = await m.evaluate(() => { const d = document.getElementById("account"), r = d.getBoundingClientRect(); return { open: d.open, left: r.left, right: r.right, bottom: r.bottom, w: innerWidth, h: innerHeight, sw: document.documentElement.scrollWidth, text: document.getElementById("ac-body").innerText }; });
+ok("phone: the account window fits", mw.open && mw.left >= 0 && mw.right <= mw.w && mw.sw <= mw.w && /phone@lab\.edu/.test(mw.text), mw);
+await m.click('#account [data-act="signout"]'); await m.waitForTimeout(300);
+const mo = await m.evaluate(() => ({ token: localStorage.getItem("be-calc-session"), text: document.getElementById("ac-body").innerText }));
+ok("phone: sign out", mo.token === null && /signed out on this device/.test(mo.text), mo);
+
 console.log(pass + " passed, " + fail + " failed; page errors: " + JSON.stringify(errors));
 await browser.close();
