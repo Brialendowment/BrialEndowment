@@ -6459,7 +6459,7 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
     const badUrl = u => !!String(u || "").trim() && !/^https:\/\/\S+\.\S+/i.test(String(u).trim());
     const badEmail = !!f.support.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.support.trim());
     const badPlan = p => p.shown && (!String(p.name).trim() || !(Number(p.days) > 0) || !(Number(p.price) > 0));
-    const badIds = (!!f.whop.productId && !/^prod_\w+$/.test(f.whop.productId)) || (!!f.whop.clientId && !/^app_\w+$/.test(f.whop.clientId));
+    const badIds = !!f.whop.productId && !/^prod_\w+$/.test(f.whop.productId);
     const invalid = f.plans.some(p => badUrl(p.url) || badPlan(p)) || badUrl(f.manageUrl) || badEmail || badIds;
     // subscriber numbers and the state of the server secrets: read when the Subscriptions tab opens
     const [adm, setAdm] = useState({ data: null, busy: false, err: false });
@@ -6585,9 +6585,10 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
       const tone = s => (s === "active" || s === "trialing" || s === "completed" ? "ok" : s === "past_due" ? "warn" : "bad");
       const req = [
         ["Connection set to Production", f.whop.env === "production"],
-        ["Whop product ID and OAuth client ID filled in", /^prod_\w+$/.test(f.whop.productId) && /^app_\w+$/.test(f.whop.clientId)],
+        ["Whop product ID filled in", /^prod_\w+$/.test(f.whop.productId)],
         ["At least one offered plan has its Whop checkout link", f.plans.some(p => p.shown && /^https:\/\//.test(p.url))],
         ["Production signing secret present in Supabase", !!(st && st.production && st.production.webhook)],
+        ["Email sending key present (password links)", !!(st && st.mail)],
       ];
       const canLock = req.every(r => r[1]);
       const fnUrl = "https://sdlrjqdbxxzddgivnjws.supabase.co/functions/v1/be-calc";
@@ -6641,35 +6642,34 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
             </div>
           </div>
           <div className="fd-card">
-            <h2 className="fd-h2">Latest subscriptions</h2><p className="fd-sub">Newest first. A subscriber is shown by the last characters of the Whop membership ID; names and emails stay on Whop.</p>
+            <h2 className="fd-h2">Latest subscriptions</h2><p className="fd-sub">Newest first, by the last characters of the Whop membership ID, with the Calculator Pro login the subscriber created and the devices signed in with it. A login may be shared inside a lab: ten devices at most.</p>
             {a && a.members.length ? a.members.map(x => (
               <div key={x.id + x.since} className="fd-saas-row fd-saas-mem">
                 <b><span className="fd-mono">…{x.id}</span> · {planName(x.days)}</b>
-                <span className="fd-sub" style={{ margin: 0 }}>Since {fmtDay(x.since)}{x.ended ? `, ended ${fmtDay(x.ended)}` : x.until ? `, ${x.canceling ? "ends" : "renews"} ${fmtDay(x.until)}` : ""}</span>
+                <span className="fd-sub" style={{ margin: 0 }}>{x.login ? `${x.login} · ${x.devices || 0} device${x.devices === 1 ? "" : "s"} · ` : "no login yet · "}since {fmtDay(x.since)}{x.ended ? `, ended ${fmtDay(x.ended)}` : x.until ? `, ${x.canceling ? "ends" : "renews"} ${fmtDay(x.until)}` : ""}</span>
                 <span className={"fd-tag " + tone(x.status)}><i />{x.canceling && !x.ended ? "leaving" : String(x.status).replace(/_/g, " ")}</span>
               </div>
             )) : <p className="fd-sub">No subscription recorded yet.</p>}
           </div>
           <div className="fd-card">
             <div className="fd-card-head" style={{ marginBottom: 6 }}>
-              <div><h2 className="fd-h2">{f.access === "locked" ? "Pro tools are locked to subscribers" : "Pro tools are open to everyone"}</h2><p className="fd-sub">Locked: a visitor must subscribe and sign in with Whop to open a Pro tool. Try it first at any time, without changing anything for visitors, by opening the calculator with ?lock=1.</p></div>
+              <div><h2 className="fd-h2">{f.access === "locked" ? "Pro tools are locked to subscribers" : "Pro tools are open to everyone"}</h2><p className="fd-sub">Locked: a visitor must subscribe and sign in with the Calculator Pro login to open a Pro tool. Try it first at any time, without changing anything for visitors, by opening the calculator with ?lock=1.</p></div>
               <Switch on={f.access === "locked"} onChange={v => (v ? canLock : true) && set({ access: v ? "locked" : "open" })}>{f.access === "locked" ? "Locked" : "Open"}</Switch>
             </div>
             {req.map(([label, ok]) => <div key={label} className="fd-saas-row"><b>{label}</b><span /><span className={"fd-tag " + (ok ? "ok" : "")}><i />{ok ? "Done" : "To do"}</span></div>)}
             <div className="fd-actions" style={{ marginTop: 14 }}><a className="fd-btn ghost sm" href="/calculator?lock=1" target="_blank" rel="noopener noreferrer">Open the calculator as locked {ICON.ext}</a><a className="fd-btn quiet sm" href="/calculator?lock=0" target="_blank" rel="noopener noreferrer">End the test view</a></div>
           </div>
           <div className="fd-card">
-            <div className="fd-card-head" style={{ marginBottom: 6 }}><div><h2 className="fd-h2">Whop connection</h2><p className="fd-sub">Identifiers only. They are public and safe to store here; keys and signing secrets are not.</p></div>
+            <div className="fd-card-head" style={{ marginBottom: 6 }}><div><h2 className="fd-h2">Whop connection</h2><p className="fd-sub">Whop takes the payment and tells the site; the login belongs to the site. Identifiers only: they are public and safe to store here; keys and signing secrets are not.</p></div>
               <Seg items={[["sandbox", "Sandbox (testing)"], ["production", "Production"]]} value={f.whop.env} onChange={id => setF(p => ({ ...p, whop: { ...p.whop, env: id }, access: id === "production" ? p.access : "open" }))} /></div>
-            <div className="fd-grid2">
-              <Field label="Whop product ID" hint="Of the Calculator Pro product, starts with prod_"><input className="fd-input" value={f.whop.productId} onChange={e => setF(p => ({ ...p, whop: { ...p.whop, productId: e.target.value.trim() } }))} placeholder="prod_…" spellCheck={false} /></Field>
-              <Field label="OAuth client ID" hint="Of the Whop app used for sign in, starts with app_"><input className="fd-input" value={f.whop.clientId} onChange={e => setF(p => ({ ...p, whop: { ...p.whop, clientId: e.target.value.trim() } }))} placeholder="app_…" spellCheck={false} /></Field>
-            </div>
-            {badIds && <small className="fd-bad">A product ID starts with prod_ and a client ID with app_.</small>}
+            <Field label="Whop product ID" hint="Of the Calculator Pro product, starts with prod_"><input className="fd-input" value={f.whop.productId} onChange={e => setF(p => ({ ...p, whop: { ...p.whop, productId: e.target.value.trim() } }))} placeholder="prod_…" spellCheck={false} /></Field>
+            {badIds && <small className="fd-bad">A product ID starts with prod_.</small>}
             <div className="fd-saas-row"><b>Webhook address to enter on Whop</b><span className="fd-mono fd-saas-copy">{fnUrl}</span><button className="fd-btn quiet sm" onClick={() => { copy(fnUrl); flash("Copied."); }}>Copy</button></div>
-            <div className="fd-saas-row"><b>Redirect address to register for sign in</b><span className="fd-mono fd-saas-copy">https://brialendowment.org/calculator</span><button className="fd-btn quiet sm" onClick={() => { copy("https://brialendowment.org/calculator"); flash("Copied."); }}>Copy</button></div>
+            <div className="fd-saas-row"><b>Events to tick on that webhook</b><span className="fd-sub" style={{ margin: 0 }}>membership.activated, membership.deactivated, membership.updated, membership.cancel_at_period_end_changed, payment.succeeded</span><span /></div>
+            <div className="fd-saas-row"><b>Checkout redirect to set on the Whop product</b><span className="fd-mono fd-saas-copy">https://brialendowment.org/calculator?paid=1</span><button className="fd-btn quiet sm" onClick={() => { copy("https://brialendowment.org/calculator?paid=1"); flash("Copied."); }}>Copy</button></div>
             <div className="fd-saas-row"><b>Secret WHOP_WEBHOOK_SECRET (production)</b><span /><span className={"fd-tag " + (st && st.production.webhook ? "ok" : "")}><i />{st ? (st.production.webhook ? "Present" : "Missing") : "Unknown"}</span></div>
             <div className="fd-saas-row"><b>Secret WHOP_SANDBOX_WEBHOOK_SECRET (testing)</b><span /><span className={"fd-tag " + (st && st.sandbox.webhook ? "ok" : "")}><i />{st ? (st.sandbox.webhook ? "Present" : "Missing") : "Unknown"}</span></div>
+            <div className="fd-saas-row"><b>Secret RESEND_API_KEY (password and welcome emails)</b><span /><span className={"fd-tag " + (st && st.mail ? "ok" : "")}><i />{st ? (st.mail ? "Present" : "Missing") : "Unknown"}</span></div>
             <p className="fd-sub" style={{ marginTop: 12 }}>Secrets are pasted by you in Supabase, Edge Functions, Secrets. This page only shows whether each one is there.{a && a.lastEvent ? ` Last message from Whop: ${fmtDay(a.lastEvent)}.` : " No message from Whop received yet."}</p>
           </div>
           <div className="fd-card">
@@ -6685,7 +6685,7 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
         <Head title="Tools" lede="Choose which tools are free and which are Pro, and which are shown at all. The calculator follows as soon as you save.">{actions}</Head>
         <div className="fd-card">
           <div className="fd-card-head" style={{ marginBottom: 0 }}>
-            <div><h2 className="fd-h2">{f.access === "locked" ? "Pro tools are locked to subscribers" : "Pro tools are open to everyone"}</h2><p className="fd-sub">{f.access === "locked" ? "A visitor must subscribe and sign in with Whop to open a Pro tool. Free tools stay open." : "A Pro tool shows its label and a short notice. The lock is switched on in Subscriptions, once Whop is connected."}</p></div>
+            <div><h2 className="fd-h2">{f.access === "locked" ? "Pro tools are locked to subscribers" : "Pro tools are open to everyone"}</h2><p className="fd-sub">{f.access === "locked" ? "A visitor must subscribe and sign in to open a Pro tool. Free tools stay open." : "A Pro tool shows its label and a short notice. The lock is switched on in Subscriptions, once Whop is connected."}</p></div>
             <span className={"fd-tag " + (f.access === "locked" ? "ok" : "warn")}><i />{f.access === "locked" ? "Locked" : "Preview"}</span>
           </div>
         </div>

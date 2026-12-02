@@ -1285,7 +1285,7 @@ window.BrialClipboard = { copy: copyToClipboard };
       // Whop: public identifiers only (never a key). Pro can be locked only on the production connection.
       const w = c.whop && typeof c.whop === "object" ? c.whop : {};
       const whop = { env: w.env === "sandbox" ? "sandbox" : "production", productId: /^prod_\w+$/.test(str(w.productId, "", 60)) ? str(w.productId, "", 60) : "", clientId: /^app_\w+$/.test(str(w.clientId, "", 60)) ? str(w.clientId, "", 60) : "" };
-      const canLock = whop.env === "production" && !!whop.productId && !!whop.clientId && plans.some(p => p.shown && p.url);
+      const canLock = whop.env === "production" && !!whop.productId && plans.some(p => p.shown && p.url);
       return {
         v: 1, tools, plans, showPrices: c.showPrices === true, whop, access: c.access === "locked" && canLock ? "locked" : "open",
         notice: { on: !!(c.notice && c.notice.on), text: str(c.notice && c.notice.text, "", 240) },

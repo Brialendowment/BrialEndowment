@@ -80,17 +80,29 @@ Backup data sebelum perubahan: skema privat `backup_20261011` di Supabase.
   `SAAS-CONFIG` (public settings only, never a key), which the calculator reads through `be_calc_config()`
   (migration `20261202_01_calc_config.sql`). If that cannot be read the page uses the defaults.
 
-## Calculator Pro subscriptions with Whop (2 Dec 2026, migration 20261202_02)
+## Calculator Pro subscriptions (2 Dec 2026, migrations 20261202_02 and 20261202_03)
+- Whop only takes the payment. The login (email and password) belongs to the site.
 - `supabase/functions/be-calc` (deployed with JWT verification off, it checks its own callers): receives Whop
-  webhooks (signature checked, repeated deliveries ignored, memberships kept in `be_private.calc_members`) and
-  serves the calculator's "Sign in with Whop" (OAuth with PKCE, scope `openid` only: no name or email is read).
+  webhooks (signature checked, repeated deliveries ignored). `membership.*` keeps `be_private.calc_members`
+  current; `payment.succeeded` ties the payment id to its membership in `be_private.calc_payments`.
   `logic.js` holds the parts without network or database; test them with `node src/calculator/test-subscriptions.mjs`.
+- The buyer's path: Subscribe on `/calculator` > Whop checkout > Whop sends the buyer back to
+  `/calculator?paid=1` with `payment_id=pay_...` (the product's Checkout redirect) > the page asks the server where
+  that payment stands (`claim`) > the buyer chooses a password (`signup`) > "Congratulations". The login email is the
+  one paid with on Whop. Later purchases with that email join the login by themselves.
+- Logins: `be_private.calc_accounts` (bcrypt hash), sessions in `calc_sessions` (only a hash of the token; 60 days,
+  renewed on use; ten devices per login, so a lab can share one), one-time email links in `calc_links`
+  (new password, or create the login after paying), throttling in `calc_attempts`. Emails go out through Resend
+  with the site's `RESEND_API_KEY`.
 - Secrets live only in Supabase (Edge Functions > Secrets), pasted by the founder: `WHOP_WEBHOOK_SECRET`
-  (production) and `WHOP_SANDBOX_WEBHOOK_SECRET` (testing). Product id, OAuth client id and environment are
-  public settings in the portal (SaaS > Subscriptions), stored in `SAAS-CONFIG`.
+  (production) and `WHOP_SANDBOX_WEBHOOK_SECRET` (testing). Product id and environment are public settings in the
+  portal (SaaS > Subscriptions), stored in `SAAS-CONFIG`.
+- On Whop: one product with the plans; a webhook to the function with the events membership.activated,
+  membership.deactivated, membership.updated, membership.cancel_at_period_end_changed and payment.succeeded;
+  Product settings > Checkout redirect = `https://brialendowment.org/calculator?paid=1`.
 - Pro is locked only when the founder switches it on in the portal (production connection required).
   `/calculator?lock=1` shows the locked view to that browser only, for testing; `?lock=0` ends it.
-- The lock is enforced by the page after the server confirms the subscription. The code of the existing tools
+- The lock is enforced by the page after the server confirms the subscription of the signed-in login. The code of the existing tools
   is still part of the page, so this is a paywall, not secrecy: a tool whose code must stay private has to be
   delivered by the server and is not built yet.
 - Founder numbers and charts: `be_calc_admin()` (founder only), shown in SaaS > Subscriptions.
