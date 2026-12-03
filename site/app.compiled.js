@@ -1263,7 +1263,7 @@ const Philosophy = ({
     cta: "Visit the store \u2192",
     sub: "Usaha",
     status: "active",
-    d: "Products made and sold under the endowment's name. Our trading pillar: a share of the profit returns to the endowment, to support its programmes and the work of running it.",
+    d: "Our trading pillar: a curated shelf of our own books and the references and tools we trust, bought on Amazon. Each purchase returns a commission to the endowment, to support its programmes and the work of running it.",
     icon: /*#__PURE__*/React.createElement("svg", { viewBox: "0 0 64 64", width: "56", height: "56", fill: "none", stroke: "currentColor", strokeWidth: "1.1" }, /*#__PURE__*/React.createElement("path", { d: "M14 22 H50 L47 52 Q46.6 55 43.6 55 H20.4 Q17.4 55 17 52 Z" }), /*#__PURE__*/React.createElement("path", { d: "M24 22 V17 Q24 9 32 9 Q40 9 40 17 V22" }), /*#__PURE__*/React.createElement("path", { d: "M25 37 L30 42 L39 32" }))
   }, {
     t: "Hospitals",
