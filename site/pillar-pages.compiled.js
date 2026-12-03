@@ -806,7 +806,8 @@
               featured.map(p => {
                 const buy = p.soldOut ? "" : tagUrl(safe(p.link));
                 return h("a", { key: "f" + p.id, className: "b-vn-feat b-vn-card", href: buy || undefined, target: "_blank", rel: "noopener noreferrer sponsored", style: { display: "flex", gap: 18, alignItems: "flex-start", textDecoration: "none", color: CREAM, background: "linear-gradient(150deg, rgba(201,169,97,0.12), rgba(20,36,66,0.55) 60%)", border: "1px solid rgba(201,169,97,0.35)", padding: "22px 22px 24px", minWidth: 0 } },
-                  h("div", { style: { flexShrink: 0, width: 64, height: 64, display: "flex", alignItems: "center", justifyContent: "center", color: GOLD, border: "1px solid rgba(201,169,97,0.35)", background: "rgba(10,22,40,0.6)" } }, drawIcon(iconOf(p), 40)),
+                  imgOf(p) ? h("img", { src: imgOf(p), alt: p.name, loading: "lazy", style: { flexShrink: 0, width: 96, height: 96, objectFit: "cover", display: "block", border: "1px solid rgba(201,169,97,0.35)" } })
+                    : h("div", { style: { flexShrink: 0, width: 64, height: 64, display: "flex", alignItems: "center", justifyContent: "center", color: GOLD, border: "1px solid rgba(201,169,97,0.35)", background: "rgba(10,22,40,0.6)" } }, drawIcon(iconOf(p), 40)),
                   h("div", { style: { minWidth: 0 } },
                     h("div", { style: { fontFamily: serif, fontSize: 22, lineHeight: 1.15 } }, p.name),
                     p.tagline ? h("div", { style: { fontFamily: sans, fontSize: 13, fontWeight: 300, lineHeight: 1.65, color: "rgba(232,228,220,0.7)", marginTop: 8 } }, p.tagline) : null,
