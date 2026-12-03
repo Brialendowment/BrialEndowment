@@ -734,7 +734,7 @@
     const iconOf = p => p.icon || CAT_ICON[p.category] || "bag";
     const drawIcon = (id, size) => (window.BrialPillarIcons ? window.BrialPillarIcons.render(id, { size, strokeWidth: 1.2 }) : h(Seal, { size: Math.round(size * 0.8) }));
     const ql = q.trim().toLowerCase();
-    const shown = products.filter(p => (cat === "All" || (p.category || "More") === cat) && (!ql || ((p.name || "") + " " + (p.tagline || "") + " " + (p.category || "")).toLowerCase().indexOf(ql) >= 0));
+    const shown = products.filter(p => !(cat === "All" && !ql && p.featured) && (cat === "All" || (p.category || "More") === cat) && (!ql || ((p.name || "") + " " + (p.tagline || "") + " " + (p.category || "")).toLowerCase().indexOf(ql) >= 0));
     const featured = products.filter(p => p.featured);
     const partners = window.BrialPartnersFor ? window.BrialPartnersFor("venture") : null;
     const goShelf = e => { if (e) e.preventDefault(); const el = document.getElementById("venture-products"); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: "smooth" }); };
