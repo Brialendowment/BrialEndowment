@@ -440,7 +440,17 @@ const EBooksPage = ({
       letterSpacing: "0.18em",
       textTransform: "uppercase"
     }
-  }, "\xA9 MMXXVI \xB7 The Brial Endowment \xB7 brialendowment.org")));
+  }, "\xA9 MMXXVI \xB7 The Brial Endowment \xB7 brialendowment.org"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontFamily: "'Manrope', sans-serif",
+      fontSize: 12,
+      fontWeight: 300,
+      lineHeight: 1.7,
+      color: "rgba(232,228,220,0.55)",
+      maxWidth: 640,
+      margin: "14px auto 0"
+    }
+  }, "As an Amazon Associate, The Brial Endowment earns from qualifying purchases.")));
 };
 window.EBooksPage = EBooksPage;
 })();

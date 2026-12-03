@@ -716,13 +716,28 @@
       return () => { window.removeEventListener("brial:change", f); window.removeEventListener("brial:ready", f); };
     }, []);
     useEffect(() => { window.scrollTo(0, 0); BrialDeepScroll("venture"); }, []);
+    const [cat, setCat] = useState("All");
+    const [q, setQ] = useState("");
     const c = st.c;
     if (!c) return null;
     const name = c.programme || renamed("venture") || "The Venture";
     const tag = (renamed("venture") || "The Venture").toUpperCase();
     const safe = u => (/^https?:\/\//i.test(String(u || "").trim()) ? String(u).trim() : "");
     const storeLink = !st.hidden ? safe(st.link) : "";
+    const S0 = window.BrialStore;
+    const tagUrl = u => (S0 && S0.amazonTag ? S0.amazonTag(u) : u);
     const products = (c.products || []).filter(p => p && p.shown && String(p.name || "").trim());
+    const isAmazon = u => /^https?:\/\/(www\.)?amazon\./i.test(String(u || ""));
+    const anyAmazon = products.some(p => isAmazon(p.link));
+    const cats = []; products.forEach(p => { const k = p.category || "More"; if (cats.indexOf(k) < 0) cats.push(k); });
+    const CAT_ICON = { "From our Library": "book", "Concrete & materials references": "books", "Exams & study abroad": "cap", "Study desk": "lamp", "Lab & testing": "scale", "Site & field kit": "hammer", "Read & listen": "quill" };
+    const iconOf = p => p.icon || CAT_ICON[p.category] || "bag";
+    const drawIcon = (id, size) => (window.BrialPillarIcons ? window.BrialPillarIcons.render(id, { size, strokeWidth: 1.2 }) : h(Seal, { size: Math.round(size * 0.8) }));
+    const ql = q.trim().toLowerCase();
+    const shown = products.filter(p => (cat === "All" || (p.category || "More") === cat) && (!ql || ((p.name || "") + " " + (p.tagline || "") + " " + (p.category || "")).toLowerCase().indexOf(ql) >= 0));
+    const featured = products.filter(p => p.featured);
+    const partners = window.BrialPartnersFor ? window.BrialPartnersFor("venture") : null;
+    const goShelf = e => { if (e) e.preventDefault(); const el = document.getElementById("venture-products"); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: "smooth" }); };
     const hideAmt = !!c.hideAmounts;
     const n = st.income.length;
     const total = st.income.reduce((a, x) => a + (Number(x.amount) || 0), 0);
@@ -732,7 +747,11 @@
     const h2 = t => h("h2", { style: { fontFamily: serif, fontWeight: 400, fontSize: "clamp(32px, 4.4vw, 54px)", lineHeight: 1.08, margin: "18px 0 0", color: CREAM } }, t);
     const goldBtn = (href, label) => h("a", { href, target: "_blank", rel: "noopener noreferrer", style: { display: "inline-block", background: `linear-gradient(120deg, #EAD9A8, ${GOLD} 55%, #B08F4C)`, color: "#131A33", textDecoration: "none", padding: "17px 34px", fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase" } }, label);
     const goLedger = () => { try { history.pushState({ brialView: "proof" }, "", "/proof"); window.dispatchEvent(new PopStateEvent("popstate", { state: { brialView: "proof" } })); } catch (e) { location.href = "/proof"; } };
-    const steps = [
+    const steps = anyAmazon ? [
+      { n: "01", t: "Curate", d: "Our own books, and the references and tools we trust in our own lab and studies. Nothing is listed only because it pays." },
+      { n: "02", t: "Buy on Amazon", d: "Each link opens Amazon, where you buy as usual, at the same price, with Amazon's delivery and returns." },
+      { n: "03", t: "Return", d: "Amazon pays the endowment a small commission. It is recorded on the open ledger and supports the programmes and the work of running them." }
+    ] : [
       { n: "01", t: "Make", d: "Products chosen and made with care, honestly priced and honestly described, under the endowment's name." },
       { n: "02", t: "Sell", d: "They are sold online, through our own shop and trusted marketplaces, and delivered to the buyer." },
       { n: "03", t: "Return", d: "A share of the profit is given to the endowment and recorded on the open ledger, to support its programmes and the work of running it." }
@@ -740,7 +759,7 @@
     const imgOf = p => (p.photo && (p.photo.url || p.photo.path) ? (p.photo.url || (window.brialSupabase ? window.brialSupabase.publicUrl(p.photo.path) : "")) : "");
 
     return h("div", { style: { minHeight: "100vh", background: NAVY, color: CREAM, fontFamily: sans, animation: "fadeIn 0.5s ease both", overflowX: "hidden" }, "data-screen-label": "The Venture" },
-      h("style", null, ".b-vn-card{transition:border-color .25s ease,transform .25s ease}.b-vn-card:hover{border-color:rgba(201,169,97,.55)!important;transform:translateY(-2px)}.b-vn-buy:hover{background:" + GOLD + "!important;color:" + NAVY + "!important}@media (prefers-reduced-motion:reduce){.b-vn-card,.b-vn-card:hover{transition:none;transform:none}}"),
+      h("style", null, ".b-vn-card{transition:border-color .25s ease,transform .25s ease,box-shadow .25s ease}.b-vn-card:hover{border-color:rgba(201,169,97,.55)!important;transform:translateY(-3px);box-shadow:0 26px 50px -30px rgba(0,0,0,.9)}.b-vn-buy:hover,.b-vn-card:hover .b-vn-buy{background:" + GOLD + "!important;color:" + NAVY + "!important}.b-vn-chip{transition:background .2s,color .2s,border-color .2s}.b-vn-chip:hover{border-color:rgba(201,169,97,.7)!important;color:#E4C989!important}.b-vn-q::placeholder{color:rgba(232,228,220,.45)}.b-vn-q:focus{outline:none;border-color:" + GOLD + "!important}.b-vn-feat:hover{border-color:rgba(201,169,97,.7)!important}@media (prefers-reduced-motion:reduce){.b-vn-card,.b-vn-card:hover{transition:none;transform:none}}"),
       h("div", { style: { position: "sticky", top: 0, zIndex: 40, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, padding: "16px " + pad, background: "rgba(10,22,40,0.88)", backdropFilter: "blur(18px)", WebkitBackdropFilter: "blur(18px)", borderBottom: "1px solid rgba(201,169,97,0.18)" } },
         h("button", { onClick: onExit, style: { background: "transparent", border: "1px solid rgba(232,228,220,0.25)", color: "rgba(232,228,220,0.8)", padding: "9px 16px", cursor: "pointer", fontFamily: mono, fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", minHeight: 40, flexShrink: 0 }, "aria-label": "Return to the Endowment" }, "←", h("span", { className: "b-hide-sm" }, " Return to the Endowment")),
         h("div", { style: { display: "flex", alignItems: "center", gap: 12, minWidth: 0 } },
@@ -751,9 +770,14 @@
       h("div", { style: { padding: "clamp(56px, 8vw, 110px) " + pad + " clamp(50px, 7vw, 80px)", maxWidth: 1280, margin: "0 auto" } },
         eyebrow("§ The Trading Pillar · Usaha"),
         h("h1", { style: { fontFamily: serif, fontWeight: 400, fontSize: "clamp(50px, 7.4vw, 104px)", lineHeight: 0.98, letterSpacing: "-0.02em", margin: "26px 0 0" } }, name + "."),
-        h("p", { style: { fontFamily: serif, fontStyle: "italic", fontSize: "clamp(20px, 2.3vw, 27px)", color: "rgba(232,228,220,0.75)", margin: "24px 0 0", maxWidth: 640, lineHeight: 1.45 } }, "The pillar that trades. Good things, sold honestly, and a share of what they earn comes home to the endowment."),
+        h("p", { style: { fontFamily: serif, fontStyle: "italic", fontSize: "clamp(20px, 2.3vw, 27px)", color: "rgba(232,228,220,0.75)", margin: "24px 0 0", maxWidth: 680, lineHeight: 1.45 } }, anyAmazon ? "A curated shelf for engineers, researchers and students. Buy what you need on Amazon, at the usual price, and a commission comes home to the endowment." : "The pillar that trades. Good things, sold honestly, and a share of what they earn comes home to the endowment."),
+        partners && partners.length ? h("div", { style: { maxWidth: 520 } }, window.BrialPartnerStrip(partners, { marginTop: 30 })) : null,
+        products.length ? h("div", { style: { display: "flex", gap: "clamp(22px, 4vw, 48px)", marginTop: 34, flexWrap: "wrap" } },
+          [[products.length, "Products on the shelf"], [cats.length, "Collections"], [products.filter(p => p.category === "From our Library").length, "Books of our own"]].filter(x => x[0]).map(x => h("div", { key: x[1] },
+            h("div", { style: { fontFamily: serif, fontSize: "clamp(34px, 4vw, 48px)", lineHeight: 1, color: CREAM } }, x[0]),
+            h("div", { style: { fontFamily: mono, fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "rgba(232,228,220,0.6)", marginTop: 8 } }, x[1])))) : null,
         h("div", { style: { display: "flex", gap: 16, marginTop: 40, flexWrap: "wrap", alignItems: "center" } },
-          products.length ? h("a", { href: "#venture-products", onClick: e => { e.preventDefault(); const el = document.getElementById("venture-products"); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: "smooth" }); }, style: { display: "inline-block", border: "1px solid rgba(201,169,97,0.5)", color: "#E4C989", textDecoration: "none", padding: "15px 26px", fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase" } }, "See the products ↓") : null,
+          products.length ? h("a", { href: "#venture-products", onClick: goShelf, style: { display: "inline-block", background: `linear-gradient(120deg, #EAD9A8, ${GOLD} 55%, #B08F4C)`, color: "#131A33", textDecoration: "none", padding: "17px 30px", fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase" } }, "Browse the shelf ↓") : null,
           storeLink ? goldBtn(storeLink, "Visit the store ↗") : null,
           h("span", { style: { fontFamily: mono, fontSize: 11, letterSpacing: "0.16em", color: "rgba(232,228,220,0.6)", textTransform: "uppercase" } }, c.location || "Online, delivered worldwide"))),
 
@@ -768,30 +792,59 @@
               h("div", { style: { fontFamily: serif, fontSize: 23, marginTop: 12 } }, f.t),
               h("div", { style: { fontFamily: sans, fontSize: 13, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.65)", marginTop: 10 } }, f.d)))))),
 
-      // Products
+      // Products: featured books, then the shelf with collections and a search
       h("div", { id: "venture-products", style: { background: "rgba(232,228,220,0.02)", borderTop: "1px solid rgba(201,169,97,0.14)", borderBottom: "1px solid rgba(201,169,97,0.14)", padding: "clamp(60px, 8vw, 100px) " + pad } },
         h("div", { style: { maxWidth: 1280, margin: "0 auto" } },
-          eyebrow("§ The products"),
-          h2(products.length ? "Made to be worth having." : "The first products are on their way."),
-          products.length
-            ? h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(250px, 100%), 1fr))", gap: 18, marginTop: 44 } },
-                products.map(p => {
-                  const img = imgOf(p), buy = p.soldOut ? "" : safe(p.link);
+          eyebrow(anyAmazon ? "§ The shelf" : "§ The products"),
+          h2(products.length ? (anyAmazon ? "Chosen with care. Bought where you trust." : "Made to be worth having.") : "The first products are on their way."),
+          !products.length ? h("p", { style: { fontFamily: sans, fontSize: 14.5, fontWeight: 300, lineHeight: 1.8, color: "rgba(232,228,220,0.7)", maxWidth: 620, margin: "18px 0 0" } }, "The Venture is preparing its first products. They will appear here, each with a link to where it can be bought.") : null,
+
+          // featured: our own books
+          featured.length ? h("div", { style: { marginTop: 44 } },
+            h("div", { style: { fontFamily: mono, fontSize: 11, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(232,228,220,0.6)" } }, "Written by the endowment"),
+            h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))", gap: 16, marginTop: 16 } },
+              featured.map(p => {
+                const buy = p.soldOut ? "" : tagUrl(safe(p.link));
+                return h("a", { key: "f" + p.id, className: "b-vn-feat b-vn-card", href: buy || undefined, target: "_blank", rel: "noopener noreferrer sponsored", style: { display: "flex", gap: 18, alignItems: "flex-start", textDecoration: "none", color: CREAM, background: "linear-gradient(150deg, rgba(201,169,97,0.12), rgba(20,36,66,0.55) 60%)", border: "1px solid rgba(201,169,97,0.35)", padding: "22px 22px 24px", minWidth: 0 } },
+                  h("div", { style: { flexShrink: 0, width: 64, height: 64, display: "flex", alignItems: "center", justifyContent: "center", color: GOLD, border: "1px solid rgba(201,169,97,0.35)", background: "rgba(10,22,40,0.6)" } }, drawIcon(iconOf(p), 40)),
+                  h("div", { style: { minWidth: 0 } },
+                    h("div", { style: { fontFamily: serif, fontSize: 22, lineHeight: 1.15 } }, p.name),
+                    p.tagline ? h("div", { style: { fontFamily: sans, fontSize: 13, fontWeight: 300, lineHeight: 1.65, color: "rgba(232,228,220,0.7)", marginTop: 8 } }, p.tagline) : null,
+                    buy ? h("div", { style: { fontFamily: mono, fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "#E4C989", marginTop: 14 } }, (isAmazon(buy) ? "View on Amazon" : "Buy") + " ↗") : null));
+              }))) : null,
+
+          // collections and search
+          products.length ? h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap", marginTop: featured.length ? 56 : 40 } },
+            h("div", { role: "tablist", "aria-label": "Collections", style: { display: "flex", gap: 8, flexWrap: "wrap" } },
+              ["All"].concat(cats).map(k => {
+                const on = cat === k, cnt = k === "All" ? products.length : products.filter(p => (p.category || "More") === k).length;
+                return h("button", { key: k, role: "tab", "aria-selected": on, className: "b-vn-chip", onClick: () => setCat(k), style: { cursor: "pointer", border: "1px solid " + (on ? GOLD : "rgba(232,228,220,0.2)"), background: on ? "rgba(201,169,97,0.16)" : "transparent", color: on ? "#E4C989" : "rgba(232,228,220,0.78)", padding: "9px 14px", fontFamily: sans, fontSize: 12.5, fontWeight: 500, minHeight: 40 } }, k, h("span", { style: { fontFamily: mono, fontSize: 10, marginLeft: 8, opacity: 0.7 } }, cnt));
+              })),
+            h("input", { className: "b-vn-q", type: "search", value: q, onChange: e => setQ(e.target.value), placeholder: "Search the shelf", "aria-label": "Search the shelf", style: { flex: "0 1 280px", minWidth: 0, background: "rgba(10,22,40,0.6)", border: "1px solid rgba(232,228,220,0.2)", color: CREAM, padding: "11px 14px", fontFamily: sans, fontSize: 14, minHeight: 42 } })) : null,
+
+          products.length ? (shown.length
+            ? h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(250px, 100%), 1fr))", gap: 16, marginTop: 24 } },
+                shown.map(p => {
+                  const img = imgOf(p), buy = p.soldOut ? "" : tagUrl(safe(p.link)), amz = isAmazon(buy);
                   return h("article", { key: p.id, className: "b-vn-card", style: { display: "flex", flexDirection: "column", background: "rgba(20,36,66,0.45)", border: "1px solid rgba(201,169,97,0.2)", minWidth: 0 } },
-                    h("div", { style: { position: "relative", aspectRatio: "1 / 1", background: "linear-gradient(160deg, #16294A, #0A1628 70%)", overflow: "hidden" } },
-                      img ? h("img", { src: img, alt: p.name, loading: "lazy", style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block" } })
-                          : h("div", { style: { position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" } }, h(Seal, { size: 46 })),
-                      p.soldOut ? h("span", { style: { position: "absolute", top: 14, left: 14, fontFamily: mono, fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", background: "rgba(10,22,40,0.85)", color: "#E4C989", padding: "7px 10px", border: "1px solid rgba(201,169,97,0.4)" } }, "Sold out") : null),
-                    h("div", { style: { padding: "20px 20px 22px", display: "flex", flexDirection: "column", flex: 1 } },
-                      p.category ? h("div", { style: { fontFamily: mono, fontSize: 10.5, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(232,228,220,0.55)" } }, p.category) : null,
-                      h("h3", { style: { fontFamily: serif, fontWeight: 400, fontSize: 25, lineHeight: 1.15, margin: p.category ? "8px 0 0" : 0, color: CREAM } }, p.name),
-                      p.tagline ? h("p", { style: { fontFamily: sans, fontSize: 13.5, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.68)", margin: "10px 0 0" } }, p.tagline) : null,
-                      h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginTop: "auto", paddingTop: 20, flexWrap: "wrap" } },
-                        h("span", { style: { fontFamily: serif, fontSize: 24, color: GOLD } }, p.price || ""),
-                        buy ? h("a", { className: "b-vn-buy", href: buy, target: "_blank", rel: "noopener noreferrer", "aria-label": "Buy " + p.name, style: { display: "inline-block", border: "1px solid " + GOLD, color: "#E4C989", textDecoration: "none", padding: "11px 18px", fontFamily: mono, fontSize: 11, letterSpacing: "0.16em", textTransform: "uppercase", transition: "background .2s, color .2s" } }, "Buy ↗")
+                    img ? h("div", { style: { position: "relative", aspectRatio: "1 / 1", background: "linear-gradient(160deg, #16294A, #0A1628 70%)", overflow: "hidden" } },
+                        h("img", { src: img, alt: p.name, loading: "lazy", style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block" } }))
+                      : h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "20px 20px 0" } },
+                          h("div", { style: { width: 52, height: 52, display: "flex", alignItems: "center", justifyContent: "center", color: GOLD, border: "1px solid rgba(201,169,97,0.28)", background: "rgba(10,22,40,0.55)" } }, drawIcon(iconOf(p), 34)),
+                          p.soldOut ? h("span", { style: { fontFamily: mono, fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "#E4C989" } }, "Sold out") : null),
+                    h("div", { style: { padding: "16px 20px 20px", display: "flex", flexDirection: "column", flex: 1 } },
+                      p.category ? h("div", { style: { fontFamily: mono, fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(232,228,220,0.55)" } }, p.category) : null,
+                      h("h3", { style: { fontFamily: serif, fontWeight: 400, fontSize: 22, lineHeight: 1.18, margin: p.category ? "8px 0 0" : 0, color: CREAM } }, p.name),
+                      p.tagline ? h("p", { style: { fontFamily: sans, fontSize: 13, fontWeight: 300, lineHeight: 1.65, color: "rgba(232,228,220,0.68)", margin: "8px 0 0" } }, p.tagline) : null,
+                      h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginTop: "auto", paddingTop: 18, flexWrap: "wrap" } },
+                        p.price ? h("span", { style: { fontFamily: serif, fontSize: 22, color: GOLD } }, p.price) : h("span", null),
+                        buy ? h("a", { className: "b-vn-buy", href: buy, target: "_blank", rel: "noopener noreferrer sponsored", "aria-label": (amz ? "View " + p.name + " on Amazon" : "Buy " + p.name), style: { display: "inline-block", border: "1px solid " + GOLD, color: "#E4C989", textDecoration: "none", padding: "10px 16px", fontFamily: mono, fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", transition: "background .2s, color .2s" } }, (amz ? "View on Amazon" : "Buy") + " ↗")
                             : h("span", { style: { fontFamily: mono, fontSize: 11, letterSpacing: "0.16em", textTransform: "uppercase", color: "rgba(232,228,220,0.5)" } }, p.soldOut ? "Sold out" : "Coming soon"))));
                 }))
-            : h("p", { style: { fontFamily: sans, fontSize: 14.5, fontWeight: 300, lineHeight: 1.8, color: "rgba(232,228,220,0.7)", maxWidth: 620, margin: "18px 0 0" } }, "The Venture is preparing its first products. They will appear here, each with a link to where it can be bought."))),
+            : h("p", { style: { fontFamily: sans, fontSize: 14, fontWeight: 300, color: "rgba(232,228,220,0.65)", margin: "28px 0 0" } }, "Nothing on the shelf matches that search.")) : null,
+
+          anyAmazon ? h("p", { style: { fontFamily: sans, fontSize: 12, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.6)", maxWidth: 760, margin: "34px 0 0", borderTop: "1px solid rgba(201,169,97,0.14)", paddingTop: 18 } }, "As an Amazon Associate, The Brial Endowment earns from qualifying purchases. Prices and availability are set by Amazon and shown on Amazon. Links to search results open Amazon's current listings for that item.") : null)),
+
 
       // Quote
       h("div", { style: { padding: "clamp(70px, 9vw, 110px) " + pad } },
@@ -826,7 +879,7 @@
         eyebrow("Shop with purpose"),
         h("h2", { style: { fontFamily: serif, fontWeight: 400, fontSize: "clamp(30px, 4.4vw, 52px)", margin: "20px 0 0", lineHeight: 1.1 } }, "Buy something good.", h("br", null), h("em", { style: { fontStyle: "italic" } }, "Let it keep giving.")),
         h("div", { style: { display: "flex", justifyContent: "center", gap: 20, marginTop: 44, flexWrap: "wrap" } },
-          storeLink ? goldBtn(storeLink, "Visit the store ↗") : null,
+          storeLink ? goldBtn(storeLink, "Visit the store ↗") : (products.length ? h("a", { href: "#venture-products", onClick: goShelf, style: { display: "inline-block", background: `linear-gradient(120deg, #EAD9A8, ${GOLD} 55%, #B08F4C)`, color: "#131A33", textDecoration: "none", padding: "17px 34px", fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase" } }, "Browse the shelf ↑") : null),
           onDonate ? h("button", { onClick: onDonate, style: { background: "transparent", border: "1px solid rgba(232,228,220,0.3)", color: CREAM, padding: "17px 34px", cursor: "pointer", fontFamily: sans, fontSize: 12.5, fontWeight: 500, letterSpacing: "0.16em", textTransform: "uppercase" } }, "Give to the endowment") : null),
         h("p", { style: { fontFamily: sans, fontSize: 12, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.66)", maxWidth: 640, margin: "34px auto 0" } }, "A purchase is a sale, not a donation, and is made with the shop where you buy it. A share of The Venture's profit, not of each sale, is given to the endowment to support its programmes and the work of running it. Gifts made to the endowment itself go entirely to its charitable work and its permanent principal.")),
 

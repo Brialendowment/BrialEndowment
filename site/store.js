@@ -1000,7 +1000,14 @@ window.BrialClipboard = { copy: copyToClipboard };
     bookStoreLinks(book) {
       const links = (book && book.links) || {};
       return Store.getLibraryPartners().filter(p => p.shown !== false).map(p => ({ partner: p,
-        url: links[p.id] || (p.id === "lynk" && /lynk\.id\//i.test((book && book.link) || "") ? book.link : "") })).filter(x => x.url);
+        url: Store.amazonTag(links[p.id] || (p.id === "lynk" && /lynk\.id\//i.test((book && book.link) || "") ? book.link : "")) })).filter(x => x.url);
+    },
+    // Amazon Associates: every amazon.com link the site shows carries the endowment's tag
+    AMAZON_TAG: "brialendowmen-20",
+    amazonTag(url) {
+      const u = String(url || "").trim();
+      if (!/^https?:\/\/(www\.)?amazon\.com(\/|$)/i.test(u) || /[?&]tag=/i.test(u)) return u;
+      return u + (u.indexOf("?") >= 0 ? "&" : "?") + "tag=" + Store.AMAZON_TAG;
     },
     saveLibraryPartners(list) {
       const clean = Store._cleanPartners(list);
