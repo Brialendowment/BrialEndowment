@@ -723,7 +723,7 @@
     const [extra, setExtra] = useState([]);
     useEffect(() => {
       let live = true;
-      fetch("/venture-catalog.json?v=1cdf4758").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.items)) setExtra(j.items.map(x => ({ shown: true, ...x }))); }).catch(() => {});
+      fetch("/venture-catalog.json?v=3067a410").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.items)) setExtra(j.items.map(x => ({ shown: true, ...x }))); }).catch(() => {});
       return () => { live = false; };
     }, []);
     const pickCat = k => { setCat(k); setSub("All"); setLimit(24); };
@@ -850,9 +850,13 @@
                   return h("article", { key: p.id, className: "b-vn-card", style: { display: "flex", flexDirection: "column", background: "rgba(20,36,66,0.45)", border: "1px solid rgba(201,169,97,0.2)", minWidth: 0 } },
                     img ? h("div", { style: { position: "relative", aspectRatio: "1 / 1", background: "linear-gradient(160deg, #16294A, #0A1628 70%)", overflow: "hidden" } },
                         h("img", { src: img, alt: p.name, loading: "lazy", style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block" } }))
-                      : h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "20px 20px 0" } },
+                      : (window.BrialSketch && p.sketch
+                        ? h("div", { style: { position: "relative", aspectRatio: "1 / 1", overflow: "hidden", borderBottom: "1px solid rgba(201,169,97,0.14)" } },
+                            window.BrialSketch.plate(p.sketch, { uid: p.id, label: "Line drawing: " + p.name, caption: "FIG. " + String(p.id || "").replace(/\D/g, "").replace(/^0+/, "") + " \u00b7 " + String(p.sub || p.category || "").toUpperCase().slice(0, 24) }),
+                            p.soldOut ? h("span", { style: { position: "absolute", top: 12, left: 12, fontFamily: mono, fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "#E4C989" } }, "Sold out") : null)
+                        : h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "20px 20px 0" } },
                           h("div", { style: { width: 52, height: 52, display: "flex", alignItems: "center", justifyContent: "center", color: GOLD, border: "1px solid rgba(201,169,97,0.28)", background: "rgba(10,22,40,0.55)" } }, drawIcon(iconOf(p), 34)),
-                          p.soldOut ? h("span", { style: { fontFamily: mono, fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "#E4C989" } }, "Sold out") : null),
+                          p.soldOut ? h("span", { style: { fontFamily: mono, fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "#E4C989" } }, "Sold out") : null)),
                     h("div", { style: { padding: "16px 20px 20px", display: "flex", flexDirection: "column", flex: 1 } },
                       (p.sub || p.category) ? h("div", { style: { fontFamily: mono, fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(232,228,220,0.55)" } }, p.sub || p.category) : null,
                       h("h3", { style: { fontFamily: serif, fontWeight: 400, fontSize: 22, lineHeight: 1.18, margin: p.category ? "8px 0 0" : 0, color: CREAM } }, p.name),
