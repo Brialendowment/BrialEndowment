@@ -723,7 +723,7 @@
     const [extra, setExtra] = useState([]);
     useEffect(() => {
       let live = true;
-      fetch("/venture-catalog.json?v=d2ac784a").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.items)) setExtra(j.items.map(x => ({ shown: true, ...x }))); }).catch(() => {});
+      fetch("/venture-catalog.json?v=d2340bf5").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.items)) setExtra(j.items.map(x => ({ shown: true, ...x }))); }).catch(() => {});
       return () => { live = false; };
     }, []);
     const pickCat = k => { setCat(k); setSub("All"); setLimit(24); };
@@ -748,6 +748,10 @@
     const drawIcon = (id, size) => (window.BrialPillarIcons ? window.BrialPillarIcons.render(id, { size, strokeWidth: 1.2 }) : h(Seal, { size: Math.round(size * 0.8) }));
     const ql = q.trim().toLowerCase();
     const shown = products.filter(p => !(cat === "All" && !ql && p.featured) && (cat === "All" || (p.category || "More") === cat) && (sub === "All" || p.sub === sub) && (!ql || ((p.name || "") + " " + (p.tagline || "") + " " + (p.category || "") + " " + (p.sub || "")).toLowerCase().indexOf(ql) >= 0));
+    // Marketing order: well known brands first (catalogue "rank"), then our own books, then the rest in catalogue order.
+    const rankOf = p => (typeof p.rank === "number" ? p.rank : (own.indexOf(p) >= 0 ? 40 : 0));
+    shown.forEach((p, i) => { p.__i = i; });
+    shown.sort((a, b) => (rankOf(b) - rankOf(a)) || (a.__i - b.__i));
     const page = shown.slice(0, limit);
     const featured = products.filter(p => p.featured);
     const partners = window.BrialPartnersFor ? window.BrialPartnersFor("venture") : null;
@@ -859,7 +863,7 @@
                           h("div", { style: { width: 52, height: 52, display: "flex", alignItems: "center", justifyContent: "center", color: GOLD, border: "1px solid rgba(201,169,97,0.28)", background: "rgba(10,22,40,0.55)" } }, drawIcon(iconOf(p), 34)),
                           p.soldOut ? h("span", { style: { fontFamily: mono, fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "#E4C989" } }, "Sold out") : null)),
                     h("div", { style: { padding: "16px 20px 20px", display: "flex", flexDirection: "column", flex: 1 } },
-                      (p.sub || p.category) ? h("div", { style: { fontFamily: mono, fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(232,228,220,0.55)" } }, p.sub || p.category) : null,
+                      (p.sub || p.category) ? h("div", { style: { fontFamily: mono, fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(232,228,220,0.55)" } }, (typeof p.rank === "number" && p.rank >= 80) ? h("span", { style: { color: GOLD, marginRight: 8 } }, "\u2605 Editor\u2019s pick \u00b7") : null, p.sub || p.category) : null,
                       h("h3", { style: { fontFamily: serif, fontWeight: 400, fontSize: 22, lineHeight: 1.18, margin: p.category ? "8px 0 0" : 0, color: CREAM } }, p.name),
                       p.tagline ? h("p", { style: { fontFamily: sans, fontSize: 13, fontWeight: 300, lineHeight: 1.65, color: "rgba(232,228,220,0.68)", margin: "8px 0 0" } }, p.tagline) : null,
                       h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginTop: "auto", paddingTop: 18, flexWrap: "wrap" } },
