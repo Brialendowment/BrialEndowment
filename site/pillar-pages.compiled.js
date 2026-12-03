@@ -716,7 +716,10 @@
       return () => { window.removeEventListener("brial:change", f); window.removeEventListener("brial:ready", f); };
     }, []);
     useEffect(() => { window.scrollTo(0, 0); BrialDeepScroll("venture"); }, []);
-    const [cat, setCat] = useState("All");
+    // Deep links from Pinterest and other channels: /venture?p=vc-123 puts that product first and highlights it; ?cat=Gadgets opens a department.
+    const qs0 = (() => { try { return new URLSearchParams(location.search); } catch (e) { return null; } })();
+    const pinId = qs0 ? String(qs0.get("p") || "").trim() : "";
+    const [cat, setCat] = useState(qs0 && qs0.get("cat") ? qs0.get("cat") : "All");
     const [sub, setSub] = useState("All");
     const [q, setQ] = useState("");
     const [limit, setLimit] = useState(24);
@@ -726,6 +729,11 @@
       fetch("/venture-catalog.json?v=d2340bf5").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.items)) setExtra(j.items.map(x => ({ shown: true, ...x }))); }).catch(() => {});
       return () => { live = false; };
     }, []);
+    useEffect(() => {
+      if (!(pinId || (qs0 && qs0.get("cat"))) || !extra.length) return;
+      const t = setTimeout(() => { const el = document.getElementById("venture-pinned") || document.getElementById("venture-products"); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: "smooth" }); }, 350);
+      return () => clearTimeout(t);
+    }, [extra.length]);
     const pickCat = k => { setCat(k); setSub("All"); setLimit(24); };
     const c = st.c;
     if (!c) return null;
@@ -749,7 +757,7 @@
     const ql = q.trim().toLowerCase();
     const shown = products.filter(p => !(cat === "All" && !ql && p.featured) && (cat === "All" || (p.category || "More") === cat) && (sub === "All" || p.sub === sub) && (!ql || ((p.name || "") + " " + (p.tagline || "") + " " + (p.category || "") + " " + (p.sub || "")).toLowerCase().indexOf(ql) >= 0));
     // Marketing order: well known brands first (catalogue "rank"), then our own books, then the rest in catalogue order.
-    const rankOf = p => (typeof p.rank === "number" ? p.rank : (own.indexOf(p) >= 0 ? 40 : 0));
+    const rankOf = p => (pinId && p.id === pinId ? 1000 : typeof p.rank === "number" ? p.rank : (own.indexOf(p) >= 0 ? 40 : 0));
     shown.forEach((p, i) => { p.__i = i; });
     shown.sort((a, b) => (rankOf(b) - rankOf(a)) || (a.__i - b.__i));
     const page = shown.slice(0, limit);
@@ -851,7 +859,8 @@
             ? h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(250px, 100%), 1fr))", gap: 16, marginTop: 14 } },
                 page.map(p => {
                   const img = imgOf(p), buy = p.soldOut ? "" : tagUrl(safe(p.link)), amz = isAmazon(buy);
-                  return h("article", { key: p.id, className: "b-vn-card", style: { display: "flex", flexDirection: "column", background: "rgba(20,36,66,0.45)", border: "1px solid rgba(201,169,97,0.2)", minWidth: 0 } },
+                  const isPin = pinId && p.id === pinId;
+                  return h("article", { key: p.id, id: isPin ? "venture-pinned" : undefined, className: "b-vn-card", style: { display: "flex", flexDirection: "column", background: "rgba(20,36,66,0.45)", border: isPin ? "1px solid " + GOLD : "1px solid rgba(201,169,97,0.2)", boxShadow: isPin ? "0 0 0 3px rgba(201,169,97,0.25)" : undefined, minWidth: 0 } },
                     img ? h("div", { style: { position: "relative", aspectRatio: "1 / 1", background: "linear-gradient(160deg, #16294A, #0A1628 70%)", overflow: "hidden" } },
                         h("img", { src: img, alt: (p.photo && p.photo.illustration ? "Illustration of " : "") + p.name, loading: "lazy", style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block" } }),
                         p.photo && p.photo.illustration ? h("span", { title: "Representative illustration. See the real product photos on Amazon.", style: { position: "absolute", left: 10, bottom: 10, fontFamily: mono, fontSize: 9.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F4F0E8", background: "rgba(10,22,40,0.72)", border: "1px solid rgba(201,169,97,0.45)", padding: "4px 7px" } }, "Illustration") : null)
