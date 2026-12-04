@@ -8,6 +8,7 @@ import json, re, sys, glob, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 CD = "Computers & devices"; G = "Gadgets"; CC = "Content & creators"; TS = "Travel & study abroad"
 EL = "Electrical & electronics"; CS = "Construction & site"; EN = "Engineering lab"
+SP = "Smartphones & tablets"
 
 
 def classify(b, t):
@@ -50,6 +51,64 @@ def classify(b, t):
         return CS, "Inspection & testing", "thermal"
     if b == "Wanptek":
         return EL, "Workbench", "psu"
+    if b in ("KAIWEETS", "FNIRSI", "SEQURE", "UNI-T"):
+        if has("solder", "iron", "hot air", "tweezer", "rework", "preheat"): return EL, "Workbench", "soldering"
+        if has("esc", "motor", "flight controller", "gps module", "module", "receiver", "fpv"): return EL, "Microcontrollers & kits", "components"
+        if has("oscilloscope", "scope"): return EL, "Meters & testers", "scope"
+        if has("clamp"): return EL, "Meters & testers", "clamp"
+        if has("power supply"): return EL, "Workbench", "psu"
+        if has("thermal", "infrared camera"): return CS, "Inspection & testing", "thermal"
+        if has("thermometer"): return CS, "Inspection & testing", "irgun"
+        if has("multimeter", "meter"): return EL, "Meters & testers", "multimeter"
+        if has("screwdriver", "driver"): return EL, "Workbench", "toolset"
+        return EL, "Meters & testers", "tester"
+    if b == "Mileseey":
+        if has("level"): return CS, "Measuring & layout", "laserlevel"
+        if has("wheel"): return CS, "Measuring & layout", "wheel"
+        return CS, "Measuring & layout", "lasermeasure"
+    if b in ("Teclast", "Alldocube", "OnePlus"):
+        if has("watch"): return G, "Wearables", "watch"
+        if has("portable monitor"): return CD, "Monitors & accessories", "portablemonitor"
+        if has("adapter", "charger", "plug"): return G, "Power & charging", "charger"
+        if has("earbud", "buds", "earphone"): return G, "Audio", "earbuds"
+        if has("headphone"): return G, "Audio", "headphones"
+        if has("laptop", "notebook", "mini pc"): return CD, "Laptops", "laptop"
+        if has("ssd"): return CD, "Storage & printing", "ssd"
+        if has("phone") and not has("tablet", "pad"): return SP, "Smartphones", "phone"
+        if has("keyboard"): return SP, "Accessories", "keyboardcase"
+        if has("stylus", "pen"): return SP, "Accessories", "stylus"
+        if has("charger", "power"): return G, "Power & charging", "charger"
+        return SP, "Tablets & e-readers", "tablet"
+    if b in ("AJAZZ", "Ajazz"):
+        if has("mouse"): return CD, "Monitors & accessories", "mouse"
+        if has("headset", "headphone"): return G, "Audio", "headphones"
+        return CD, "Monitors & accessories", "keyboard"
+    if b in ("Maono",):
+        if has("headphone", "headset"): return G, "Audio", "headphones"
+        if has("interface", "mixer", "audio card"): return CC, "Camera & video", "mic"
+        return CC, "Camera & video", "mic"
+    if b in ("UGREEN", "Essager", "Vention", "Joyroom", "ORICO"):
+        if has("earbud", "earphone", "buds"): return G, "Audio", "earbuds"
+        if has("headphone", "headset"): return G, "Audio", "headphones"
+        if has("speaker"): return G, "Audio", "speaker"
+        if has("watch"): return G, "Wearables", "watch"
+        if has("mouse"): return CD, "Monitors & accessories", "mouse"
+        if has("keyboard"): return CD, "Monitors & accessories", "keyboard"
+        if has("hub", "dock", "docking"): return CD, "Monitors & accessories", "dock"
+        if has("enclosure", "ssd", "nvme", "m.2"): return CD, "Storage & printing", "ssd"
+        if has("hard drive", "hdd"): return CD, "Storage & printing", "hdd"
+        if has("card reader", "flash drive", "usb drive", "otg"): return CD, "Storage & printing", "usb"
+        if has("wireless charg"): return G, "Power & charging", "charger"
+        if has("stand", "holder", "riser"): return CD, "Monitors & accessories", "stand"
+        if has("power bank", "powerbank"): return G, "Power & charging", "powerbank"
+        if has("travel adapter", "universal adapter"): return TS, "Luggage & travel", "adapter"
+        if has("charger", "gan", "power strip", "socket", "extension"): return G, "Power & charging", "charger"
+        if has("hdmi", "displayport", "vga", "ethernet", "network", "kvm", "switcher", "splitter", "capture"): return CD, "Monitors & accessories", "adapter"
+        if has("cable", "cord", "wire"): return G, "Power & charging", "cable"
+        if has("adapter", "converter"): return CD, "Monitors & accessories", "adapter"
+        if has("tracker", "finder", "tag"): return TS, "Luggage & travel", "tag"
+        if has("webcam", "camera"): return CD, "Monitors & accessories", "webcam"
+        return CD, "Monitors & accessories", "adapter"
     # Ulanzi, SmallRig and other creator gear
     if has("tripod", "selfie", "phone stand"): return CC, "Camera & video", "tripod"
     if has("microphone", " mic"): return CC, "Camera & video", "mic"
