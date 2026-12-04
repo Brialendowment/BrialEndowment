@@ -8,9 +8,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TAG = "brialendowmen-20"
 CD = "Computers & devices"; G = "Gadgets"; CC = "Content & creators"; TS = "Travel & study abroad"
 EL = "Electrical & electronics"; ED = "Education tools"; SP = "Smartphones & tablets"; EN = "Engineering lab"
+CS = "Construction & site"
 
 
-SKIP = re.compile(r"controller|playstation|xbox|apple tv|siri remote|polishing cloth|portal remote", re.I)
+SKIP = re.compile(r"controller|playstation|xbox|apple tv|siri remote|polishing cloth|portal remote|quencher|iceflow|tumbler|leaf blower|chainsaw|jobsite blower|racing wheel|polymer clay|body scale|body fat|kitchen scale|resin|\bpla\b", re.I)
 
 
 def classify(name, title, cat):
@@ -22,6 +23,33 @@ def classify(name, title, cat):
 def rules(t):
     has = lambda *w: any(x in t for x in w)
     if has("airtag"): return TS, "Luggage & travel", "tag"
+    if has("clamp meter"): return EL, "Meters & testers", "clamp"
+    if has("multimeter"): return EL, "Meters & testers", "multimeter"
+    if has("voltage tester", "receptacle tester", "breaker finder", "electrical tester", "voltalert", "continuity"): return EL, "Meters & testers", "tester"
+    if has("wire stripper", "crimp"): return EL, "Workbench", "stripper"
+    if has("soldering"): return EL, "Workbench", "soldering"
+    if has("starter kit", "arduino", "raspberry pi", "sensor modules", "neopixel", "single board", "plug and make", "nano every"): return EL, "Microcontrollers & kits", "board"
+    if has("caliper", "micrometer"): return EN, "Measurement", "caliper"
+    if has("laser measure"): return CS, "Measuring & layout", "lasermeasure"
+    if has("laser level"): return CS, "Measuring & layout", "laserlevel"
+    if has("tape measure"): return CS, "Measuring & layout", "tape"
+    if has("wall scanner", "stud finder"): return CS, "Inspection & testing", "detector"
+    if has("lasergrip", "infrared thermometer"): return CS, "Inspection & testing", "irgun"
+    if has("rotary hammer"): return CS, "Power tools", "hammerdrill"
+    if has("grinder"): return CS, "Power tools", "grinder"
+    if has("saw", "planer"): return CS, "Power tools", "saw"
+    if has("multi-tool", "sander"): return CS, "Power tools", "multitool"
+    if has("drill", "impact driver", "screwgun", "dewalt 20v max", "battery 2-pack", "5ah battery", "drywall"): return CS, "Power tools", "drill"
+    if has("pliers", "cutting", "wire cutter", "flush cutter"): return CS, "Hand tools", "pliers"
+    if has("luggage scale"): return TS, "Luggage & travel", "luggagescale"
+    if has("bottle"): return TS, "Dorm & daily life", "bottle"
+    if has("screwdriver", "nut driver", "socket set", "ratchet", "center punch"): return CS, "Hand tools", "toolset"
+    if has("pencil"): return ED, "Drawing & drafting", "pencil"
+    if has("eraser", "fineliner", "pigment liner", "gel pen", "markers", "colorsticks"): return ED, "Drawing & drafting", "pen"
+    if has("highlighter"): return ED, "Notebooks & paper", "highlighter"
+    if has("notebook", "planner", "journal"): return ED, "Notebooks & paper", "notebook"
+    if has("travel pack", "duffel", "carry-on", "spinner", "suitcase", "luggage"): return TS, "Luggage & travel", "suitcase"
+    if has("backpack", "daypack", "sling"): return TS, "Luggage & travel", "backpack"
     if has("keyboard") and has("ipad", "surface pro", "tab "): return SP, "Accessories", "keyboardcase"
     if has("surface pro", "surface go"): return SP, "Tablets & e-readers", "tablet"
     if has("slim pen", "stylus", "apple pencil"): return SP, "Accessories", "stylus"
@@ -80,11 +108,18 @@ def load():
     return rows
 
 
+COLORS = re.compile(r"\b(black|white|navy|silver|red|teal|pink|purple|green|blue|grey|gray|charcoal|cordovan|olive|emerald|army|caribbean|radiant|true|snow|blossom|lemon|scarlet|sapphire|lilac|lunar|winter|infinity|reef|kinetic|oatmeal|graphite|rose|gold|orange|yellow|beige|mint|vanilla|ash|pastel|dark|light)\b", re.I)
+
+
 def items():
     out = []
     n = 0
+    seen_base = set()
     for r in load():
         if SKIP.search(r["short_name"] + " " + r["title"]): continue
+        base = r["brand"].lower() + "|" + re.sub(r"\s+", " ", COLORS.sub("", r["short_name"].lower())).strip()
+        if base in seen_base: continue
+        seen_base.add(base)
         n += 1
         cat, sub, sk = classify(r["short_name"], r["title"], r["category"])
         name = r["short_name"].replace(" - ", ", ").replace("—", ", ").strip()
