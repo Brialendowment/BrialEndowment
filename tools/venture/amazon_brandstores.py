@@ -24,6 +24,10 @@ def classify(name, title, cat):
 def rules(t):
     has = lambda *w: any(x in t for x in w)
     if has("airtag"): return TS, "Luggage & travel", "tag"
+    if has("laser distance", "disto"): return CS, "Measuring & layout", "lasermeasure"
+    if has("laser mouse"): return CS, "Measuring & layout", "laserlevel"
+    if has("square", "deck mate", "spacing tool"): return CS, "Measuring & layout", "ruler"
+    if has(" level", "level set", "levels"): return CS, "Measuring & layout", "level"
     if has("eraser"): return ED, "Drawing & drafting", "pen"
     if has("micro sd", "microsd", "sdxc", "sd card"): return CD, "Storage", "usb"
     if has("wire stripper", "stripper and cutter"): return EL, "Workbench", "stripper"
