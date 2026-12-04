@@ -2,7 +2,8 @@
 # Product lists: Muse (Christa), Drive folder Venture/AliExpress Official (Muse), files amazon_products_*.csv.
 # Rules kept: Associates tag brialendowmen-20 on every link, no Amazon images or prices (sketch plates only).
 # Data: tools/venture/data/amazon_*.json. Usage: python3 amazon_brandstores.py site/venture-catalog.json
-import json, re, sys, glob, os
+
+import json, os, re, sys, glob
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TAG = "brialendowmen-20"
@@ -108,6 +109,7 @@ def load():
     return rows
 
 
+EXCLUDE = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "exclude_amazon.json")))
 COLORS = re.compile(r"\b(black|white|navy|silver|red|teal|pink|purple|green|blue|grey|gray|charcoal|cordovan|olive|emerald|army|caribbean|radiant|true|snow|blossom|lemon|scarlet|sapphire|lilac|lunar|winter|infinity|reef|kinetic|oatmeal|graphite|rose|gold|orange|yellow|beige|mint|vanilla|ash|pastel|dark|light)\b", re.I)
 
 
@@ -117,6 +119,7 @@ def items():
     seen_base = set()
     for r in load():
         if SKIP.search(r["short_name"] + " " + r["title"]): continue
+        if r["asin"] in EXCLUDE: continue
         base = r["brand"].lower() + "|" + re.sub(r"\s+", " ", COLORS.sub("", r["short_name"].lower())).strip()
         if base in seen_base: continue
         seen_base.add(base)
