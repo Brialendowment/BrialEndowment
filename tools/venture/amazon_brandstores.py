@@ -167,6 +167,7 @@ def load():
 
 
 EXCLUDE = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "exclude_amazon.json")))
+PHOTOS = json.load(open(os.path.join(HERE, "data", "photos_amazon_commons.json")))   # open licence photos (Wikimedia Commons)
 COLORS = re.compile(r"\b(black|white|navy|silver|red|teal|pink|purple|green|blue|grey|gray|charcoal|cordovan|olive|emerald|army|caribbean|radiant|true|snow|blossom|lemon|scarlet|sapphire|lilac|lunar|winter|infinity|reef|kinetic|oatmeal|graphite|rose|gold|orange|yellow|beige|mint|vanilla|ash|pastel|dark|light)\b", re.I)
 
 
@@ -195,6 +196,7 @@ def items():
                     "link": f"https://www.amazon.com/dp/{r['asin']}?tag={TAG}", "sketch": sk,
                     "brand": b, "tagline": f"Genuine {b} product, listed on Amazon.com.",
                     "rank": 40 + min(6, reviews // 5000), "pop": reviews})
+        if r["asin"] in PHOTOS: out[-1]["photo"] = PHOTOS[r["asin"]]
     return out
 
 
