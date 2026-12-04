@@ -184,6 +184,6 @@ if __name__ == "__main__":
     p = sys.argv[1]; d = json.load(open(p))
     new = items()
     d["items"] = [i for i in d["items"] if not i["id"].startswith("vc-ab-")] + new
-    sys.path.insert(0, HERE); import rank_catalog; rank_catalog.apply(d)
+    sys.path.insert(0, HERE); import rank_catalog, type_photos; type_photos.apply(d); rank_catalog.apply(d)
     json.dump(d, open(p, "w"), ensure_ascii=False, separators=(",", ":"))
     print(len(new))
