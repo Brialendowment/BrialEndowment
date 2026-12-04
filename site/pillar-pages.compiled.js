@@ -726,7 +726,7 @@
     const [extra, setExtra] = useState([]);
     useEffect(() => {
       let live = true;
-      fetch("/venture-catalog.json?v=d2340bf5").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.items)) setExtra(j.items.map(x => ({ shown: true, ...x }))); }).catch(() => {});
+      fetch("/venture-catalog.json?v=c0mm0n5a").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.items)) setExtra(j.items.map(x => ({ shown: true, ...x }))); }).catch(() => {});
       return () => { live = false; };
     }, []);
     useEffect(() => {
@@ -862,7 +862,9 @@
                   const isPin = pinId && p.id === pinId;
                   return h("article", { key: p.id, id: isPin ? "venture-pinned" : undefined, className: "b-vn-card", style: { display: "flex", flexDirection: "column", background: "rgba(20,36,66,0.45)", border: isPin ? "1px solid " + GOLD : "1px solid rgba(201,169,97,0.2)", boxShadow: isPin ? "0 0 0 3px rgba(201,169,97,0.25)" : undefined, minWidth: 0 } },
                     img ? h("div", { style: { position: "relative", aspectRatio: "1 / 1", background: "linear-gradient(160deg, #16294A, #0A1628 70%)", overflow: "hidden" } },
-                        h("img", { src: img, alt: (p.photo && p.photo.illustration ? "Illustration of " : "") + p.name, loading: "lazy", style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block" } }),
+                        p.photo && p.photo.fit === "contain" ? h("img", { src: img, alt: "", "aria-hidden": "true", loading: "lazy", style: { position: "absolute", inset: "-8%", width: "116%", height: "116%", objectFit: "cover", filter: "blur(18px) brightness(0.55)", display: "block" } }) : null,
+                        h("img", { src: img, alt: (p.photo && p.photo.illustration ? "Illustration of " : "") + p.name, loading: "lazy", referrerPolicy: "no-referrer", style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: p.photo && p.photo.fit === "contain" ? "contain" : "cover", display: "block" } }),
+                        p.photo && p.photo.credit ? h("a", { href: safe(p.photo.credit.source), target: "_blank", rel: "noopener noreferrer", title: "Real product photo shared under an open licence. The model shown may differ from the current listing.", style: { position: "absolute", left: 0, right: 0, bottom: 0, padding: "14px 10px 7px", fontFamily: mono, fontSize: 9, letterSpacing: "0.06em", lineHeight: 1.4, color: "rgba(244,240,232,0.85)", textDecoration: "none", background: "linear-gradient(to top, rgba(10,22,40,0.85), rgba(10,22,40,0))", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, "Photo: " + p.photo.credit.author + " · " + p.photo.credit.license + " · Wikimedia Commons") : null,
                         p.photo && p.photo.illustration ? h("span", { title: "Representative illustration. See the real product photos on Amazon.", style: { position: "absolute", left: 10, bottom: 10, fontFamily: mono, fontSize: 9.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F4F0E8", background: "rgba(10,22,40,0.72)", border: "1px solid rgba(201,169,97,0.45)", padding: "4px 7px" } }, "Illustration") : null)
                       : (window.BrialSketch && p.sketch
                         ? h("div", { style: { position: "relative", aspectRatio: "1 / 1", overflow: "hidden", borderBottom: "1px solid rgba(201,169,97,0.14)" } },
@@ -884,7 +886,7 @@
           shown.length > page.length ? h("div", { style: { textAlign: "center", marginTop: 30 } },
             h("button", { className: "b-vn-chip", onClick: () => setLimit(limit + 24), style: { cursor: "pointer", background: "transparent", border: "1px solid " + GOLD, color: "#E4C989", padding: "14px 28px", fontFamily: mono, fontSize: 11, letterSpacing: "0.16em", textTransform: "uppercase" } }, "Show more (" + (shown.length - page.length) + " left)")) : null,
 
-          anyAmazon ? h("p", { style: { fontFamily: sans, fontSize: 12, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.6)", maxWidth: 760, margin: "34px 0 0", borderTop: "1px solid rgba(201,169,97,0.14)", paddingTop: 18 } }, "As an Amazon Associate, The Brial Endowment earns from qualifying purchases. Prices and availability are set by Amazon and shown on Amazon. Links to search results open Amazon's current listings for that item. Images marked Illustration are representative pictures made for The Brial Endowment, not photos of a specific listing; the real product photos are on Amazon.") : null)),
+          anyAmazon ? h("p", { style: { fontFamily: sans, fontSize: 12, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.6)", maxWidth: 760, margin: "34px 0 0", borderTop: "1px solid rgba(201,169,97,0.14)", paddingTop: 18 } }, "As an Amazon Associate, The Brial Endowment earns from qualifying purchases. Prices and availability are set by Amazon and shown on Amazon. Links to search results open Amazon's current listings for that item. Images marked Illustration are representative pictures made for The Brial Endowment, not photos of a specific listing; the real product photos are on Amazon. Photos with a credit line are real product photos shared under open licences on Wikimedia Commons, credited to their photographers; the model pictured may differ from the current version on Amazon.") : null)),
 
 
       // Quote
