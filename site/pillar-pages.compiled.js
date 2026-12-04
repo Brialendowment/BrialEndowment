@@ -726,7 +726,7 @@
     const [extra, setExtra] = useState([]);
     useEffect(() => {
       let live = true;
-      fetch("/venture-catalog.json?v=c0mm0n5a").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.items)) setExtra(j.items.map(x => ({ shown: true, ...x }))); }).catch(() => {});
+      fetch("/venture-catalog.json?v=al1expr1").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.items)) setExtra(j.items.map(x => ({ shown: true, ...x }))); }).catch(() => {});
       return () => { live = false; };
     }, []);
     useEffect(() => {
@@ -775,8 +775,8 @@
     const goLedger = () => { try { history.pushState({ brialView: "proof" }, "", "/proof"); window.dispatchEvent(new PopStateEvent("popstate", { state: { brialView: "proof" } })); } catch (e) { location.href = "/proof"; } };
     const steps = anyAmazon ? [
       { n: "01", t: "Curate", d: "Our own books, and the references and tools we trust in our own lab and studies. Nothing is listed only because it pays." },
-      { n: "02", t: "Buy on Amazon", d: "Each link opens Amazon, where you buy as usual, at the same price, with Amazon's delivery and returns." },
-      { n: "03", t: "Return", d: "Amazon pays the endowment a small commission. It is recorded on the open ledger and supports the programmes and the work of running them." }
+      { n: "02", t: "Buy on Amazon or AliExpress", d: "Each link opens Amazon or AliExpress, where you buy as usual, at the same price, with the store's own delivery and returns." },
+      { n: "03", t: "Return", d: "The store pays the endowment a small commission. It is recorded on the open ledger and supports the programmes and the work of running them." }
     ] : [
       { n: "01", t: "Make", d: "Products chosen and made with care, honestly priced and honestly described, under the endowment's name." },
       { n: "02", t: "Sell", d: "They are sold online, through our own shop and trusted marketplaces, and delivered to the buyer." },
@@ -796,7 +796,7 @@
       h("div", { style: { padding: "clamp(56px, 8vw, 110px) " + pad + " clamp(50px, 7vw, 80px)", maxWidth: 1280, margin: "0 auto" } },
         eyebrow("§ The Trading Pillar · Usaha"),
         h("h1", { style: { fontFamily: serif, fontWeight: 400, fontSize: "clamp(50px, 7.4vw, 104px)", lineHeight: 0.98, letterSpacing: "-0.02em", margin: "26px 0 0" } }, name + "."),
-        h("p", { style: { fontFamily: serif, fontStyle: "italic", fontSize: "clamp(20px, 2.3vw, 27px)", color: "rgba(232,228,220,0.75)", margin: "24px 0 0", maxWidth: 680, lineHeight: 1.45 } }, anyAmazon ? "A curated shelf for engineers, researchers and students. Buy what you need on Amazon, at the usual price, and a commission comes home to the endowment." : "The pillar that trades. Good things, sold honestly, and a share of what they earn comes home to the endowment."),
+        h("p", { style: { fontFamily: serif, fontStyle: "italic", fontSize: "clamp(20px, 2.3vw, 27px)", color: "rgba(232,228,220,0.75)", margin: "24px 0 0", maxWidth: 680, lineHeight: 1.45 } }, anyAmazon ? "A curated shelf for engineers, researchers and students. Buy what you need on Amazon or AliExpress, at the usual price, and a commission comes home to the endowment." : "The pillar that trades. Good things, sold honestly, and a share of what they earn comes home to the endowment."),
         partners && partners.length ? h("div", { style: { maxWidth: 520 } }, window.BrialPartnerStrip(partners, { marginTop: 30 })) : null,
         products.length ? h("div", { style: { display: "flex", gap: "clamp(22px, 4vw, 48px)", marginTop: 34, flexWrap: "wrap" } },
           [[products.length, "Products on the shelf"], [cats.length, "Departments"], [products.filter(p => p.sub === "From our Library" || p.category === "From our Library").length, "Books of our own"]].filter(x => x[0]).map(x => h("div", { key: x[1] },
@@ -858,13 +858,14 @@
           products.length ? (shown.length
             ? h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(250px, 100%), 1fr))", gap: 16, marginTop: 14 } },
                 page.map(p => {
-                  const img = imgOf(p), buy = p.soldOut ? "" : tagUrl(safe(p.link)), amz = isAmazon(buy);
+                  const img = imgOf(p), buy = p.soldOut ? "" : tagUrl(safe(p.link)), amz = isAmazon(buy), ali = /^https?:\/\/([a-z0-9-]+\.)*aliexpress\.com\//i.test(buy);
                   const isPin = pinId && p.id === pinId;
                   return h("article", { key: p.id, id: isPin ? "venture-pinned" : undefined, className: "b-vn-card", style: { display: "flex", flexDirection: "column", background: "rgba(20,36,66,0.45)", border: isPin ? "1px solid " + GOLD : "1px solid rgba(201,169,97,0.2)", boxShadow: isPin ? "0 0 0 3px rgba(201,169,97,0.25)" : undefined, minWidth: 0 } },
                     img ? h("div", { style: { position: "relative", aspectRatio: "1 / 1", background: "linear-gradient(160deg, #16294A, #0A1628 70%)", overflow: "hidden" } },
                         p.photo && p.photo.fit === "contain" ? h("img", { src: img, alt: "", "aria-hidden": "true", loading: "lazy", style: { position: "absolute", inset: "-8%", width: "116%", height: "116%", objectFit: "cover", filter: "blur(18px) brightness(0.55)", display: "block" } }) : null,
                         h("img", { src: img, alt: (p.photo && p.photo.illustration ? "Illustration of " : "") + p.name, loading: "lazy", referrerPolicy: "no-referrer", style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: p.photo && p.photo.fit === "contain" ? "contain" : "cover", display: "block" } }),
                         p.photo && p.photo.credit ? h("a", { href: safe(p.photo.credit.source), target: "_blank", rel: "noopener noreferrer", title: "Real product photo shared under an open licence. The model shown may differ from the current listing.", style: { position: "absolute", left: 0, right: 0, bottom: 0, padding: "14px 10px 7px", fontFamily: mono, fontSize: 9, letterSpacing: "0.06em", lineHeight: 1.4, color: "rgba(244,240,232,0.85)", textDecoration: "none", background: "linear-gradient(to top, rgba(10,22,40,0.85), rgba(10,22,40,0))", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, "Photo: " + p.photo.credit.author + " · " + p.photo.credit.license + " · Wikimedia Commons") : null,
+                        ali ? h("span", { style: { position: "absolute", left: 10, top: 10, fontFamily: mono, fontSize: 9.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F4F0E8", background: "rgba(10,22,40,0.72)", border: "1px solid rgba(201,169,97,0.45)", padding: "4px 7px" } }, "AliExpress") : null,
                         p.photo && p.photo.illustration ? h("span", { title: "Representative illustration. See the real product photos on Amazon.", style: { position: "absolute", left: 10, bottom: 10, fontFamily: mono, fontSize: 9.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F4F0E8", background: "rgba(10,22,40,0.72)", border: "1px solid rgba(201,169,97,0.45)", padding: "4px 7px" } }, "Illustration") : null)
                       : (window.BrialSketch && p.sketch
                         ? h("div", { style: { position: "relative", aspectRatio: "1 / 1", overflow: "hidden", borderBottom: "1px solid rgba(201,169,97,0.14)" } },
@@ -879,14 +880,14 @@
                       p.tagline ? h("p", { style: { fontFamily: sans, fontSize: 13, fontWeight: 300, lineHeight: 1.65, color: "rgba(232,228,220,0.68)", margin: "8px 0 0" } }, p.tagline) : null,
                       h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginTop: "auto", paddingTop: 18, flexWrap: "wrap" } },
                         p.price ? h("span", { style: { fontFamily: serif, fontSize: 22, color: GOLD } }, p.price) : h("span", null),
-                        buy ? h("a", { className: "b-vn-buy", href: buy, target: "_blank", rel: "noopener noreferrer sponsored", "aria-label": (amz ? "View " + p.name + " on Amazon" : "Buy " + p.name), style: { display: "inline-block", border: "1px solid " + GOLD, color: "#E4C989", textDecoration: "none", padding: "10px 16px", fontFamily: mono, fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", transition: "background .2s, color .2s" } }, (amz ? "View on Amazon" : "Buy") + " ↗")
+                        buy ? h("a", { className: "b-vn-buy", href: buy, target: "_blank", rel: "noopener noreferrer sponsored", "aria-label": (amz ? "View " + p.name + " on Amazon" : ali ? "View " + p.name + " on AliExpress" : "Buy " + p.name), style: { display: "inline-block", border: "1px solid " + GOLD, color: "#E4C989", textDecoration: "none", padding: "10px 16px", fontFamily: mono, fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", transition: "background .2s, color .2s" } }, (amz ? "View on Amazon" : ali ? "View on AliExpress" : "Buy") + " ↗")
                             : h("span", { style: { fontFamily: mono, fontSize: 11, letterSpacing: "0.16em", textTransform: "uppercase", color: "rgba(232,228,220,0.5)" } }, p.soldOut ? "Sold out" : "Coming soon"))));
                 }))
             : h("p", { style: { fontFamily: sans, fontSize: 14, fontWeight: 300, color: "rgba(232,228,220,0.65)", margin: "28px 0 0" } }, "Nothing on the shelf matches that search.")) : null,
           shown.length > page.length ? h("div", { style: { textAlign: "center", marginTop: 30 } },
             h("button", { className: "b-vn-chip", onClick: () => setLimit(limit + 24), style: { cursor: "pointer", background: "transparent", border: "1px solid " + GOLD, color: "#E4C989", padding: "14px 28px", fontFamily: mono, fontSize: 11, letterSpacing: "0.16em", textTransform: "uppercase" } }, "Show more (" + (shown.length - page.length) + " left)")) : null,
 
-          anyAmazon ? h("p", { style: { fontFamily: sans, fontSize: 12, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.6)", maxWidth: 760, margin: "34px 0 0", borderTop: "1px solid rgba(201,169,97,0.14)", paddingTop: 18 } }, "As an Amazon Associate, The Brial Endowment earns from qualifying purchases. Prices and availability are set by Amazon and shown on Amazon. Links to search results open Amazon's current listings for that item. Images marked Illustration are representative pictures made for The Brial Endowment, not photos of a specific listing; the real product photos are on Amazon. Photos with a credit line are real product photos shared under open licences on Wikimedia Commons, credited to their photographers; the model pictured may differ from the current version on Amazon.") : null)),
+          anyAmazon ? h("p", { style: { fontFamily: sans, fontSize: 12, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.6)", maxWidth: 760, margin: "34px 0 0", borderTop: "1px solid rgba(201,169,97,0.14)", paddingTop: 18 } }, "As an Amazon Associate, The Brial Endowment earns from qualifying purchases. Items marked AliExpress link to AliExpress through its affiliate programme, and the endowment also earns a commission from qualifying purchases there; their photos come from AliExpress and their prices, shipping and sellers are set on AliExpress. Prices and availability are set by Amazon and shown on Amazon. Links to search results open Amazon's current listings for that item. Images marked Illustration are representative pictures made for The Brial Endowment, not photos of a specific listing; the real product photos are on Amazon. Photos with a credit line are real product photos shared under open licences on Wikimedia Commons, credited to their photographers; the model pictured may differ from the current version on Amazon.") : null)),
 
 
       // Quote
