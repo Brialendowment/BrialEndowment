@@ -29,7 +29,27 @@ def classify(b, t):
         return CD, "Monitors & accessories", "keyboard"
     if b in ("BOYA", "FIFINE"):
         if has("headset"): return G, "Audio", "headphones"
+        if has("sound box", "speaker"): return G, "Audio", "speaker"
+        if has("capture card"): return CC, "Camera & video", "camera"
+        if has("controller"): return CD, "Monitors & accessories", "keyboard"
         return CC, "Camera & video", "mic"
+    if b == "Netac":
+        if has("microsd", "tf card", "usb"): return CD, "Storage & printing", "usb"
+        return CD, "Storage & printing", "ssd"
+    if b == "Tenda":
+        if has("camera"): return G, "Smart home", "camera"
+        return CD, "Monitors & accessories", "router"
+    if b == "Huepar":
+        if has("moisture"): return CS, "Inspection & testing", "moisture"
+        if has("stud"): return CS, "Inspection & testing", "detector"
+        if has("inclinometer", "angle"): return CS, "Measuring & layout", "angle"
+        if has("screwdriver"): return CS, "Power tools", "drill"
+        if has("tripod"): return CS, "Measuring & layout", "tripod"
+        return CS, "Measuring & layout", "laserlevel"
+    if b == "TOPDON":
+        return CS, "Inspection & testing", "thermal"
+    if b == "Wanptek":
+        return EL, "Workbench", "psu"
     # Ulanzi, SmallRig and other creator gear
     if has("tripod", "selfie", "phone stand"): return CC, "Camera & video", "tripod"
     if has("microphone", " mic"): return CC, "Camera & video", "mic"
@@ -64,6 +84,8 @@ def items():
         cat, sub, sk = classify(r["brand"], r["name"])
         name = r["name"].replace(" - ", ", ").replace("—", ", ")
         if not name.lower().startswith(r["brand"].lower()): name = r["brand"] + " " + name
+        name = name.replace("Shadow Ill", "Shadow III")
+        if len(name) > 58: name = name[:58].rsplit(" ", 1)[0]
         store = re.sub(r"(?i)^(\w+)", lambda m: r["brand"] if m.group(1).lower() == r["brand"].lower() else m.group(1), r["store"])
         out.append({"id": f"vc-ab-{n:03d}", "category": cat, "sub": sub, "name": name,
                     "link": "https://s.click.aliexpress.com/e/" + r["code"], "sketch": sk,
