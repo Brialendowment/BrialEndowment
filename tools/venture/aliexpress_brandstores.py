@@ -14,6 +14,29 @@ SP = "Smartphones & tablets"
 def classify(b, t):
     t = t.lower()
     has = lambda *w: any(x in t for x in w)
+    if b in ("ZHIYUN", "FeiyuTech"):
+        if has("light", "softbox", "snoot", "diffus", "dome"): return CC, "Lighting", "lightbar"
+        if has("case", "bag"): return CC, "Camera support", "bag"
+        if has("cable", "follow focus", "holder", "adapter", "pole"): return CC, "Gimbals & stabilizers", "tripod"
+        return CC, "Gimbals & stabilizers", "gimbal"
+    if b == "COMICA":
+        if has("walkie"): return G, "Gadgets", "phone"
+        if has("cable"): return CC, "Microphones", "cable"
+        return CC, "Microphones", "mic"
+    if b == "tigernu":
+        if has("tote", "handbag", "briefcase", "messenger", "crossbody", "chest bag", "sling"): return TS, "Luggage & travel", "bag"
+        return TS, "Luggage & travel", "backpack"
+    if b == "K&F CONCEPT":
+        if has("filter", "lens cap", "lenses cap", "lens hood"): return CC, "Camera accessories", "camera"
+        if has("bag", "backpack", "case"): return CC, "Camera support", "bag"
+        if has("cleaning", "wipe", "brush"): return CC, "Camera accessories", "camera"
+        if has("light"): return CC, "Lighting", "lightbar"
+        return CC, "Camera support", "tripod"
+    if b == "PULUZ":
+        if has("light box", "ring light", "light"): return CC, "Lighting", "ringlight"
+        if has("housing", "lens guard", "lens mod", "wide angle lens", "filter"): return CC, "Camera accessories", "actioncam"
+        if has("battery", "charger", "charging"): return CC, "Camera accessories", "charger"
+        return CC, "Camera support", "tripod"
     if b in ("Edifier", "QCY", "Haylou"):
         if has("watch"): return G, "Wearables", "watch"
         if has("earbud", "earphone") and not has("over-ear"): return G, "Audio", "earbuds"

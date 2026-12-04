@@ -12,7 +12,7 @@ EL = "Electrical & electronics"; ED = "Education tools"; SP = "Smartphones & tab
 CS = "Construction & site"
 
 
-SKIP = re.compile(r"controller|playstation|xbox|apple tv|siri remote|polishing cloth|portal remote|quencher|iceflow|tumbler|leaf blower|chainsaw|jobsite blower|racing wheel|polymer clay|body scale|body fat|kitchen scale|resin|\bpla\b", re.I)
+SKIP = re.compile(r"controller|playstation|xbox|apple tv|siri remote|polishing cloth|portal remote|quencher|iceflow|tumbler|leaf blower|chainsaw|jobsite blower|racing wheel|cordless blower|stapler|parts organizer|polymer clay|body scale|body fat|kitchen scale|resin|\bpla\b", re.I)
 
 
 def classify(name, title, cat):
@@ -24,6 +24,35 @@ def classify(name, title, cat):
 def rules(t):
     has = lambda *w: any(x in t for x in w)
     if has("airtag"): return TS, "Luggage & travel", "tag"
+    if has("mesh wifi", "wifi router", "wifi 6 router", "wifi 7 router", "wifi 6e router", "mesh system", "mesh extender", "gaming router", "dual-band wifi router", "nighthawk", "orbi", "archer a"): return CD, "Networking", "router"
+    if has("ethernet switch", "gigabit switch", "multi-gigabit switch", "poe switch", "smart switch", "managed switch"): return CD, "Networking", "router"
+    if has("pc case", "atx case", "mid-tower"): return CD, "PC parts", "components"
+    if has("atx psu", "modular atx"): return CD, "PC parts", "psu"
+    if has("liquid cooler"): return CD, "PC parts", "components"
+    if has("turntable"): return G, "Audio", "audio"
+    if has("projector"): return CD, "Displays", "monitor"
+    if has("document scanner", "photo scanner"): return CD, "Printers & scanners", "scanner"
+    if has("label maker"): return CD, "Printers & scanners", "printer"
+    if has("drone", "fly more", "avata"): return CC, "Cameras", "drone"
+    if has("goggles 3"): return CC, "Cameras", "drone"
+    if has("osmo mobile", "camera stabilizer", "rs 3", "rs 4", "flow 2"): return CC, "Gimbals & stabilizers", "gimbal"
+    if has("hero1", "hero9", "hero8", "hero7", "action camera", "osmo action", "osmo pocket", "360 camera", "ace pro", "go ultra", "8k 360"): return CC, "Cameras", "actioncam"
+    if has("enduro", "dual charger"): return CC, "Cameras", "charger"
+    if has("grip", "tripod", "floaty", "chesty", "head strap", "chest mount", "media mod", "extension pole", "shorty", "handler"): return CC, "Camera support", "tripod"
+    if has("surge protector"): return EL, "Power & outlets", "outlet"
+    if has("impact wrench"): return CS, "Power tools", "impact"
+    if has("compact router", "finish nailer", "inflator"): return CS, "Power tools", "drill"
+    if has("8k camera", "5.7k camera"): return CC, "Cameras", "actioncam"
+    if has("rescue shears"): return CS, "Hand tools", "pliers"
+    if has("bike computer"): return G, "Wearables", "watch"
+    if has("inreach", "satellite communicator"): return SP, "Phones", "phone"
+    if has("trackball"): return CD, "Mice", "mouse"
+    if has("wrist rest"): return CD, "Desk setup", "stand"
+    if has("bolt cutter"): return CS, "Hand tools", "pliers"
+    if has("bar clamp"): return CS, "Hand tools", "clamp"
+    if has("tool set", "tool kit", "wrench set", "bit set", "driver set", "driver blade", "tool-check", "zyklop", "joker"): return CS, "Hand tools", "toolset"
+    if has("triple beam balance"): return EN, "Measurement", "balance"
+    if has("combo kit") and not has("ryobi p1819"): return CS, "Power tools", "drill"
     if has("clamp meter"): return EL, "Meters & testers", "clamp"
     if has("multimeter"): return EL, "Meters & testers", "multimeter"
     if has("voltage tester", "receptacle tester", "breaker finder", "electrical tester", "voltalert", "continuity"): return EL, "Meters & testers", "tester"
