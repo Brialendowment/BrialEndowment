@@ -146,12 +146,14 @@ def items():
         name = name.replace("Shadow Ill", "Shadow III")
         if len(name) > 58: name = name[:58].rsplit(" ", 1)[0]
         store = re.sub(r"(?i)^(\w+)", lambda m: r["brand"] if m.group(1).lower() == r["brand"].lower() else m.group(1), r["store"])
-        out.append({"id": f"vc-ab-{n:03d}", "category": cat, "sub": sub, "name": name,
+        it = {"id": f"vc-ab-{n:03d}", "category": cat, "sub": sub, "name": name,
                     "link": "https://s.click.aliexpress.com/e/" + r["code"], "sketch": sk,
                     "source": "aliexpress", "brand": r["brand"], "store": store,
                     "tagline": "Sold by the " + store + " on AliExpress.",
-                    "photo": {"url": img(r["img"]), "source": "aliexpress"},
-                    "rank": 30 + min(8, sold(r["orders"]) // 1000)})
+                    "rank": 30 + min(8, sold(r["orders"]) // 1000)}
+        if r.get("img"): it["photo"] = {"url": img(r["img"]), "source": "aliexpress"}
+        else: it["rank"] -= 5
+        out.append(it)
     return out
 
 
