@@ -726,7 +726,7 @@
     const [extra, setExtra] = useState([]);
     useEffect(() => {
       let live = true;
-      fetch("/venture-catalog.json?v=w10b12").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.items)) setExtra(j.items.map(x => ({ shown: true, ...x }))); }).catch(() => {});
+      fetch("/venture-catalog.json?v=rank13").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.items)) setExtra(j.items.map(x => ({ shown: true, ...x }))); }).catch(() => {});
       return () => { live = false; };
     }, []);
     useEffect(() => {
@@ -760,7 +760,7 @@
     const ql = q.trim().toLowerCase();
     const shown = products.filter(p => !(cat === "All" && !ql && p.featured) && (cat === "All" || (p.category || "More") === cat) && (sub === "All" || p.sub === sub) && (!ql || ((p.name || "") + " " + (p.tagline || "") + " " + (p.category || "") + " " + (p.sub || "")).toLowerCase().indexOf(ql) >= 0));
     // Marketing order: well known brands first (catalogue "rank"), then our own books, then the rest in catalogue order.
-    const rankOf = p => (pinId && p.id === pinId ? 1000 : typeof p.rank === "number" ? p.rank : (own.indexOf(p) >= 0 ? 40 : 0));
+    const rankOf = p => (pinId && p.id === pinId ? 1000 : typeof p.rank === "number" ? p.rank : (own.indexOf(p) >= 0 ? 90 : 0));
     shown.forEach((p, i) => { p.__i = i; });
     shown.sort((a, b) => (rankOf(b) - rankOf(a)) || (a.__i - b.__i));
     const page = shown.slice(0, limit);
@@ -868,7 +868,7 @@
                           p.soldOut ? h("span", { style: { fontFamily: mono, fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "#E4C989" } }, "Sold out") : null)),
                     h("div", { className: "b-vn-body", style: { padding: "16px 20px 20px", display: "flex", flexDirection: "column", flex: 1 } },
                       isPin ? h("div", { className: "b-vn-pick", style: { fontFamily: mono, fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "#0A1628", background: GOLD, alignSelf: "flex-start", padding: "4px 8px", marginBottom: 10 } }, "\u2605 You were looking at this") : null,
-                      (p.sub || p.category) ? h("div", { className: "b-vn-eye", style: { fontFamily: mono, fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(232,228,220,0.55)" } }, (typeof p.rank === "number" && p.rank >= 80) ? h("span", { style: { color: GOLD, marginRight: 8 } }, "\u2605 Editor\u2019s pick \u00b7") : null, p.sub || p.category) : null,
+                      (p.sub || p.category) ? h("div", { className: "b-vn-eye", style: { fontFamily: mono, fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(232,228,220,0.55)" } }, (typeof p.rank === "number" && p.rank >= 80 || p.pick) ? h("span", { style: { color: GOLD, marginRight: 8 } }, "\u2605 Editor\u2019s pick \u00b7") : null, p.sub || p.category) : null,
                       h("h3", { className: "b-vn-title", style: { fontFamily: serif, fontWeight: 400, fontSize: 22, lineHeight: 1.18, margin: p.category ? "8px 0 0" : 0, color: CREAM } }, p.name),
                       p.tagline ? h("p", { className: "b-vn-tag", style: { fontFamily: sans, fontSize: 13, fontWeight: 300, lineHeight: 1.65, color: "rgba(232,228,220,0.68)", margin: "8px 0 0" } }, p.tagline) : null,
                       h("div", { className: "b-vn-foot", style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginTop: "auto", paddingTop: 18, flexWrap: "wrap" } },

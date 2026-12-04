@@ -173,7 +173,7 @@ def items():
                     "link": "https://s.click.aliexpress.com/e/" + r["code"], "sketch": sk,
                     "source": "aliexpress", "brand": r["brand"], "store": store,
                     "tagline": "Sold by the " + store + " on AliExpress.",
-                    "rank": 30 + min(8, sold(r["orders"]) // 1000)}
+                    "rank": 30 + min(8, sold(r["orders"]) // 1000), "pop": sold(r["orders"])}
         if r.get("img"): it["photo"] = {"url": img(r["img"]), "source": "aliexpress"}
         else: it["rank"] -= 5
         out.append(it)
@@ -184,5 +184,6 @@ if __name__ == "__main__":
     p = sys.argv[1]; d = json.load(open(p))
     new = items()
     d["items"] = [i for i in d["items"] if not i["id"].startswith("vc-ab-")] + new
+    sys.path.insert(0, HERE); import rank_catalog; rank_catalog.apply(d)
     json.dump(d, open(p, "w"), ensure_ascii=False, separators=(",", ":"))
     print(len(new))

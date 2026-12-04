@@ -187,7 +187,7 @@ def items():
         out.append({"id": f"vc-am-{n:03d}", "category": cat, "sub": sub, "name": name,
                     "link": f"https://www.amazon.com/dp/{r['asin']}?tag={TAG}", "sketch": sk,
                     "brand": b, "tagline": f"Genuine {b} product, listed on Amazon.com.",
-                    "rank": 40 + min(6, reviews // 5000)})
+                    "rank": 40 + min(6, reviews // 5000), "pop": reviews})
     return out
 
 
@@ -195,5 +195,6 @@ if __name__ == "__main__":
     p = sys.argv[1]; d = json.load(open(p))
     new = items()
     d["items"] = [i for i in d["items"] if not i["id"].startswith("vc-am-")] + new
+    sys.path.insert(0, HERE); import rank_catalog; rank_catalog.apply(d)
     json.dump(d, open(p, "w"), ensure_ascii=False, separators=(",", ":"))
     print(len(new))
