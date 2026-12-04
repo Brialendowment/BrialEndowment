@@ -12,7 +12,7 @@ EL = "Electrical & electronics"; ED = "Education tools"; SP = "Smartphones & tab
 CS = "Construction & site"
 
 
-SKIP = re.compile(r"controller|playstation|xbox|apple tv|siri remote|polishing cloth|portal remote|quencher|iceflow|tumbler|leaf blower|chainsaw|jobsite blower|racing wheel|cordless blower|stapler|parts organizer|polymer clay|body scale|body fat|kitchen scale|resin|\bpla\b", re.I)
+SKIP = re.compile(r"controller|playstation|xbox|apple tv|siri remote|polishing cloth|portal remote|quencher|iceflow|tumbler|leaf blower|chainsaw|jobsite blower|racing wheel|vacuum|trimmer|edger|pet nail|primary composition|rv surge|cordless blower|stapler|parts organizer|polymer clay|body scale|body fat|kitchen scale|resin|\bpla\b", re.I)
 
 
 def classify(name, title, cat):
@@ -24,6 +24,24 @@ def classify(name, title, cat):
 def rules(t):
     has = lambda *w: any(x in t for x in w)
     if has("airtag"): return TS, "Luggage & travel", "tag"
+    if has("headphones", "headset") and not has("monitor light"): return G, "Audio", "headphones"
+    if has("motherboard", "graphics card"): return CD, "PC parts", "components"
+    if has("power supply"): return CD, "PC parts", "psu"
+    if has("light bar", "screenbar"): return CD, "Desk setup", "lamp"
+    if has("portable monitor"): return CD, "Displays", "portablemonitor"
+    if has("panacast"): return CD, "Webcams", "webcam"
+    if has("twister"): return EL, "Wiring & connectors", "components"
+    if has("fish tape"): return EL, "Wiring & connectors", "tape"
+    if has("kreg") and has("jig", "clamp", "carrier"): return CS, "Hand tools", "clamp"
+    if has("sharpie"): return ED, "Drawing & drafting", "pen"
+    if has("handheld gaming"): return CD, "Laptops", "laptop"
+    if has("wire connector"): return EL, "Wiring & connectors", "components"
+    if has("device box", "electrical box", "multi mount"): return EL, "Wiring & connectors", "outlet"
+    if has("rotary laser", "laser level"): return CS, "Measuring & layout", "laserlevel"
+    if has("torpedo", "true blue"): return CS, "Measuring & layout", "level"
+    if has("pocket-hole", "face clamp", "hardware jig"): return CS, "Hand tools", "clamp"
+    if has("rotary tool", "oscillating tool", "accessory kit"): return CS, "Power tools", "multitool"
+    if has("post-it", "sticky notes", "flags"): return ED, "Notebooks & paper", "sticky"
     if has("mesh wifi", "wifi router", "wifi 6 router", "wifi 7 router", "wifi 6e router", "mesh system", "mesh extender", "gaming router", "dual-band wifi router", "nighthawk", "orbi", "archer a"): return CD, "Networking", "router"
     if has("ethernet switch", "gigabit switch", "multi-gigabit switch", "poe switch", "smart switch", "managed switch"): return CD, "Networking", "router"
     if has("pc case", "atx case", "mid-tower"): return CD, "PC parts", "components"
