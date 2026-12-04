@@ -1,0 +1,82 @@
+# Originals from AliExpress brand stores verified under Standar Mall Ori v2 (4 Dec 2026).
+# Store discovery and product lists: Muse (Christa), Drive folder Venture/AliExpress Official (Muse).
+# Store figures (name, positive feedback, followers, opening date) re-read live by Claude in the logged in
+# browser, see claude_cek_2026-12-04_1300.csv. Photos: og:image of each item page. Links: Portals, trackId be_site.
+# Data: tools/venture/data/brandstores_*.json. Usage: python3 aliexpress_brandstores.py site/venture-catalog.json
+import json, re, sys, glob, os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CD = "Computers & devices"; G = "Gadgets"; CC = "Content & creators"; TS = "Travel & study abroad"
+EL = "Electrical & electronics"; CS = "Construction & site"; EN = "Engineering lab"
+
+
+def classify(b, t):
+    t = t.lower()
+    has = lambda *w: any(x in t for x in w)
+    if b in ("Edifier", "QCY", "Haylou"):
+        if has("watch"): return G, "Wearables", "watch"
+        if has("earbud", "earphone") and not has("over-ear"): return G, "Audio", "earbuds"
+        if has("headphone", "over-ear", "headset"): return G, "Audio", "headphones"
+        return G, "Audio", "earbuds"
+    if b == "Baseus":
+        if has("hub"): return CD, "Monitors & accessories", "dock"
+        if has("travel adapter"): return TS, "Luggage & travel", "adapter"
+        if has("power bank", "powerbank"): return G, "Power & charging", "powerbank"
+        if has("cable") and not has("charger"): return G, "Power & charging", "cable"
+        return G, "Power & charging", "charger"
+    if b == "Keychron":
+        if has("mouse", "mice"): return CD, "Monitors & accessories", "mouse"
+        return CD, "Monitors & accessories", "keyboard"
+    if b in ("BOYA", "FIFINE"):
+        if has("headset"): return G, "Audio", "headphones"
+        return CC, "Camera & video", "mic"
+    # Ulanzi, SmallRig and other creator gear
+    if has("tripod", "selfie", "phone stand"): return CC, "Camera & video", "tripod"
+    if has("microphone", " mic"): return CC, "Camera & video", "mic"
+    if re.search(r"\b(light|flash)\b", t) and not has("light shield"): return CC, "Camera & video", "ringlight"
+    if has("console", "controller"): return CD, "Monitors & accessories", "keyboard"
+    if has("cable"): return CC, "Camera & video", "cable"
+    return CC, "Camera & video", "camera"
+
+
+def sold(s):
+    s = re.sub(r"[^0-9]", "", s or "")
+    return int(s) if s else 0
+
+
+def img(f):
+    ext = f.rsplit(".", 1)[1]
+    return f"https://ae-pic-a1.aliexpress-media.com/kf/{f}_480x480.{'jpg' if ext in ('jpg', 'jpeg') else ext}"
+
+
+def load():
+    rows, seen = [], set()
+    for p in sorted(glob.glob(os.path.join(HERE, "data", "brandstores_*.json"))):
+        for r in json.load(open(p)):
+            if r["pid"] in seen: continue
+            seen.add(r["pid"]); rows.append(r)
+    return rows
+
+
+def items():
+    out = []
+    for n, r in enumerate(load(), 1):
+        cat, sub, sk = classify(r["brand"], r["name"])
+        name = r["name"].replace(" - ", ", ").replace("—", ", ")
+        if not name.lower().startswith(r["brand"].lower()): name = r["brand"] + " " + name
+        store = re.sub(r"(?i)^(\w+)", lambda m: r["brand"] if m.group(1).lower() == r["brand"].lower() else m.group(1), r["store"])
+        out.append({"id": f"vc-ab-{n:03d}", "category": cat, "sub": sub, "name": name,
+                    "link": "https://s.click.aliexpress.com/e/" + r["code"], "sketch": sk,
+                    "source": "aliexpress", "brand": r["brand"], "store": store,
+                    "tagline": "Sold by the " + store + " on AliExpress.",
+                    "photo": {"url": img(r["img"]), "source": "aliexpress"},
+                    "rank": 30 + min(8, sold(r["orders"]) // 1000)})
+    return out
+
+
+if __name__ == "__main__":
+    p = sys.argv[1]; d = json.load(open(p))
+    new = items()
+    d["items"] = [i for i in d["items"] if not i["id"].startswith("vc-ab-")] + new
+    json.dump(d, open(p, "w"), ensure_ascii=False, separators=(",", ":"))
+    print(len(new))
