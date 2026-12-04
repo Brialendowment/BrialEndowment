@@ -24,6 +24,9 @@ def classify(name, title, cat):
 def rules(t):
     has = lambda *w: any(x in t for x in w)
     if has("airtag"): return TS, "Luggage & travel", "tag"
+    if has("eraser"): return ED, "Drawing & drafting", "pen"
+    if has("micro sd", "microsd", "sdxc", "sd card"): return CD, "Storage", "usb"
+    if has("wire stripper", "stripper and cutter"): return EL, "Workbench", "stripper"
     if has("headphones", "headset") and not has("monitor light"): return G, "Audio", "headphones"
     if has("motherboard", "graphics card"): return CD, "PC parts", "components"
     if has("power supply"): return CD, "PC parts", "psu"
