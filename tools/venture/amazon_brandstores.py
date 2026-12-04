@@ -30,6 +30,9 @@ def rules(t):
     if has("light bar", "screenbar"): return CD, "Desk setup", "lamp"
     if has("portable monitor"): return CD, "Displays", "portablemonitor"
     if has("panacast"): return CD, "Webcams", "webcam"
+    if has("micron", "fineliner", "ballpoint", "artist pens", "gel pens"): return ED, "Drawing & drafting", "pen"
+    if has("watercolor") and has("kit", "sketch"): return ED, "Drawing & drafting", "pen"
+    if has("stamp marker"): return ED, "Drawing & drafting", "highlighter"
     if has("twister"): return EL, "Wiring & connectors", "components"
     if has("fish tape"): return EL, "Wiring & connectors", "tape"
     if has("kreg") and has("jig", "clamp", "carrier"): return CS, "Hand tools", "clamp"
@@ -168,6 +171,9 @@ def items():
         if SKIP.search(r["short_name"] + " " + r["title"]): continue
         if r["asin"] in EXCLUDE: continue
         base = r["brand"].lower() + "|" + re.sub(r"\s+", " ", COLORS.sub("", r["short_name"].lower())).strip()
+        low = r["short_name"].lower()
+        if "backpack" in low and r["brand"] in ("JanSport", "Herschel"):
+            base = r["brand"].lower() + "|" + re.sub(r"\s+\d+l\b", "", low[:low.index("backpack") + 8])
         if base in seen_base: continue
         seen_base.add(base)
         n += 1
