@@ -141,7 +141,7 @@
    style attribute, so fixed grids stack on phones.
    ============================================================ */
 @media (max-width: 760px) {
-  html, body { overflow-x: hidden; }
+  html, body { overflow-x: hidden; overflow-x: clip; }
   /* footer donate band: stack text above the pill */
   .b-donate-band {
     flex-direction: column !important;

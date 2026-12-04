@@ -185,7 +185,7 @@
    style attribute, so fixed grids stack on phones.
    ============================================================ */
 @media (max-width: 760px) {
-  html, body { overflow-x: hidden; }
+  html, body { overflow-x: hidden; overflow-x: clip; }
   /* footer donate band: stack text above the pill */
   .b-donate-band {
     flex-direction: column !important;
@@ -698,7 +698,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; background: #0A1628; color: #E8E4DC; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-  body { font-family: 'Manrope', sans-serif; overflow-x: hidden; }
+  body { font-family: 'Manrope', sans-serif; overflow-x: hidden; overflow-x: clip; }
   ::selection { background: #C9A961; color: #0A1628; }
 
   /* Scrollbar */
@@ -783,7 +783,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:" && /(brialend
 <script src="/ebooks.compiled.js?v=bfe82258"></script>
 <script src="/foodland.compiled.js?v=f5e145b2"></script>
 <script src="/venture-sketches.js?v=0"></script>
-<script src="/pillar-pages.compiled.js?v=680a5e77"></script>
+<script src="/pillar-pages.compiled.js?v=5ef161cb"></script>
 <script src="/proof.compiled.js?v=f2b3c62e"></script>
 <script src="/app.compiled.js?v=dff2f512"></script>
 <script src="/motion-effects.js?v=453db9f9"></script>

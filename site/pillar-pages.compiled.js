@@ -731,9 +731,12 @@
     }, []);
     useEffect(() => {
       if (!(pinId || (qs0 && qs0.get("cat"))) || !extra.length) return;
-      const t = setTimeout(() => { const el = document.getElementById("venture-pinned") || document.getElementById("venture-products"); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: "smooth" }); }, 350);
+      const t = setTimeout(() => { const el = document.getElementById("venture-pinned") || document.getElementById("venture-products"); const fb = el && el.id === "venture-pinned" ? document.querySelector(".b-vn-filters") : null; if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 86 - (fb ? fb.offsetHeight + 12 : 0), behavior: "smooth" }); }, 350);
       return () => clearTimeout(t);
     }, [extra.length]);
+    useEffect(() => {
+      try { const t = document.querySelector(".b-vn-filters .b-vn-tabs"); const on = t && t.querySelector('[aria-selected="true"]'); if (t && on && t.scrollWidth > t.clientWidth) t.scrollLeft += (on.getBoundingClientRect().left - t.getBoundingClientRect().left) - (t.clientWidth - on.offsetWidth) / 2; } catch (e) {}
+    }, [cat, extra.length]);
     const pickCat = k => { setCat(k); setSub("All"); setLimit(24); };
     const c = st.c;
     if (!c) return null;
@@ -784,8 +787,8 @@
     ];
     const imgOf = p => (p.photo && (p.photo.url || p.photo.path) ? (p.photo.url || (window.brialSupabase ? window.brialSupabase.publicUrl(p.photo.path) : "")) : "");
 
-    return h("div", { style: { minHeight: "100vh", background: NAVY, color: CREAM, fontFamily: sans, animation: "fadeIn 0.5s ease both", overflowX: "hidden" }, "data-screen-label": "The Venture" },
-      h("style", null, ".b-vn-card{transition:border-color .25s ease,transform .25s ease,box-shadow .25s ease}.b-vn-card:hover{border-color:rgba(201,169,97,.55)!important;transform:translateY(-3px);box-shadow:0 26px 50px -30px rgba(0,0,0,.9)}.b-vn-buy:hover,.b-vn-card:hover .b-vn-buy{background:" + GOLD + "!important;color:" + NAVY + "!important}.b-vn-chip{transition:background .2s,color .2s,border-color .2s}.b-vn-chip:hover{border-color:rgba(201,169,97,.7)!important;color:#E4C989!important}.b-vn-q::placeholder{color:rgba(232,228,220,.45)}.b-vn-q:focus{outline:none;border-color:" + GOLD + "!important}.b-vn-feat:hover{border-color:rgba(201,169,97,.7)!important}@media (prefers-reduced-motion:reduce){.b-vn-card,.b-vn-card:hover{transition:none;transform:none}}"),
+    return h("div", { style: { minHeight: "100vh", background: NAVY, color: CREAM, fontFamily: sans, animation: "fadeIn 0.5s ease both", overflowX: "clip" }, "data-screen-label": "The Venture" },
+      h("style", null, ".b-vn-card{transition:border-color .25s ease,transform .25s ease,box-shadow .25s ease}.b-vn-card:hover{border-color:rgba(201,169,97,.55)!important;transform:translateY(-3px);box-shadow:0 26px 50px -30px rgba(0,0,0,.9)}.b-vn-buy:hover,.b-vn-card:hover .b-vn-buy{background:" + GOLD + "!important;color:" + NAVY + "!important}.b-vn-chip{transition:background .2s,color .2s,border-color .2s}.b-vn-chip:hover{border-color:rgba(201,169,97,.7)!important;color:#E4C989!important}.b-vn-q::placeholder{color:rgba(232,228,220,.45)}.b-vn-q:focus{outline:none;border-color:" + GOLD + "!important}.b-vn-feat:hover{border-color:rgba(201,169,97,.7)!important}.b-vn-tabs::-webkit-scrollbar{display:none}.b-vn-buy{min-height:40px;display:inline-flex!important;align-items:center;justify-content:center}.b-vn-card img{transition:transform .5s ease}.b-vn-card:hover img{transform:scale(1.03)}.b-vn-title{overflow-wrap:anywhere}.b-vn-chip:focus-visible,.b-vn-buy:focus-visible,.b-vn-q:focus-visible{outline:2px solid #C9A961;outline-offset:2px}@media (max-width:1024px) and (min-width:561px){.b-vn-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important}}@media (max-width:1100px){.b-vn-filters{position:sticky;top:72px;z-index:30;background:rgba(10,22,40,0.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:10px 4px;margin-left:-4px;margin-right:-4px}.b-vn-tabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;max-width:100%;padding-bottom:2px;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}.b-vn-tabs>*{flex-shrink:0!important;white-space:nowrap;scroll-snap-align:start}.b-vn-filters>.b-vn-tabs:first-child{flex:1 1 100%;min-width:0}}@media (max-width:760px){.b-vn-filters{top:64px}.b-vn-tabs .b-vn-chip{padding:8px 12px!important;font-size:12px!important}.b-vn-filters>.b-vn-q{padding:10px 12px!important;font-size:14px!important}.b-vn-tabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;max-width:100%;padding-bottom:2px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.b-vn-tabs>*{flex-shrink:0!important;white-space:nowrap;scroll-snap-align:start}.b-vn-filters{gap:10px!important}.b-vn-filters>.b-vn-q{flex:1 1 100%!important;width:100%}}@media (max-width:560px){.b-vn-featgrid{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:12px!important;padding-bottom:4px}.b-vn-featgrid::-webkit-scrollbar{display:none}.b-vn-featgrid>*{flex:0 0 84%;scroll-snap-align:start;padding:16px!important}.b-vn-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.b-vn-body{padding:11px 11px 12px!important}.b-vn-title{font-size:16px!important;line-height:1.22!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.b-vn-tag{font-size:12px!important;line-height:1.5!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.b-vn-eye{font-size:8.5px!important;letter-spacing:.12em!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.b-vn-foot{padding-top:12px!important}.b-vn-foot>span:empty{display:none}.b-vn-buy{width:100%;padding:10px 4px!important;font-size:9px!important;letter-spacing:.05em!important;min-height:44px;white-space:nowrap}.b-vn-badge{font-size:8px!important;padding:3px 5px!important;letter-spacing:.1em!important}.b-vn-credit{font-size:7.5px!important;padding:10px 6px 4px!important}.b-vn-pick{font-size:8.5px!important;letter-spacing:.1em!important}.b-vn-more{width:100%}}@media (prefers-reduced-motion:reduce){.b-vn-card,.b-vn-card:hover{transition:none;transform:none}}"),
       h("div", { style: { position: "sticky", top: 0, zIndex: 40, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, padding: "16px " + pad, background: "rgba(10,22,40,0.88)", backdropFilter: "blur(18px)", WebkitBackdropFilter: "blur(18px)", borderBottom: "1px solid rgba(201,169,97,0.18)" } },
         h("button", { onClick: onExit, style: { background: "transparent", border: "1px solid rgba(232,228,220,0.25)", color: "rgba(232,228,220,0.8)", padding: "9px 16px", cursor: "pointer", fontFamily: mono, fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", minHeight: 40, flexShrink: 0 }, "aria-label": "Return to the Endowment" }, "←", h("span", { className: "b-hide-sm" }, " Return to the Endowment")),
         h("div", { style: { display: "flex", alignItems: "center", gap: 12, minWidth: 0 } },
@@ -807,17 +810,6 @@
           storeLink ? goldBtn(storeLink, "Visit the store ↗") : null,
           h("span", { style: { fontFamily: mono, fontSize: 11, letterSpacing: "0.16em", color: "rgba(232,228,220,0.6)", textTransform: "uppercase" } }, c.location || "Online, delivered worldwide"))),
 
-      // How it works
-      h("div", { style: { padding: "0 " + pad + " clamp(70px, 9vw, 100px)" } },
-        h("div", { style: { maxWidth: 1280, margin: "0 auto", borderTop: "1px solid rgba(201,169,97,0.18)", paddingTop: "clamp(50px, 7vw, 80px)" } },
-          eyebrow("§ How the pillar works"),
-          c.intro ? h("p", { style: { fontFamily: sans, fontSize: 15, fontWeight: 300, lineHeight: 1.8, color: "rgba(232,228,220,0.75)", maxWidth: 720, margin: "22px 0 0", textWrap: "pretty" } }, c.intro) : null,
-          h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(240px, 100%), 1fr))", gap: 14, marginTop: 44 } },
-            steps.map(f => h("div", { key: f.n, style: { border: "1px solid rgba(201,169,97,0.22)", background: "rgba(232,228,220,0.04)", padding: "26px 24px" } },
-              h("div", { style: { fontFamily: mono, fontSize: 11, color: GOLD, letterSpacing: "0.14em" } }, f.n),
-              h("div", { style: { fontFamily: serif, fontSize: 23, marginTop: 12 } }, f.t),
-              h("div", { style: { fontFamily: sans, fontSize: 13, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.65)", marginTop: 10 } }, f.d)))))),
-
       // Products: featured books, then the shelf with collections and a search
       h("div", { id: "venture-products", style: { background: "rgba(232,228,220,0.02)", borderTop: "1px solid rgba(201,169,97,0.14)", borderBottom: "1px solid rgba(201,169,97,0.14)", padding: "clamp(60px, 8vw, 100px) " + pad } },
         h("div", { style: { maxWidth: 1280, margin: "0 auto" } },
@@ -828,7 +820,7 @@
           // featured: our own books
           featured.length ? h("div", { style: { marginTop: 44 } },
             h("div", { style: { fontFamily: mono, fontSize: 11, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(232,228,220,0.6)" } }, "Written by the endowment"),
-            h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))", gap: 16, marginTop: 16 } },
+            h("div", { className: "b-vn-featgrid", style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))", gap: 16, marginTop: 16 } },
               featured.map(p => {
                 const buy = p.soldOut ? "" : tagUrl(safe(p.link));
                 return h("a", { key: "f" + p.id, className: "b-vn-feat b-vn-card", href: buy || undefined, target: "_blank", rel: "noopener noreferrer sponsored", style: { display: "flex", gap: 18, alignItems: "flex-start", textDecoration: "none", color: CREAM, background: "linear-gradient(150deg, rgba(201,169,97,0.12), rgba(20,36,66,0.55) 60%)", border: "1px solid rgba(201,169,97,0.35)", padding: "22px 22px 24px", minWidth: 0 } },
@@ -841,22 +833,22 @@
               }))) : null,
 
           // collections and search
-          products.length ? h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap", marginTop: featured.length ? 56 : 40 } },
-            h("div", { role: "tablist", "aria-label": "Departments", style: { display: "flex", gap: 8, flexWrap: "wrap" } },
+          products.length ? h("div", { className: "b-vn-filters", style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap", marginTop: featured.length ? 56 : 40 } },
+            h("div", { role: "tablist", "aria-label": "Departments", className: "b-vn-tabs", style: { display: "flex", gap: 8, flexWrap: "wrap" } },
               ["All"].concat(cats).map(k => {
                 const on = cat === k, cnt = k === "All" ? products.length : products.filter(p => (p.category || "More") === k).length;
                 return h("button", { key: k, role: "tab", "aria-selected": on, className: "b-vn-chip", onClick: () => pickCat(k), style: { cursor: "pointer", border: "1px solid " + (on ? GOLD : "rgba(232,228,220,0.2)"), background: on ? "rgba(201,169,97,0.16)" : "transparent", color: on ? "#E4C989" : "rgba(232,228,220,0.78)", padding: "9px 14px", fontFamily: sans, fontSize: 12.5, fontWeight: 500, minHeight: 40 } }, k, h("span", { style: { fontFamily: mono, fontSize: 10, marginLeft: 8, opacity: 0.7 } }, cnt));
               })),
             h("input", { className: "b-vn-q", type: "search", value: q, onChange: e => { setQ(e.target.value); setLimit(24); }, placeholder: "Search the shelf", "aria-label": "Search the shelf", style: { flex: "0 1 280px", minWidth: 0, background: "rgba(10,22,40,0.6)", border: "1px solid rgba(232,228,220,0.2)", color: CREAM, padding: "11px 14px", fontFamily: sans, fontSize: 14, minHeight: 42 } })) : null,
 
-          subs.length > 1 ? h("div", { "aria-label": "Sub-categories", style: { display: "flex", gap: 6, flexWrap: "wrap", marginTop: 14, paddingTop: 14, borderTop: "1px solid rgba(201,169,97,0.14)" } },
+          subs.length > 1 ? h("div", { "aria-label": "Sub-categories", className: "b-vn-tabs b-vn-subs", style: { display: "flex", gap: 6, flexWrap: "wrap", marginTop: 14, paddingTop: 14, borderTop: "1px solid rgba(201,169,97,0.14)" } },
             ["All"].concat(subs).map(k => {
               const on = sub === k;
               return h("button", { key: k, className: "b-vn-chip", onClick: () => { setSub(k); setLimit(24); }, "aria-pressed": on, style: { cursor: "pointer", border: "1px solid " + (on ? "rgba(201,169,97,0.7)" : "rgba(232,228,220,0.14)"), background: on ? "rgba(201,169,97,0.1)" : "rgba(232,228,220,0.03)", color: on ? "#E4C989" : "rgba(232,228,220,0.7)", padding: "6px 12px", fontFamily: mono, fontSize: 10.5, letterSpacing: "0.1em", textTransform: "uppercase", minHeight: 34 } }, k === "All" ? "All " + cat : k);
             })) : null,
           products.length && shown.length ? h("div", { style: { fontFamily: mono, fontSize: 10.5, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(232,228,220,0.5)", marginTop: 18 } }, "Showing " + page.length + " of " + shown.length) : null,
           products.length ? (shown.length
-            ? h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(250px, 100%), 1fr))", gap: 16, marginTop: 14 } },
+            ? h("div", { className: "b-vn-grid", style: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(250px, 100%), 1fr))", gap: 16, marginTop: 14 } },
                 page.map(p => {
                   const img = imgOf(p), buy = p.soldOut ? "" : tagUrl(safe(p.link)), amz = isAmazon(buy), ali = /^https?:\/\/([a-z0-9-]+\.)*aliexpress\.com\//i.test(buy);
                   const isPin = pinId && p.id === pinId;
@@ -864,9 +856,9 @@
                     img ? h("div", { style: { position: "relative", aspectRatio: "1 / 1", background: "linear-gradient(160deg, #16294A, #0A1628 70%)", overflow: "hidden" } },
                         p.photo && p.photo.fit === "contain" ? h("img", { src: img, alt: "", "aria-hidden": "true", loading: "lazy", style: { position: "absolute", inset: "-8%", width: "116%", height: "116%", objectFit: "cover", filter: "blur(18px) brightness(0.55)", display: "block" } }) : null,
                         h("img", { src: img, alt: (p.photo && p.photo.illustration ? "Illustration of " : "") + p.name, loading: "lazy", referrerPolicy: "no-referrer", style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: p.photo && p.photo.fit === "contain" ? "contain" : "cover", display: "block" } }),
-                        p.photo && p.photo.credit ? h("a", { href: safe(p.photo.credit.source), target: "_blank", rel: "noopener noreferrer", title: "Real product photo shared under an open licence. The model shown may differ from the current listing.", style: { position: "absolute", left: 0, right: 0, bottom: 0, padding: "14px 10px 7px", fontFamily: mono, fontSize: 9, letterSpacing: "0.06em", lineHeight: 1.4, color: "rgba(244,240,232,0.85)", textDecoration: "none", background: "linear-gradient(to top, rgba(10,22,40,0.85), rgba(10,22,40,0))", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, "Photo: " + p.photo.credit.author + " · " + p.photo.credit.license + " · Wikimedia Commons") : null,
-                        ali ? h("span", { style: { position: "absolute", right: 10, top: 10, fontFamily: mono, fontSize: 9.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F4F0E8", background: "rgba(10,22,40,0.72)", border: "1px solid rgba(201,169,97,0.45)", padding: "4px 7px" } }, p.store ? "Official store" : "AliExpress") : null,
-                        p.photo && p.photo.illustration ? h("span", { title: "Representative illustration. See the real product photos on Amazon.", style: { position: "absolute", left: 10, bottom: 10, fontFamily: mono, fontSize: 9.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F4F0E8", background: "rgba(10,22,40,0.72)", border: "1px solid rgba(201,169,97,0.45)", padding: "4px 7px" } }, "Illustration") : null)
+                        p.photo && p.photo.credit ? h("a", { href: safe(p.photo.credit.source), target: "_blank", rel: "noopener noreferrer", className: "b-vn-credit", title: "Real product photo shared under an open licence. The model shown may differ from the current listing.", style: { position: "absolute", left: 0, right: 0, bottom: 0, padding: "14px 10px 7px", fontFamily: mono, fontSize: 9, letterSpacing: "0.06em", lineHeight: 1.4, color: "rgba(244,240,232,0.85)", textDecoration: "none", background: "linear-gradient(to top, rgba(10,22,40,0.85), rgba(10,22,40,0))", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, "Photo: " + p.photo.credit.author + " · " + p.photo.credit.license + " · Wikimedia Commons") : null,
+                        ali ? h("span", { className: "b-vn-badge", style: { position: "absolute", right: 10, top: 10, fontFamily: mono, fontSize: 9.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F4F0E8", background: "rgba(10,22,40,0.72)", border: "1px solid rgba(201,169,97,0.45)", padding: "4px 7px" } }, p.store ? "Official store" : "AliExpress") : null,
+                        p.photo && p.photo.illustration ? h("span", { className: "b-vn-badge", title: "Representative illustration. See the real product photos on Amazon.", style: { position: "absolute", left: 10, bottom: 10, fontFamily: mono, fontSize: 9.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F4F0E8", background: "rgba(10,22,40,0.72)", border: "1px solid rgba(201,169,97,0.45)", padding: "4px 7px" } }, "Illustration") : null)
                       : (window.BrialSketch && p.sketch
                         ? h("div", { style: { position: "relative", aspectRatio: "1 / 1", overflow: "hidden", borderBottom: "1px solid rgba(201,169,97,0.14)" } },
                             window.BrialSketch.plate(p.sketch, { uid: p.id, label: "Line drawing: " + p.name, caption: "FIG. " + String(p.id || "").replace(/\D/g, "").replace(/^0+/, "") + " \u00b7 " + String(p.sub || p.category || "").toUpperCase().slice(0, 24) }),
@@ -874,21 +866,33 @@
                         : h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "20px 20px 0" } },
                           h("div", { style: { width: 52, height: 52, display: "flex", alignItems: "center", justifyContent: "center", color: GOLD, border: "1px solid rgba(201,169,97,0.28)", background: "rgba(10,22,40,0.55)" } }, drawIcon(iconOf(p), 34)),
                           p.soldOut ? h("span", { style: { fontFamily: mono, fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "#E4C989" } }, "Sold out") : null)),
-                    h("div", { style: { padding: "16px 20px 20px", display: "flex", flexDirection: "column", flex: 1 } },
-                      (p.sub || p.category) ? h("div", { style: { fontFamily: mono, fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(232,228,220,0.55)" } }, (typeof p.rank === "number" && p.rank >= 80) ? h("span", { style: { color: GOLD, marginRight: 8 } }, "\u2605 Editor\u2019s pick \u00b7") : null, p.sub || p.category) : null,
-                      h("h3", { style: { fontFamily: serif, fontWeight: 400, fontSize: 22, lineHeight: 1.18, margin: p.category ? "8px 0 0" : 0, color: CREAM } }, p.name),
-                      p.tagline ? h("p", { style: { fontFamily: sans, fontSize: 13, fontWeight: 300, lineHeight: 1.65, color: "rgba(232,228,220,0.68)", margin: "8px 0 0" } }, p.tagline) : null,
-                      h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginTop: "auto", paddingTop: 18, flexWrap: "wrap" } },
+                    h("div", { className: "b-vn-body", style: { padding: "16px 20px 20px", display: "flex", flexDirection: "column", flex: 1 } },
+                      isPin ? h("div", { className: "b-vn-pick", style: { fontFamily: mono, fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "#0A1628", background: GOLD, alignSelf: "flex-start", padding: "4px 8px", marginBottom: 10 } }, "\u2605 You were looking at this") : null,
+                      (p.sub || p.category) ? h("div", { className: "b-vn-eye", style: { fontFamily: mono, fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(232,228,220,0.55)" } }, (typeof p.rank === "number" && p.rank >= 80) ? h("span", { style: { color: GOLD, marginRight: 8 } }, "\u2605 Editor\u2019s pick \u00b7") : null, p.sub || p.category) : null,
+                      h("h3", { className: "b-vn-title", style: { fontFamily: serif, fontWeight: 400, fontSize: 22, lineHeight: 1.18, margin: p.category ? "8px 0 0" : 0, color: CREAM } }, p.name),
+                      p.tagline ? h("p", { className: "b-vn-tag", style: { fontFamily: sans, fontSize: 13, fontWeight: 300, lineHeight: 1.65, color: "rgba(232,228,220,0.68)", margin: "8px 0 0" } }, p.tagline) : null,
+                      h("div", { className: "b-vn-foot", style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginTop: "auto", paddingTop: 18, flexWrap: "wrap" } },
                         p.price ? h("span", { style: { fontFamily: serif, fontSize: 22, color: GOLD } }, p.price) : h("span", null),
                         buy ? h("a", { className: "b-vn-buy", href: buy, target: "_blank", rel: "noopener noreferrer sponsored", "aria-label": (amz ? "View " + p.name + " on Amazon" : ali ? "View " + p.name + " on AliExpress" : "Buy " + p.name), style: { display: "inline-block", border: "1px solid " + GOLD, color: "#E4C989", textDecoration: "none", padding: "10px 16px", fontFamily: mono, fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", transition: "background .2s, color .2s" } }, (amz ? "View on Amazon" : ali ? "View on AliExpress" : "Buy") + " ↗")
                             : h("span", { style: { fontFamily: mono, fontSize: 11, letterSpacing: "0.16em", textTransform: "uppercase", color: "rgba(232,228,220,0.5)" } }, p.soldOut ? "Sold out" : "Coming soon"))));
                 }))
             : h("p", { style: { fontFamily: sans, fontSize: 14, fontWeight: 300, color: "rgba(232,228,220,0.65)", margin: "28px 0 0" } }, "Nothing on the shelf matches that search.")) : null,
           shown.length > page.length ? h("div", { style: { textAlign: "center", marginTop: 30 } },
-            h("button", { className: "b-vn-chip", onClick: () => setLimit(limit + 24), style: { cursor: "pointer", background: "transparent", border: "1px solid " + GOLD, color: "#E4C989", padding: "14px 28px", fontFamily: mono, fontSize: 11, letterSpacing: "0.16em", textTransform: "uppercase" } }, "Show more (" + (shown.length - page.length) + " left)")) : null,
+            h("button", { className: "b-vn-chip b-vn-more", onClick: () => setLimit(limit + 24), style: { cursor: "pointer", background: "transparent", border: "1px solid " + GOLD, color: "#E4C989", padding: "14px 28px", fontFamily: mono, fontSize: 11, letterSpacing: "0.16em", textTransform: "uppercase" } }, "Show more (" + (shown.length - page.length) + " left)")) : null,
 
           anyAmazon ? h("p", { style: { fontFamily: sans, fontSize: 12, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.6)", maxWidth: 760, margin: "34px 0 0", borderTop: "1px solid rgba(201,169,97,0.14)", paddingTop: 18 } }, "As an Amazon Associate, The Brial Endowment earns from qualifying purchases. Items marked AliExpress or Official store link to AliExpress through its affiliate programme (Official store means the item is sold by the brand's own verified store there), and the endowment also earns a commission from qualifying purchases there; their photos come from AliExpress and their prices, shipping and sellers are set on AliExpress. Prices and availability are set by Amazon and shown on Amazon. Links to search results open Amazon's current listings for that item. Images marked Illustration are representative pictures made for The Brial Endowment, not photos of a specific listing; the real product photos are on Amazon. Photos with a credit line are real product photos shared under open licences on Wikimedia Commons, credited to their photographers; the model pictured may differ from the current version on Amazon.") : null)),
 
+
+      // How it works
+      h("div", { style: { padding: "0 " + pad + " clamp(70px, 9vw, 100px)" } },
+        h("div", { style: { maxWidth: 1280, margin: "0 auto", borderTop: "1px solid rgba(201,169,97,0.18)", paddingTop: "clamp(50px, 7vw, 80px)" } },
+          eyebrow("§ How the pillar works"),
+          c.intro ? h("p", { style: { fontFamily: sans, fontSize: 15, fontWeight: 300, lineHeight: 1.8, color: "rgba(232,228,220,0.75)", maxWidth: 720, margin: "22px 0 0", textWrap: "pretty" } }, c.intro) : null,
+          h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(240px, 100%), 1fr))", gap: 14, marginTop: 44 } },
+            steps.map(f => h("div", { key: f.n, style: { border: "1px solid rgba(201,169,97,0.22)", background: "rgba(232,228,220,0.04)", padding: "26px 24px" } },
+              h("div", { style: { fontFamily: mono, fontSize: 11, color: GOLD, letterSpacing: "0.14em" } }, f.n),
+              h("div", { style: { fontFamily: serif, fontSize: 23, marginTop: 12 } }, f.t),
+              h("div", { style: { fontFamily: sans, fontSize: 13, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.65)", marginTop: 10 } }, f.d)))))),
 
       // Quote
       h("div", { style: { padding: "clamp(70px, 9vw, 110px) " + pad } },
