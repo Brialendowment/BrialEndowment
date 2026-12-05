@@ -19,7 +19,7 @@ def apply(d):
         if (not ph or ph.get("type") or ph.get("own")) and m and m.group(1) in own:
             it["photo"] = {"url": f"/venture/photos/am/{m.group(1)}.jpg", "illustration": True, "own": True}
             n += 1
-        elif (not ph or ph.get("type")) and it.get("sketch") in have:
+        elif (not ph or ph.get("type") or ph.get("own")) and it.get("sketch") in have:
             it["photo"] = {"url": f"/venture/photos/type-{it['sketch']}.jpg", "illustration": True, "type": True}
             n += 1
     return n
