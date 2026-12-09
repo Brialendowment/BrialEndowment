@@ -728,7 +728,7 @@
     const [extra, setExtra] = useState([]);
     useEffect(() => {
       let live = true;
-      fetch("/venture-catalog.json?v=w12p05").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.items)) setExtra(j.items.map(x => ({ shown: true, ...x }))); }).catch(() => {});
+      fetch("/venture-catalog.json?v=w12p06").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.items)) setExtra(j.items.map(x => ({ shown: true, ...x }))); }).catch(() => {});
       return () => { live = false; };
     }, []);
     useEffect(() => {
@@ -748,7 +748,7 @@
     const storeLink = !st.hidden ? safe(st.link) : "";
     const S0 = window.BrialStore;
     const tagUrl = u => (S0 && S0.amazonTag ? S0.amazonTag(u) : u);
-    const own = (c.products || []).filter(p => p && p.shown && String(p.name || "").trim());
+    const own = (c.products || []).filter(p => p && p.shown && String(p.name || "").trim()).map(p => ({ ...p, verified: true }));
     const ownNames = {}; own.forEach(p => { ownNames[String(p.name).toLowerCase()] = 1; });
     const products = own.concat(extra.filter(p => p && p.shown && String(p.name || "").trim() && !ownNames[String(p.name).toLowerCase()]));
     const isAmazon = u => /^https?:\/\/(www\.)?amazon\./i.test(String(u || ""));
@@ -855,6 +855,7 @@
                   imgOf(p) ? h("img", { src: imgOf(p), alt: p.name, loading: "lazy", style: { flexShrink: 0, width: 96, height: 96, objectFit: "cover", display: "block", border: "1px solid rgba(201,169,97,0.35)" } })
                     : h("div", { style: { flexShrink: 0, width: 64, height: 64, display: "flex", alignItems: "center", justifyContent: "center", color: GOLD, border: "1px solid rgba(201,169,97,0.35)", background: "rgba(10,22,40,0.6)" } }, drawIcon(iconOf(p), 40)),
                   h("div", { style: { minWidth: 0 } },
+                    h("div", { style: { fontFamily: mono, fontSize: 9.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "#0A1628", background: "rgba(228,201,137,0.92)", display: "inline-block", padding: "3px 7px", marginBottom: 8 }, title: "Published by The Brial Endowment and sold on Amazon" }, "\u2713 Verified original"),
                     h("div", { style: { fontFamily: serif, fontSize: 22, lineHeight: 1.15 } }, p.name),
                     p.tagline ? h("div", { style: { fontFamily: sans, fontSize: 13, fontWeight: 300, lineHeight: 1.65, color: "rgba(232,228,220,0.7)", marginTop: 8 } }, p.tagline) : null,
                     buy ? h("div", { style: { fontFamily: mono, fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "#E4C989", marginTop: 14 } }, (isAmazon(buy) ? "View on Amazon" : "Buy") + " ↗") : null));
@@ -917,7 +918,7 @@
           shown.length > page.length ? h("div", { style: { textAlign: "center", marginTop: 30 } },
             h("button", { className: "b-vn-chip b-vn-more", onClick: () => setLimit(limit + 24), style: { cursor: "pointer", background: "transparent", border: "1px solid " + GOLD, color: "#E4C989", padding: "14px 28px", fontFamily: mono, fontSize: 11, letterSpacing: "0.16em", textTransform: "uppercase" } }, "Show more (" + (shown.length - page.length) + " left)")) : null,
 
-          anyAmazon ? h("p", { style: { fontFamily: sans, fontSize: 12, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.6)", maxWidth: 760, margin: "34px 0 0", borderTop: "1px solid rgba(201,169,97,0.14)", paddingTop: 18 } }, "As an Amazon Associate, The Brial Endowment earns from qualifying purchases. Items marked Shopee ID link to Shopee Indonesia through the Shopee Affiliate Program, for buyers in Indonesia, and the endowment earns a commission from qualifying purchases there too. Verified original means the product is sold by the brand's own official store on that platform, checked by The Brial Endowment. Items marked AliExpress or Official store link to AliExpress through its affiliate programme (Official store means the item is sold by the brand's own verified store there), and the endowment also earns a commission from qualifying purchases there; their photos come from AliExpress and their prices, shipping and sellers are set on AliExpress. Prices and availability are set by Amazon and shown on Amazon. Links to search results open Amazon's current listings for that item. Images marked Illustration are representative pictures made for The Brial Endowment, not photos of a specific listing; the real product photos are on Amazon. Photos with a credit line are real product photos shared under open licences on Wikimedia Commons, credited to their photographers; the model pictured may differ from the current version on Amazon.") : null)),
+          anyAmazon ? h("p", { style: { fontFamily: sans, fontSize: 12, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.6)", maxWidth: 760, margin: "34px 0 0", borderTop: "1px solid rgba(201,169,97,0.14)", paddingTop: 18 } }, "As an Amazon Associate, The Brial Endowment earns from qualifying purchases. Items marked Shopee ID link to Shopee Indonesia through the Shopee Affiliate Program, for buyers in Indonesia, and the endowment earns a commission from qualifying purchases there too. Verified original means the product is sold by the brand's own official store on that platform, checked by The Brial Endowment. Our own books carry the same mark because the endowment publishes them itself. Items marked AliExpress or Official store link to AliExpress through its affiliate programme (Official store means the item is sold by the brand's own verified store there), and the endowment also earns a commission from qualifying purchases there; their photos come from AliExpress and their prices, shipping and sellers are set on AliExpress. Prices and availability are set by Amazon and shown on Amazon. Links to search results open Amazon's current listings for that item. Images marked Illustration are representative pictures made for The Brial Endowment, not photos of a specific listing; the real product photos are on Amazon. Photos with a credit line are real product photos shared under open licences on Wikimedia Commons, credited to their photographers; the model pictured may differ from the current version on Amazon.") : null)),
 
 
       // How it works
