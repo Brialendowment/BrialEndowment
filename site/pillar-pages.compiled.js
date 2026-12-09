@@ -723,10 +723,12 @@
     const [sub, setSub] = useState("All");
     const [q, setQ] = useState("");
     const [limit, setLimit] = useState(24);
+    const [ver, setVer] = useState(!!(qs0 && qs0.get("verified")));
+    const [plats, setPlats] = useState(qs0 && qs0.get("platform") ? String(qs0.get("platform")).split(",") : []);
     const [extra, setExtra] = useState([]);
     useEffect(() => {
       let live = true;
-      fetch("/venture-catalog.json?v=w11b22").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.items)) setExtra(j.items.map(x => ({ shown: true, ...x }))); }).catch(() => {});
+      fetch("/venture-catalog.json?v=w12p01").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.items)) setExtra(j.items.map(x => ({ shown: true, ...x }))); }).catch(() => {});
       return () => { live = false; };
     }, []);
     useEffect(() => {
@@ -753,16 +755,42 @@
     const anyAmazon = products.some(p => isAmazon(p.link));
     const cats = []; products.forEach(p => { const k = p.category || "More"; if (cats.indexOf(k) < 0) cats.push(k); });
     const subs = []; if (cat !== "All") products.forEach(p => { if ((p.category || "More") === cat && p.sub && subs.indexOf(p.sub) < 0) subs.push(p.sub); });
-    const CAT_ICON = { "Books": "books", "Education tools": "pencil", "Engineering lab": "scale", "Construction & site": "hammer", "Electrical & electronics": "bolt", "Digital & subscriptions": "light", "Gadgets": "gem", "Smartphones & tablets": "key", "Computers & devices": "gear", "Travel & study abroad": "plane", "Content & creators": "star" };
+    const CAT_ICON = { "Books": "books", "Education tools": "pencil", "Engineering lab": "scale", "Construction & site": "hammer", "Electrical & electronics": "bolt", "Digital & subscriptions": "light", "Gadgets": "gem", "Smartphones & tablets": "key", "Computers & devices": "gear", "Travel & study abroad": "plane", "Content & creators": "star", "Home & appliances": "house" };
     const SUB_ICON = { "From our Library": "book", "Exam preparation": "cap", "English & study abroad": "globe", "Calculators": "chart", "Study desk": "lamp", "Lab safety": "shield", "Safety & PPE": "shield", "Measuring & layout": "compass", "Reading & listening": "quill", "Gift cards": "box", "Luggage & travel": "plane", "Dorm & daily life": "house" };
     const iconOf = p => p.icon || SUB_ICON[p.sub] || CAT_ICON[p.category] || "bag";
     const drawIcon = (id, size) => (window.BrialPillarIcons ? window.BrialPillarIcons.render(id, { size, strokeWidth: 1.2 }) : h(Seal, { size: Math.round(size * 0.8) }));
     const ql = q.trim().toLowerCase();
-    const shown = products.filter(p => !(cat === "All" && !ql && p.featured) && (cat === "All" || (p.category || "More") === cat) && (sub === "All" || p.sub === sub) && (!ql || ((p.name || "") + " " + (p.tagline || "") + " " + (p.category || "") + " " + (p.sub || "")).toLowerCase().indexOf(ql) >= 0));
-    // Marketing order: well known brands first (catalogue "rank"), then our own books, then the rest in catalogue order.
-    const rankOf = p => (pinId && p.id === pinId ? 1000 : typeof p.rank === "number" ? p.rank : (own.indexOf(p) >= 0 ? 90 : 0));
+    // Platform of each product: from the catalogue, or read from its link (our own books link to Amazon).
+    const platOf = p => p.platform || (/aliexpress\./i.test(p.link || "") ? "aliexpress" : /shopee\./i.test(p.link || "") ? "shopee" : /tokopedia\.|tiktok\.com/i.test(p.link || "") ? "tokopedia" : /ebay\./i.test(p.link || "") ? "ebay" : /amazon\./i.test(p.link || "") ? "amazon" : "other");
+    const PLAT_ORDER = ["amazon", "aliexpress", "tokopedia", "shopee", "ebay", "other"];
+    const PLAT_NAME = { amazon: "Amazon", aliexpress: "AliExpress", tokopedia: "Tokopedia", shopee: "Shopee", ebay: "eBay", other: "Other" };
+    const platsHere = PLAT_ORDER.filter(k => products.some(p => platOf(p) === k));
+    const togglePlat = k => { setPlats(plats.indexOf(k) >= 0 ? plats.filter(x => x !== k) : plats.concat(k)); setLimit(24); };
+    const shown = products.filter(p => !(cat === "All" && !ql && !ver && !plats.length && p.featured) && (cat === "All" || (p.category || "More") === cat) && (sub === "All" || p.sub === sub) && (!ver || p.verified) && (!plats.length || plats.indexOf(platOf(p)) >= 0) && (!ql || ((p.name || "") + " " + (p.tagline || "") + " " + (p.brand || "") + " " + (p.category || "") + " " + (p.sub || "")).toLowerCase().indexOf(ql) >= 0));
+    // Shelf order (9 Dec 2026): complete listings with a clear product photo, a big brand and a direct link first (tier q,
+    // then rank), and inside every tier the platforms take turns: Amazon, AliExpress, Tokopedia, Shopee, then again.
+    const rankOf = p => (typeof p.rank === "number" ? p.rank : (own.indexOf(p) >= 0 ? 90 : 0));
+    const tierOf = p => (pinId && p.id === pinId ? 9 : own.indexOf(p) >= 0 ? 3 : typeof p.q === "number" ? p.q : (imgOf(p) ? 1 : 0));
     shown.forEach((p, i) => { p.__i = i; });
-    shown.sort((a, b) => (rankOf(b) - rankOf(a)) || (a.__i - b.__i));
+    shown.sort((a, b) => (tierOf(b) - tierOf(a)) || (rankOf(b) - rankOf(a)) || (a.__i - b.__i));
+    (() => {
+      const out = []; let i = 0;
+      while (i < shown.length) {
+        let j = i; const t = tierOf(shown[i]); while (j < shown.length && tierOf(shown[j]) === t) j++;
+        const lanes = PLAT_ORDER.map(k => shown.slice(i, j).filter(p => platOf(p) === k)).filter(l => l.length);
+        // Take turns by platform; inside a lane skip ahead (a few places) so the same brand does not sit side by side.
+        const brandOf = p => String(p.brand || p.store || "").toLowerCase();
+        while (lanes.some(l => l.length)) lanes.forEach(l => {
+          if (!l.length) return;
+          const recent = out.slice(-3).map(brandOf);
+          let k = l.findIndex((p, n) => n < 40 && (!brandOf(p) || recent.indexOf(brandOf(p)) < 0));
+          if (k < 0) k = 0;
+          out.push(l.splice(k, 1)[0]);
+        });
+        i = j;
+      }
+      shown.splice(0, shown.length, ...out);
+    })();
     const page = shown.slice(0, limit);
     const featured = products.filter(p => p.featured);
     const partners = window.BrialPartnersFor ? window.BrialPartnersFor("venture") : null;
@@ -778,7 +806,7 @@
     const goLedger = () => { try { history.pushState({ brialView: "proof" }, "", "/proof"); window.dispatchEvent(new PopStateEvent("popstate", { state: { brialView: "proof" } })); } catch (e) { location.href = "/proof"; } };
     const steps = anyAmazon ? [
       { n: "01", t: "Curate", d: "Our own books, and the references and tools we trust in our own lab and studies. Nothing is listed only because it pays." },
-      { n: "02", t: "Buy on Amazon or AliExpress", d: "Each link opens Amazon or AliExpress, where you buy as usual, at the same price, with the store's own delivery and returns." },
+      { n: "02", t: "Buy where you shop", d: "Each link opens Amazon, AliExpress or Shopee, where you buy as usual, at the same price, with the store's own delivery and returns." },
       { n: "03", t: "Return", d: "The store pays the endowment a small commission. It is recorded on the open ledger and supports the programmes and the work of running them." }
     ] : [
       { n: "01", t: "Make", d: "Products chosen and made with care, honestly priced and honestly described, under the endowment's name." },
@@ -846,18 +874,27 @@
               const on = sub === k;
               return h("button", { key: k, className: "b-vn-chip", onClick: () => { setSub(k); setLimit(24); }, "aria-pressed": on, style: { cursor: "pointer", border: "1px solid " + (on ? "rgba(201,169,97,0.7)" : "rgba(232,228,220,0.14)"), background: on ? "rgba(201,169,97,0.1)" : "rgba(232,228,220,0.03)", color: on ? "#E4C989" : "rgba(232,228,220,0.7)", padding: "6px 12px", fontFamily: mono, fontSize: 10.5, letterSpacing: "0.1em", textTransform: "uppercase", minHeight: 34 } }, k === "All" ? "All " + cat : k);
             })) : null,
+          products.length ? h("div", { "aria-label": "Filter by store", className: "b-vn-tabs b-vn-plats", style: { display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginTop: 14, paddingTop: 14, borderTop: "1px solid rgba(201,169,97,0.14)" } },
+            h("button", { key: "ver", className: "b-vn-chip", onClick: () => { setVer(!ver); setLimit(24); }, "aria-pressed": ver, title: "Only products sold by the brand's own official store, checked by The Brial Endowment", style: { cursor: "pointer", border: "1px solid " + (ver ? GOLD : "rgba(201,169,97,0.4)"), background: ver ? "rgba(201,169,97,0.2)" : "rgba(201,169,97,0.05)", color: ver ? "#E4C989" : "rgba(232,228,220,0.82)", padding: "6px 12px", fontFamily: mono, fontSize: 10.5, letterSpacing: "0.1em", textTransform: "uppercase", minHeight: 34 } }, "\u2713 Verified original"),
+            h("span", { style: { width: 1, height: 22, background: "rgba(232,228,220,0.16)", margin: "0 6px" } }),
+            platsHere.map(k => {
+              const on = plats.indexOf(k) >= 0;
+              return h("button", { key: k, className: "b-vn-chip", onClick: () => togglePlat(k), "aria-pressed": on, style: { cursor: "pointer", border: "1px solid " + (on ? "rgba(201,169,97,0.7)" : "rgba(232,228,220,0.14)"), background: on ? "rgba(201,169,97,0.1)" : "rgba(232,228,220,0.03)", color: on ? "#E4C989" : "rgba(232,228,220,0.7)", padding: "6px 12px", fontFamily: mono, fontSize: 10.5, letterSpacing: "0.1em", textTransform: "uppercase", minHeight: 34 } }, (on ? "\u2713 " : "") + PLAT_NAME[k]);
+            }),
+            (ver || plats.length) ? h("button", { key: "clr", className: "b-vn-chip", onClick: () => { setVer(false); setPlats([]); setLimit(24); }, style: { cursor: "pointer", border: "none", background: "transparent", color: "rgba(232,228,220,0.55)", padding: "6px 8px", fontFamily: mono, fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", textDecoration: "underline", minHeight: 34 } }, "Clear") : null) : null,
           products.length && shown.length ? h("div", { style: { fontFamily: mono, fontSize: 10.5, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(232,228,220,0.5)", marginTop: 18 } }, "Showing " + page.length + " of " + shown.length) : null,
           products.length ? (shown.length
             ? h("div", { className: "b-vn-grid", style: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(250px, 100%), 1fr))", gap: 16, marginTop: 14 } },
                 page.map(p => {
-                  const img = imgOf(p), buy = p.soldOut ? "" : tagUrl(safe(p.link)), amz = isAmazon(buy), ali = /^https?:\/\/([a-z0-9-]+\.)*aliexpress\.com\//i.test(buy);
+                  const img = imgOf(p), buy = p.soldOut ? "" : tagUrl(safe(p.link)), amz = isAmazon(buy), ali = /^https?:\/\/([a-z0-9-]+\.)*aliexpress\.com\//i.test(buy), pl = platOf(p), plName = PLAT_NAME[pl] || "the store";
                   const isPin = pinId && p.id === pinId;
                   return h("article", { key: p.id, id: isPin ? "venture-pinned" : undefined, className: "b-vn-card", style: { display: "flex", flexDirection: "column", background: "rgba(20,36,66,0.45)", border: isPin ? "1px solid " + GOLD : "1px solid rgba(201,169,97,0.2)", boxShadow: isPin ? "0 0 0 3px rgba(201,169,97,0.25)" : undefined, minWidth: 0 } },
                     img ? h("div", { style: { position: "relative", aspectRatio: "1 / 1", background: "linear-gradient(160deg, #16294A, #0A1628 70%)", overflow: "hidden" } },
                         p.photo && p.photo.fit === "contain" ? h("img", { src: img, alt: "", "aria-hidden": "true", loading: "lazy", style: { position: "absolute", inset: "-8%", width: "116%", height: "116%", objectFit: "cover", filter: "blur(18px) brightness(0.55)", display: "block" } }) : null,
                         h("img", { src: img, alt: (p.photo && p.photo.illustration ? "Illustration of " : "") + p.name, loading: "lazy", referrerPolicy: "no-referrer", style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: p.photo && p.photo.fit === "contain" ? "contain" : "cover", display: "block" } }),
                         p.photo && p.photo.credit ? h("a", { href: safe(p.photo.credit.source), target: "_blank", rel: "noopener noreferrer", className: "b-vn-credit", title: "Real product photo shared under an open licence. The model shown may differ from the current listing.", style: { position: "absolute", left: 0, right: 0, bottom: 0, padding: "14px 10px 7px", fontFamily: mono, fontSize: 9, letterSpacing: "0.06em", lineHeight: 1.4, color: "rgba(244,240,232,0.85)", textDecoration: "none", background: "linear-gradient(to top, rgba(10,22,40,0.85), rgba(10,22,40,0))", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, "Photo: " + p.photo.credit.author + " · " + p.photo.credit.license + " · Wikimedia Commons") : null,
-                        ali ? h("span", { className: "b-vn-badge", style: { position: "absolute", right: 10, top: 10, fontFamily: mono, fontSize: 9.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F4F0E8", background: "rgba(10,22,40,0.72)", border: "1px solid rgba(201,169,97,0.45)", padding: "4px 7px" } }, p.store ? "Official store" : "AliExpress") : null,
+                        p.verified ? h("span", { className: "b-vn-badge", title: p.verified ? "Sold by the brand's own official store on " + plName + ", checked by The Brial Endowment" : plName, style: { position: "absolute", right: 10, top: 10, fontFamily: mono, fontSize: 9.5, letterSpacing: "0.16em", textTransform: "uppercase", color: p.verified ? "#0A1628" : "#F4F0E8", background: p.verified ? "rgba(228,201,137,0.92)" : "rgba(10,22,40,0.72)", border: "1px solid rgba(201,169,97,0.45)", padding: "4px 7px" } }, p.verified ? "\u2713 Verified original" : plName) : null,
+                        (pl !== "amazon" && pl !== "other") ? h("span", { className: "b-vn-badge", style: { position: "absolute", left: 10, top: 10, fontFamily: mono, fontSize: 9.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F4F0E8", background: "rgba(10,22,40,0.72)", border: "1px solid rgba(201,169,97,0.3)", padding: "4px 7px" } }, plName + (p.region === "ID" ? " ID" : "")) : null,
                         p.photo && p.photo.illustration ? h("span", { className: "b-vn-badge", title: "Representative illustration. See the real product photos on Amazon.", style: { position: "absolute", left: 10, bottom: 10, fontFamily: mono, fontSize: 9.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F4F0E8", background: "rgba(10,22,40,0.72)", border: "1px solid rgba(201,169,97,0.45)", padding: "4px 7px" } }, "Illustration") : null)
                       : (window.BrialSketch && p.sketch
                         ? h("div", { style: { position: "relative", aspectRatio: "1 / 1", overflow: "hidden", borderBottom: "1px solid rgba(201,169,97,0.14)" } },
@@ -873,14 +910,14 @@
                       p.tagline ? h("p", { className: "b-vn-tag", style: { fontFamily: sans, fontSize: 13, fontWeight: 300, lineHeight: 1.65, color: "rgba(232,228,220,0.68)", margin: "8px 0 0" } }, p.tagline) : null,
                       h("div", { className: "b-vn-foot", style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginTop: "auto", paddingTop: 18, flexWrap: "wrap" } },
                         p.price ? h("span", { style: { fontFamily: serif, fontSize: 22, color: GOLD } }, p.price) : h("span", null),
-                        buy ? h("a", { className: "b-vn-buy", href: buy, target: "_blank", rel: "noopener noreferrer sponsored", "aria-label": (amz ? "View " + p.name + " on Amazon" : ali ? "View " + p.name + " on AliExpress" : "Buy " + p.name), style: { display: "inline-block", border: "1px solid " + GOLD, color: "#E4C989", textDecoration: "none", padding: "10px 16px", fontFamily: mono, fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", transition: "background .2s, color .2s" } }, (amz ? "View on Amazon" : ali ? "View on AliExpress" : "Buy") + " ↗")
+                        buy ? h("a", { className: "b-vn-buy", href: buy, target: "_blank", rel: "noopener noreferrer sponsored", "aria-label": (pl !== "other" ? "View " + p.name + " on " + plName : "Buy " + p.name), style: { display: "inline-block", border: "1px solid " + GOLD, color: "#E4C989", textDecoration: "none", padding: "10px 16px", fontFamily: mono, fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", transition: "background .2s, color .2s" } }, (pl !== "other" ? "View on " + plName : "Buy") + " ↗")
                             : h("span", { style: { fontFamily: mono, fontSize: 11, letterSpacing: "0.16em", textTransform: "uppercase", color: "rgba(232,228,220,0.5)" } }, p.soldOut ? "Sold out" : "Coming soon"))));
                 }))
             : h("p", { style: { fontFamily: sans, fontSize: 14, fontWeight: 300, color: "rgba(232,228,220,0.65)", margin: "28px 0 0" } }, "Nothing on the shelf matches that search.")) : null,
           shown.length > page.length ? h("div", { style: { textAlign: "center", marginTop: 30 } },
             h("button", { className: "b-vn-chip b-vn-more", onClick: () => setLimit(limit + 24), style: { cursor: "pointer", background: "transparent", border: "1px solid " + GOLD, color: "#E4C989", padding: "14px 28px", fontFamily: mono, fontSize: 11, letterSpacing: "0.16em", textTransform: "uppercase" } }, "Show more (" + (shown.length - page.length) + " left)")) : null,
 
-          anyAmazon ? h("p", { style: { fontFamily: sans, fontSize: 12, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.6)", maxWidth: 760, margin: "34px 0 0", borderTop: "1px solid rgba(201,169,97,0.14)", paddingTop: 18 } }, "As an Amazon Associate, The Brial Endowment earns from qualifying purchases. Items marked AliExpress or Official store link to AliExpress through its affiliate programme (Official store means the item is sold by the brand's own verified store there), and the endowment also earns a commission from qualifying purchases there; their photos come from AliExpress and their prices, shipping and sellers are set on AliExpress. Prices and availability are set by Amazon and shown on Amazon. Links to search results open Amazon's current listings for that item. Images marked Illustration are representative pictures made for The Brial Endowment, not photos of a specific listing; the real product photos are on Amazon. Photos with a credit line are real product photos shared under open licences on Wikimedia Commons, credited to their photographers; the model pictured may differ from the current version on Amazon.") : null)),
+          anyAmazon ? h("p", { style: { fontFamily: sans, fontSize: 12, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.6)", maxWidth: 760, margin: "34px 0 0", borderTop: "1px solid rgba(201,169,97,0.14)", paddingTop: 18 } }, "As an Amazon Associate, The Brial Endowment earns from qualifying purchases. Items marked Shopee ID link to Shopee Indonesia through the Shopee Affiliate Program, for buyers in Indonesia, and the endowment earns a commission from qualifying purchases there too. Verified original means the product is sold by the brand's own official store on that platform, checked by The Brial Endowment. Items marked AliExpress or Official store link to AliExpress through its affiliate programme (Official store means the item is sold by the brand's own verified store there), and the endowment also earns a commission from qualifying purchases there; their photos come from AliExpress and their prices, shipping and sellers are set on AliExpress. Prices and availability are set by Amazon and shown on Amazon. Links to search results open Amazon's current listings for that item. Images marked Illustration are representative pictures made for The Brial Endowment, not photos of a specific listing; the real product photos are on Amazon. Photos with a credit line are real product photos shared under open licences on Wikimedia Commons, credited to their photographers; the model pictured may differ from the current version on Amazon.") : null)),
 
 
       // How it works

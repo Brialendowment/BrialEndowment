@@ -17,7 +17,8 @@ GoPro DJI Insta360 Garmin Anker Soundcore Kindle Casio Texas-Instruments Fluke K
 Stanley Mitutoyo Shure Rode Sennheiser Audio-Technica Corsair Razer SteelSeries HyperX Kingston Crucial SanDisk WD Seagate
 Samsonite Osprey Moleskine Pilot Staedtler Faber-Castell Sharpie Post-it TP-Link Netgear Belkin Epson Brother Knipex Wera
 Leatherman Marshall Jabra Philips UGREEN Baseus Edifier Xiaomi OnePlus ZHIYUN Keychron Elgato BenQ ViewSonic Arduino
-Raspberry-Pi Black+Decker Dremel JanSport Herschel Pentel Zebra-Pen uni-ball Prismacolor Ticonderoga""".split()}
+Raspberry-Pi Black+Decker Dremel JanSport Herschel Pentel Zebra-Pen uni-ball Prismacolor Ticonderoga iQOO vivo OPPO realme
+Motorola Hisense Netac Tapo ASRock Gree Krisbow Deli Polytron Sharp Panasonic Advan Infinix Tecno TCL""".split()}
 BIG = {b.replace("-", " ") for b in BIG}
 
 # Estimated commission in percent. Amazon US: Computers 2.5, tools and home improvement 3, books 4.5, all other 4.
@@ -27,15 +28,33 @@ ALIEXPRESS_RATE = 3.0   # Portals shows 3.0% on most brand store items; raise pe
 
 
 def store_of(it):
-    if it.get("source") == "aliexpress" or "aliexpress" in it.get("link", ""): return "aliexpress"
-    if "amazon." in it.get("link", ""): return "amazon"
+    l = it.get("link", "")
+    if it.get("source") == "aliexpress" or "aliexpress" in l: return "aliexpress"
+    if it.get("source") == "shopee" or "shopee." in l: return "shopee"
+    if it.get("source") == "tokopedia" or "tokopedia." in l or "tiktok.com" in l: return "tokopedia"
+    if it.get("source") == "ebay" or "ebay." in l: return "ebay"
+    if "amazon." in l: return "amazon"
     return "other"
+
+
+VERIFIED_PREFIX = ("vc-ao-", "vc-ab-", "vc-am-", "vc-sp-", "vc-tt-")   # official brand stores checked under Standar Mall Ori
+
+
+def quality(it):
+    # 2: complete listing with a clear photo of the product itself, a brand and a direct product link
+    # 1: has a photo (category illustration counts) and a product link; 0: the rest
+    ph = it.get("photo") or {}
+    clear = bool(ph) and not ph.get("type")
+    direct = any(x in it.get("link", "") for x in ("/dp/", "s.click", "/item/", "s.shopee", "/product/", "/itm/"))
+    if clear and (it.get("brand") or it.get("store")) and direct: return 2
+    if ph and direct: return 1
+    return 0
 
 
 def score(it):
     st = store_of(it)
     ph = it.get("photo") or {}
-    if ph.get("source") in ("aliexpress", "amazon"): s = 34          # real store photo through the API
+    if ph.get("source") in ("aliexpress", "amazon", "shopee", "tokopedia", "ebay"): s = 34          # real store photo through the API
     elif ph: s = 16                                                   # open licence photo or illustration
     else: s = 0                                                       # sketch plate
     b = (it.get("brand") or "").lower()
@@ -43,14 +62,14 @@ def score(it):
     elif b: s += 8
     elif it.get("store"): s += 6
     rate = it.get("rate")
-    if rate is None: rate = ALIEXPRESS_RATE if st == "aliexpress" else AMAZON_RATE.get(it.get("category"), 4.0)
+    if rate is None: rate = ALIEXPRESS_RATE if st == "aliexpress" else 4.0 if st == "shopee" else AMAZON_RATE.get(it.get("category"), 4.0)
     s += min(10, round(rate * 2))
     pop = it.get("pop")
     if pop is None: pop = max(0, (it.get("rank") or 0) - 20) * 800      # older lists only kept a rank
     s += min(15, round(math.log10(pop + 1) * 3)) if pop else 0
     if it.get("pick"): s += 6
     link = it.get("link", "")
-    s += 4 if ("/dp/" in link or "s.click" in link or "/item/" in link) else 0
+    s += 4 if any(x in link for x in ("/dp/", "s.click", "/item/", "s.shopee", "/product/", "/itm/")) else 0
     return max(1, min(79, s))
 
 
@@ -59,6 +78,9 @@ def apply(cat):
     for it in items:
         if isinstance(it.get("rank"), (int, float)) and it["rank"] >= 80 and not it.get("pop"): it["pick"] = True
         it["rank"] = score(it)
+        it["platform"] = store_of(it)
+        it["q"] = quality(it)
+        if it["id"].startswith(VERIFIED_PREFIX): it["verified"] = True
     # Same rank: mix brands so one store does not fill a whole screen (round robin, best sellers first).
     from collections import defaultdict, OrderedDict
     bands = defaultdict(list)
