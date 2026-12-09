@@ -728,7 +728,7 @@
     const [extra, setExtra] = useState([]);
     useEffect(() => {
       let live = true;
-      fetch("/venture-catalog.json?v=w12p10").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.items)) setExtra(j.items.map(x => ({ shown: true, ...x }))); }).catch(() => {});
+      fetch("/venture-catalog.json?v=w12p11").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.items)) setExtra(j.items.map(x => ({ shown: true, ...x }))); }).catch(() => {});
       return () => { live = false; };
     }, []);
     useEffect(() => {
@@ -775,7 +775,8 @@
     // (phones, audio, watches, cameras, travel bags), still complete listings first and still taking turns by platform.
     const ALLURE_BRAND = { apple: 12, samsung: 10, sony: 10, dji: 10, bose: 9, marshall: 9, gopro: 9, garmin: 9, samsonite: 9, dyson: 9, beats: 8, sennheiser: 8, kindle: 8, jbl: 8, insta360: 8, fujifilm: 8, canon: 8, nikon: 8, xiaomi: 7, huawei: 7, oppo: 7, vivo: 7, realme: 6, iqoo: 6, logitech: 6, lenovo: 6, asus: 6, dell: 6, hp: 5, casio: 6, rode: 6, shure: 6, anker: 5, soundcore: 5, keychron: 5, edifier: 5, nintendo: 8, microsoft: 7, "tp-link": 3, tapo: 3, baseus: 4, ugreen: 4, hisense: 5, sharp: 4, panasonic: 5, lg: 6, philips: 5, herschel: 7, tumi: 9, osprey: 6, jansport: 6 };
     const ALLURE_SUB = { "Smartphones": 6, "Tablets & e-readers": 5, "Audio": 5, "Wearables": 5, "Cameras": 5, "Laptops": 5, "Luggage & travel": 4, "Displays": 3, "TVs": 3, "Smart home": 3, "Gimbals & stabilizers": 3, "Microphones": 2, "Fridges & washers": 2, "Air conditioning": 2, "Kitchen & home": 2, "Power & charging": 1, "Storage & printing": -2, "Monitors & accessories": -1, "Camera support": -2, "Camera accessories": -2, "PC parts": -1, "Hand tools": -2, "Meters & testers": -2, "Wiring & connectors": -3, "Notebooks & paper": -2, "Drawing & drafting": -2, "Workbench": -2, "Safety & PPE": -3 };
-    const allure = p => (ALLURE_BRAND[String(p.brand || "").toLowerCase()] || 0) + (ALLURE_SUB[p.sub] || 0);
+    const PLAIN = /replacement|ear ?pads?|cushion|\bcase\b|cover|protector|strap|\bband\b|cable|adapter|wired|\bmount\b|holder|charger|refill|\bfilter\b|battery pack/i;
+    const allure = p => (ALLURE_BRAND[String(p.brand || "").toLowerCase()] || 0) + (ALLURE_SUB[p.sub] || 0) - (PLAIN.test(p.name || "") ? 8 : 0);
     const showcase = cat === "All" && !ql;
     shown.forEach((p, i) => { p.__i = i; p.__a = showcase ? allure(p) : 0; });
     shown.sort((a, b) => (tierOf(b) - tierOf(a)) || (b.__a - a.__a) || (rankOf(b) - rankOf(a)) || (a.__i - b.__i));
@@ -788,8 +789,9 @@
         const brandOf = p => String(p.brand || p.store || "").toLowerCase();
         while (lanes.some(l => l.length)) lanes.forEach(l => {
           if (!l.length) return;
-          const recent = out.slice(-3).map(brandOf);
-          let k = l.findIndex((p, n) => n < 40 && (!brandOf(p) || recent.indexOf(brandOf(p)) < 0));
+          const recent = out.slice(-3).map(brandOf), recentSub = showcase ? out.slice(-2).map(p => p.sub) : [];
+          let k = l.findIndex((p, n) => n < 40 && (!brandOf(p) || recent.indexOf(brandOf(p)) < 0) && recentSub.indexOf(p.sub) < 0);
+          if (k < 0) k = l.findIndex((p, n) => n < 40 && (!brandOf(p) || recent.indexOf(brandOf(p)) < 0));
           if (k < 0) k = 0;
           out.push(l.splice(k, 1)[0]);
         });
