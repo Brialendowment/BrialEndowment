@@ -17,6 +17,7 @@ KEYS = ["power bank", "charger", "cable", "hub", "adapter", "earbuds", "tws", "h
 CD = "Computers & devices"; G = "Gadgets"; HA = "Home & appliances"; EL = "Electrical & electronics"
 CC = "Content & creators"; SP = "Smartphones & tablets"; CS = "Construction & site"; ED = "Education tools"
 RULES = [  # (words, category, sub, sketch); first match wins, whole words only
+    (("laptop backpack", "laptop bag"), "Travel & study abroad", "Luggage & travel", "backpack"),
     (("recording mixer", "audio interface", "livetrak"), CC, "Microphones", "mic"),
     (("gimbal", "stabilizer", "osmo mobile"), CC, "Gimbals & stabilizers", "gimbal"),
     (("staple gun", "tacker"), CS, "Hand tools", "toolset"),
