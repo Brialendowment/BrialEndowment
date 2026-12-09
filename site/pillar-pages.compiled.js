@@ -728,7 +728,7 @@
     const [extra, setExtra] = useState([]);
     useEffect(() => {
       let live = true;
-      fetch("/venture-catalog.json?v=w12p23").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.items)) setExtra(j.items.map(x => ({ shown: true, ...x }))); }).catch(() => {});
+      fetch("/venture-catalog.json?v=w12p24").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.items)) setExtra(j.items.map(x => ({ shown: true, ...x }))); }).catch(() => {});
       return () => { live = false; };
     }, []);
     useEffect(() => {
