@@ -728,7 +728,7 @@
     const [extra, setExtra] = useState([]);
     useEffect(() => {
       let live = true;
-      fetch("/venture-catalog.json?v=w12p09").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.items)) setExtra(j.items.map(x => ({ shown: true, ...x }))); }).catch(() => {});
+      fetch("/venture-catalog.json?v=w12p10").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.items)) setExtra(j.items.map(x => ({ shown: true, ...x }))); }).catch(() => {});
       return () => { live = false; };
     }, []);
     useEffect(() => {
@@ -766,13 +766,19 @@
     const PLAT_NAME = { amazon: "Amazon", aliexpress: "AliExpress", tokopedia: "Tokopedia", shopee: "Shopee", ebay: "eBay", other: "Other" };
     const platsHere = PLAT_ORDER.filter(k => products.some(p => platOf(p) === k));
     const togglePlat = k => { setPlats(plats.indexOf(k) >= 0 ? plats.filter(x => x !== k) : plats.concat(k)); setLimit(24); };
-    const shown = products.filter(p => !(cat === "All" && !ql && !ver && !plats.length && p.featured) && (cat === "All" || (p.category || "More") === cat) && (sub === "All" || p.sub === sub) && (!ver || p.verified) && (!plats.length || plats.indexOf(platOf(p)) >= 0) && (!ql || ((p.name || "") + " " + (p.tagline || "") + " " + (p.brand || "") + " " + (p.category || "") + " " + (p.sub || "")).toLowerCase().indexOf(ql) >= 0));
+    const shown = products.filter(p => !(cat === "All" && !ql && !ver && !plats.length && p.featured) && !(cat === "All" && !ql && ((p.category || "") === "Books" || own.indexOf(p) >= 0)) && (cat === "All" || (p.category || "More") === cat) && (sub === "All" || p.sub === sub) && (!ver || p.verified) && (!plats.length || plats.indexOf(platOf(p)) >= 0) && (!ql || ((p.name || "") + " " + (p.tagline || "") + " " + (p.brand || "") + " " + (p.category || "") + " " + (p.sub || "")).toLowerCase().indexOf(ql) >= 0));
     // Shelf order (9 Dec 2026): complete listings with a clear product photo, a big brand and a direct link first (tier q,
     // then rank), and inside every tier the platforms take turns: Amazon, AliExpress, Tokopedia, Shopee, then again.
     const rankOf = p => (typeof p.rank === "number" ? p.rank : (own.indexOf(p) >= 0 ? 90 : 0));
     const tierOf = p => (pinId && p.id === pinId ? 9 : own.indexOf(p) >= 0 ? 3 : typeof p.q === "number" ? p.q : (imgOf(p) ? 1 : 0));
-    shown.forEach((p, i) => { p.__i = i; });
-    shown.sort((a, b) => (tierOf(b) - tierOf(a)) || (rankOf(b) - rankOf(a)) || (a.__i - b.__i));
+    // The All view (no search) is the window display: well known lifestyle brands and the products people want first
+    // (phones, audio, watches, cameras, travel bags), still complete listings first and still taking turns by platform.
+    const ALLURE_BRAND = { apple: 12, samsung: 10, sony: 10, dji: 10, bose: 9, marshall: 9, gopro: 9, garmin: 9, samsonite: 9, dyson: 9, beats: 8, sennheiser: 8, kindle: 8, jbl: 8, insta360: 8, fujifilm: 8, canon: 8, nikon: 8, xiaomi: 7, huawei: 7, oppo: 7, vivo: 7, realme: 6, iqoo: 6, logitech: 6, lenovo: 6, asus: 6, dell: 6, hp: 5, casio: 6, rode: 6, shure: 6, anker: 5, soundcore: 5, keychron: 5, edifier: 5, nintendo: 8, microsoft: 7, "tp-link": 3, tapo: 3, baseus: 4, ugreen: 4, hisense: 5, sharp: 4, panasonic: 5, lg: 6, philips: 5, herschel: 7, tumi: 9, osprey: 6, jansport: 6 };
+    const ALLURE_SUB = { "Smartphones": 6, "Tablets & e-readers": 5, "Audio": 5, "Wearables": 5, "Cameras": 5, "Laptops": 5, "Luggage & travel": 4, "Displays": 3, "TVs": 3, "Smart home": 3, "Gimbals & stabilizers": 3, "Microphones": 2, "Fridges & washers": 2, "Air conditioning": 2, "Kitchen & home": 2, "Power & charging": 1, "Storage & printing": -2, "Monitors & accessories": -1, "Camera support": -2, "Camera accessories": -2, "PC parts": -1, "Hand tools": -2, "Meters & testers": -2, "Wiring & connectors": -3, "Notebooks & paper": -2, "Drawing & drafting": -2, "Workbench": -2, "Safety & PPE": -3 };
+    const allure = p => (ALLURE_BRAND[String(p.brand || "").toLowerCase()] || 0) + (ALLURE_SUB[p.sub] || 0);
+    const showcase = cat === "All" && !ql;
+    shown.forEach((p, i) => { p.__i = i; p.__a = showcase ? allure(p) : 0; });
+    shown.sort((a, b) => (tierOf(b) - tierOf(a)) || (b.__a - a.__a) || (rankOf(b) - rankOf(a)) || (a.__i - b.__i));
     (() => {
       const out = []; let i = 0;
       while (i < shown.length) {
@@ -865,7 +871,7 @@
           products.length ? h("div", { className: "b-vn-filters", style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap", marginTop: featured.length ? 56 : 40 } },
             h("div", { role: "tablist", "aria-label": "Departments", className: "b-vn-tabs", style: { display: "flex", gap: 8, flexWrap: "wrap" } },
               ["All"].concat(cats).map(k => {
-                const on = cat === k, cnt = k === "All" ? products.length : products.filter(p => (p.category || "More") === k).length;
+                const on = cat === k, cnt = k === "All" ? products.filter(p => (p.category || "") !== "Books" && own.indexOf(p) < 0).length : products.filter(p => (p.category || "More") === k).length;
                 return h("button", { key: k, role: "tab", "aria-selected": on, className: "b-vn-chip", onClick: () => pickCat(k), style: { cursor: "pointer", border: "1px solid " + (on ? GOLD : "rgba(232,228,220,0.2)"), background: on ? "rgba(201,169,97,0.16)" : "transparent", color: on ? "#E4C989" : "rgba(232,228,220,0.78)", padding: "9px 14px", fontFamily: sans, fontSize: 12.5, fontWeight: 500, minHeight: 40 } }, k, h("span", { style: { fontFamily: mono, fontSize: 10, marginLeft: 8, opacity: 0.7 } }, cnt));
               })),
             h("input", { className: "b-vn-q", type: "search", value: q, onChange: e => { setQ(e.target.value); setLimit(24); }, placeholder: "Search the shelf", "aria-label": "Search the shelf", style: { flex: "0 1 280px", minWidth: 0, background: "rgba(10,22,40,0.6)", border: "1px solid rgba(232,228,220,0.2)", color: CREAM, padding: "11px 14px", fontFamily: sans, fontSize: 14, minHeight: 42 } })) : null,
