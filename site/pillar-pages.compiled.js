@@ -939,8 +939,8 @@
               h("div", { style: { fontFamily: mono, fontSize: 11, color: GOLD, letterSpacing: "0.14em" } }, f.n),
               h("div", { style: { fontFamily: serif, fontSize: 23, marginTop: 12 } }, f.t),
               h("div", { style: { fontFamily: sans, fontSize: 13, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.65)", marginTop: 10 } }, f.d)))), h("div", { style: { marginTop: 34, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 } },
-            h("span", { style: { fontFamily: mono, fontSize: 11, color: "rgba(232,228,220,0.6)", letterSpacing: "0.18em", textTransform: "uppercase", marginRight: 6 } }, "Follow the shelf on Pinterest"),
-            [["https://www.pinterest.com/brialendowment/", "Pinterest, worldwide"], ["https://id.pinterest.com/brialbisnis/", "Pinterest Indonesia, Shopee picks"]].map(([u, t]) => h("a", { key: u, className: "b-vn-chip", href: u, target: "_blank", rel: "noopener", style: { border: "1px solid rgba(201,169,97,0.45)", color: "#E4C989", textDecoration: "none", padding: "11px 18px", fontFamily: mono, fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase" } }, t))))),
+            h("span", { style: { fontFamily: mono, fontSize: 11, color: "rgba(232,228,220,0.6)", letterSpacing: "0.18em", textTransform: "uppercase", marginRight: 6 } }, "Follow the shelf"),
+            [["https://www.amazon.com/shop/brialendowment", "Our Amazon storefront"], ["https://www.pinterest.com/brialendowment/", "Pinterest, worldwide"], ["https://id.pinterest.com/brialbisnis/", "Pinterest Indonesia, Shopee picks"]].map(([u, t]) => h("a", { key: u, className: "b-vn-chip", href: u, target: "_blank", rel: "noopener", style: { border: "1px solid rgba(201,169,97,0.45)", color: "#E4C989", textDecoration: "none", padding: "11px 18px", fontFamily: mono, fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase" } }, t))))),
 
       // Quote
       h("div", { style: { padding: "clamp(70px, 9vw, 110px) " + pad } },
