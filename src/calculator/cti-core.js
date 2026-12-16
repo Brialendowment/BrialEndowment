@@ -225,7 +225,31 @@ function conformContinuous(fck, res, sigma) {
   return { fck, res, n, sum: rE(tot, 1), mean, s, sigma, lo, hi, s_ok: lo <= s && s <= hi, M: rE(1.48 * sigma, 1), crit_m, ok_m: mean >= crit_m,
     crit_i: fck - 4, mn: Math.min(...res), ok_i: Math.min(...res) >= fck - 4 };
 }
-return { T, PSI, KG, round: { hu, py, rE, r5m, ceil0, floor2, ceil10 }, kfac, fcrSI, fcrUS, fcrNoData, fcrEN, wcInterp, bb0, design, moisture,
+
+// ---- 6.4 trial batches (Worked Examples 6.6 and 6.7) ----
+// adjust a trial batch: yield (Eq. 6.6), water per m3 of the concrete made, slump rule 2.4 kg/m3 per 10 mm,
+// optional air rule 3 kg/m3 per 1 % the other way, cement to hold w/cm (rounded up), sand again by absolute volume (Eq. 6.5)
+function trialAdjust(p) {
+  const M = hu(p.M, 2), Y = hu(M / p.dens, 5), YL = hu(Y * 1000, 1), RY = hu(Y / (p.volL / 1000), 3);
+  const wBatch = hu(p.water * p.volL / 1000, 3), wMade = py(wBatch / (YL / 1000), 0);
+  const dS = p.slumpTarget - p.slump, dWs = py(dS * 0.24, 0);
+  const dWa = p.airRule && p.airTarget != null ? py(-3 * (p.airTarget - p.air), 0) : 0;
+  const water = wMade + dWs + dWa, cem = ceil0(water / p.wcm);
+  const Vw = py(water / 1000, 4), Vc = py(cem / (p.rdCem * 1000), 4), Va = py(p.air / 100, 4), Vg = p.Vg != null ? p.Vg : py(p.gravel / (p.RDc * 1000), 4);
+  const Vs = py(1 - (Vw + Vc + Va + Vg), 4); if (Vs <= 0) fail('No room left for sand: check the inputs.');
+  const sand = py(Vs * p.RDf * 1000, 0);
+  return { M, Y, YL, RY, wBatch, wMade, dS, dWs, dWa, water, cem, Vw, Vc, Va, Vg, Vs, sand, gravel: p.gravel };
+}
+// three trials at different w/cm bracket f'cr: interpolate, rounded down to 0.01; cement = water / w/cm, rounded up
+function threePoint(pts, fcr, water) {
+  const s = pts.slice().sort((a, b) => a[0] - b[0]);
+  for (let i = 0; i + 1 < s.length; i++) {
+    const [x1, y1] = s[i], [x2, y2] = s[i + 1];
+    if (y1 >= fcr && fcr >= y2) { const raw = x1 + (y1 - fcr) / (y1 - y2) * (x2 - x1), wcm = floor2(hu(raw, 4)); return { ok: true, x1, y1, x2, y2, raw, wcm, cem: water ? ceil0(water / wcm) : null }; }
+  }
+  return { ok: false, max: Math.max(...s.map(r => r[1])), min: Math.min(...s.map(r => r[1])) };
+}
+return { T, PSI, KG, trialAdjust, threePoint, round: { hu, py, rE, r5m, ceil0, floor2, ceil10 }, kfac, fcrSI, fcrUS, fcrNoData, fcrEN, wcInterp, bb0, design, moisture,
   wcFrom, wdens, sandp, kdefOf, bre, breFA, enLimits, kvalue, conformInitial, conformContinuous, cubeOf, usv,
   psi: v => 10 * Math.floor(v * PSI / 10 + 0.5), mpa: v => hu(v / PSI, 1) };
 })();

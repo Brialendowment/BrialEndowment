@@ -1039,6 +1039,10 @@ function cmp(path, got, exp) {
   const ok = typeof exp === 'number' ? Math.abs(got - exp) < 1e-9 : got === exp;
   if (!ok) { bad++; console.log('  MISMATCH ' + path + ': expected ' + exp + ', got ' + got); }
 }
+// Section 6.4: Worked Example 6.6 (adjusting a 25 L trial batch) and Worked Example 6.7 (three-point curve)
+CASES.push({ name: 'WE 6.6 trial batch adjustment', call: 'trialAdjust', args: [{ volL: 25, M: 10.08 + 4.47 + 26.61 + 17.64, dens: 2385, water: 193, slump: 50, slumpTarget: 90, air: 1.2, wcm: 0.48, rdCem: 3.15, gravel: 1059, RDc: 2.61, RDf: 2.60 }],
+  exp: { M: 58.80, Y: 0.02465, YL: 24.7, RY: 0.986, wBatch: 4.825, wMade: 195, dWs: 10, water: 205, cem: 428, Vw: 0.205, Vc: 0.1359, Va: 0.012, Vg: 0.4057, Vs: 0.2414, sand: 628 } });
+CASES.push({ name: 'WE 6.7 three-point curve', call: 'threePoint', args: [[[0.42, 44.0], [0.48, 37.5], [0.54, 31.5]], 34.0, 205], exp: { ok: true, x1: 0.48, y1: 37.5, x2: 0.54, y2: 31.5, raw: 0.515, wcm: 0.51, cem: 402 } });
 let cases = 0;
 for (const c of CASES) {
   const before = bad; cases++;

@@ -113,6 +113,50 @@ function mod2() {
   $('m_ex').addEventListener('change', () => { const v = $('m_ex').value; if (v === 'F1') $('m_al').value = 'moderate'; else if (v === 'F2' || v.indexOf('F3') === 0) $('m_al').value = 'severe'; });
   const run = wrap('p2', mod2run); p.addEventListener('input', run); p.addEventListener('change', run); run();
   p.addEventListener('click', e => { const b = e.target.closest('[data-send]'); if (b) sendToMoisture(); });
+  modTrial(p);
+}
+// ---------- Module 2, part 2: trial batch adjustment and the three-point curve (Section 6.4) ----------
+function modTrial(p) {
+  p.insertAdjacentHTML('beforeend', '<h3 class="sub" style="margin-top:2rem">Trial batches: adjust, then read w/cm from three trials</h3>' +
+  '<p class="note">Book reference: Chapter 6, Section 6.4, Equation 6.6, Table 6.12, Worked Examples 6.6 and 6.7. SI units, as in the book\'s examples.</p>' +
+  '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))"><div class="card"><h3>Adjust a trial batch</h3><div class="fields">' +
+   F('j_v', 'Trial volume', 25, { unit: 'L' }) + F('j_m', 'Total mass batched', 58.80, { unit: 'kg', hint: 'Worked Example 6.6: 10.08 + 4.47 + 26.61 + 17.64.' }) +
+   F('j_d', 'Measured density', 2385, { unit: 'kg/m³' }) + F('j_w', 'Design free water', 193, { unit: 'kg/m³' }) +
+   F('j_s', 'Measured slump', 50, { unit: 'mm' }) + F('j_st', 'Target slump', 90, { unit: 'mm' }) +
+   F('j_a', 'Measured air', 1.2, { unit: '%' }) + F('j_ar', 'Also correct water for air (3 kg/m³ per 1 %)', false, { type: 'checkbox' }) + F('j_at', 'Target air', 2.0, { unit: '%' }) +
+   F('j_wc', 'w/cm to hold', 0.48, { step: '0.01' }) + F('j_rc', 'Cement relative density', 3.15, { step: '0.01' }) +
+   F('j_g', 'Gravel, OD', 1059, { unit: 'kg/m³' }) + F('j_rg', 'Gravel relative density', 2.61, { step: '0.01' }) + F('j_rf', 'Sand relative density', 2.60, { step: '0.01' }) +
+  '</div></div><div class="card out" id="p2tout" aria-live="polite"></div></div>' +
+  '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))"><div class="card"><h3>Three-point curve</h3><div class="fields">' +
+   F('k_p', 'Trials: w/cm and 28-day strength (MPa), one per line', '', { type: 'text', hint: 'Example: 0.42 44.0; 0.48 37.5; 0.54 31.5' }) +
+   F('k_f', 'f′cr', 34.0, { unit: 'MPa' }) + F('k_w', 'Adjusted water', 205, { unit: 'kg/m³' }) + F('k_t', 'Cement from Table 6.6, for comparison', 428, { unit: 'kg/m³' }) +
+  '</div></div><div class="card out" id="p2kout" aria-live="polite"></div></div>');
+  $('k_p').value = '0.42 44.0; 0.48 37.5; 0.54 31.5';
+  const r1 = wrap('p2t', trialRun), r2 = wrap('p2k', curveRun), run = () => { r1(); r2(); };
+  p.addEventListener('input', run); p.addEventListener('change', run); run();
+}
+function trialRun() {
+  $('j_at').closest('.f').style.display = $('j_ar').checked ? '' : 'none';
+  const o = C.trialAdjust({ volL: num('j_v'), M: num('j_m'), dens: num('j_d'), water: num('j_w'), slump: num('j_s'), slumpTarget: num('j_st'), air: num('j_a'), airRule: $('j_ar').checked, airTarget: num('j_at'),
+    wcm: num('j_wc'), rdCem: num('j_rc'), gravel: num('j_g'), RDc: num('j_rg'), RDf: num('j_rf') });
+  const st = [['Yield (Eq. 6.6)', ['M = ' + nf(o.M, 2) + ' kg; Y = ' + nf(o.M, 2) + ' / ' + num('j_d') + ' = ' + nf(o.Y, 5) + ' m³ ≈ ' + nf(o.YL, 1) + ' L; RY = ' + nf(o.Y, 5) + ' / ' + nf(num('j_v') / 1000, 3) + ' = ' + nf(o.RY, 3)]],
+    ['Water per m³ of the concrete actually made', [num('j_w') + ' × ' + nf(num('j_v') / 1000, 3) + ' = ' + nf(o.wBatch, 3) + ' kg free water in the batch; ' + nf(o.wBatch, 3) + ' / ' + nf(o.YL / 1000, 4) + ' = ' + o.wMade + ' kg/m³ (the measured slump belongs to this water)']],
+    ['Slump correction and cement (Table 6.12)', [(o.dS >= 0 ? '+' : '−') + Math.abs(o.dS) + ' mm × 2.4 kg per 10 mm = ' + (o.dWs >= 0 ? '+' : '−') + Math.abs(o.dWs) + ' kg (rounded)' + (o.dWa ? '; air ' + (o.dWa >= 0 ? '+' : '−') + Math.abs(o.dWa) + ' kg' : '') + '; water ' + o.wMade + (o.dWs >= 0 ? ' + ' : ' − ') + Math.abs(o.dWs) + (o.dWa ? (o.dWa >= 0 ? ' + ' : ' − ') + Math.abs(o.dWa) : '') + ' = ' + o.water + ' kg; cement ' + o.water + ' / ' + nf(num('j_wc'), 2) + ' = ' + o.cem + ' kg (rounded up)']],
+    ['Sand again by Eq. 6.5, gravel unchanged, air as measured', ['1 − (' + nf(o.Vw, 3) + ' + ' + nf(o.Vc, 4) + ' + ' + nf(o.Va, 3) + ' + ' + nf(o.Vg, 4) + ') = ' + nf(o.Vs, 4) + '; × ' + nf(num('j_rf') * 1000, 0) + ' = ' + o.sand + ' kg']]];
+  return '<h3>Adjusted mix per m³ (OD)</h3><div class="big"><div class="kpi"><span>Yield</span><strong>' + nf(o.YL, 1) + ' L</strong><span>RY ' + nf(o.RY, 3) + '</span></div><div class="kpi"><span>Water</span><strong>' + o.water + ' kg</strong></div><div class="kpi"><span>Cement</span><strong>' + o.cem + ' kg</strong></div><div class="kpi"><span>Sand</span><strong>' + o.sand + ' kg</strong></div></div>' +
+    '<p class="note">' + (o.RY < 1 ? 'RY below 1: the customer gets less concrete than paid for.' : o.RY > 1 ? 'RY above 1: the cement per m³ is lower than designed.' : 'The batch made its design volume.') + ' Adjusted mix: water ' + o.water + ', cement ' + o.cem + ', gravel ' + o.gravel + ', sand ' + o.sand + ' kg/m³. Batch it again to confirm.</p>' + stepsHTML(st);
+}
+function curveRun() {
+  const pts = $('k_p').value.split(/[;\n]+/).map(s => s.trim().split(/[\s,]+/).map(Number)).filter(a => a.length >= 2 && a.every(isFinite));
+  if (pts.length < 2) throw new Error('Enter at least two trials: w/cm and strength, separated by a semicolon.');
+  const f = num('k_f'), w = num('k_w'), o = C.threePoint(pts, f, w);
+  if (!o.ok) return '<p class="warn">f′cr ' + f + ' MPa lies outside the trials (' + o.min + ' to ' + o.max + ' MPa). Never extrapolate beyond the trial range: batch another trial.</p>';
+  const tab = num('k_t'), diff = tab - o.cem;
+  return '<h3>Result</h3><div class="big"><div class="kpi"><span>w/cm</span><strong>' + nf(o.wcm, 2) + '</strong></div><div class="kpi"><span>Cement</span><strong>' + o.cem + ' kg/m³</strong><span>' + (diff >= 0 ? diff + ' kg less' : -diff + ' kg more') + ' than ' + tab + '</span></div></div>' +
+    stepsHTML([['Bracket f′cr', [f + ' MPa lies between ' + o.y1 + ' MPa (w/cm ' + nf(o.x1, 2) + ') and ' + o.y2 + ' MPa (w/cm ' + nf(o.x2, 2) + ')']],
+      ['Interpolate', ['w/cm = ' + nf(o.x1, 2) + ' + (' + o.y1 + ' − ' + f + ') / (' + o.y1 + ' − ' + o.y2 + ') × ' + nf(o.x2 - o.x1, 2) + ' = ' + nf(o.raw, 3) + ' ⟹ ' + nf(o.wcm, 2)]],
+      ['Cement', [w + ' / ' + nf(o.wcm, 2) + ' = ' + o.cem + ' kg/m³']]]) +
+    '<p class="note">Then recompute the sand (Step 7). A curve belongs to its materials: a new cement, fly ash, aggregate or season calls for new trials.</p>';
 }
 let lastDesign = null;
 function mod2run() {
