@@ -2096,7 +2096,7 @@ function num(id) { const el = $(id), v = parseFloat(String(el.value).replace(','
 function optNum(id) { const s = String($(id).value).trim(); if (s === '') return null; const v = parseFloat(s.replace(',', '.')); return isFinite(v) ? v : null; }
 function stepsHTML(st) { return '<ol class="steps">' + st.map(s => '<li><b>' + s[0] + '</b>' + s[1].map(x => x.indexOf('<') === 0 ? x : EQ(x)).join('') + '</li>').join('') + '</ol>'; }
 function head(title, ref, free) { return '<div class="ph"><div><h2>' + title + '</h2><p class="ref">Book reference: ' + ref + '</p></div><button class="btn noprint" type="button" data-print>Print results</button></div>'; }
-function block(title, fields, outId, wide) { return '<div class="grid"' + (wide ? ' style="grid-template-columns:minmax(0,460px) minmax(0,1fr)"' : '') + '><div class="card"><h3>' + title + '</h3><div class="fields">' + fields + '</div></div><div class="card out" id="' + outId + '" aria-live="polite"></div></div>'; }
+function block(title, fields, outId, wide) { return '<div class="grid"' + (wide ? ' style="grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))"' : '') + '><div class="card"><h3>' + title + '</h3><div class="fields">' + fields + '</div></div><div class="card out" id="' + outId + '" aria-live="polite"></div></div>'; }
 function live(panel, pairs) {
   const run = () => pairs.forEach(p => { const out = $(p[0]); try { out.innerHTML = p[1](); } catch (e) { out.innerHTML = '<p class="err" role="alert">' + esc(e.message) + '</p>'; } });
   const el = $(panel); el.addEventListener('input', run); el.addEventListener('change', run); run(); return run;
@@ -2349,7 +2349,7 @@ let modelState = 'idle', modelErr = '';
 function mod4() {
   const p = $('p4');
   p.innerHTML = head('Strength estimator', 'Chapter 16; Chapter 22, Section 22.6 and Worked Example 22.4; Chapter 23, Section 23.4, Worked Examples 23.2 and 23.3') + LIMIT +
-  '<div class="grid" style="grid-template-columns:minmax(0,460px) minmax(0,1fr)"><div class="card"><h3>Mix and model</h3><div class="fields">' +
+  '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))"><div class="card"><h3>Mix and model</h3><div class="fields">' +
     F('d_mode', 'Model', 'book', { full: true, opts: [['book', 'The book\'s model (D1, XGBoost, Chapter 22)'], ['own', 'Your own linear model, residuals and range box (Worked Example 23.3)']] }) +
     F('d_lv', 'Interval level', '90', { opts: [['80', '80 percent'], ['90', '90 percent'], ['95', '95 percent']] }) +
     '<div class="f" id="d_bookwrap" style="grid-column:1/-1"><div class="fields">' +
@@ -2457,7 +2457,7 @@ function mod5() {
     F('e_ss', 'Sodium silicate solution', 120, { unit: 'kg/m³' }) + F('e_na', 'Dry Na₂O in the silicate', 17.11, { unit: 'kg/m³' }) + F('e_si', 'Dry SiO₂ in the silicate', 35.32, { unit: 'kg/m³' }) +
     F('e_co', 'Coarse aggregate', 1100, { unit: 'kg/m³' }) + F('e_fi', 'Fine aggregate', 680, { unit: 'kg/m³' }) + F('e_w', 'Added water (no factor, mass only)', 0, { unit: 'kg/m³' }) +
     F('e_h', 'Heat curing at 60 °C or above', false, { check: true }), 'p5a') +
-  '<div class="grid" style="grid-template-columns:minmax(0,460px) minmax(0,1fr)"><div class="card"><h3>B. Screen many mixes</h3><div class="fields">' +
+  '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))"><div class="card"><h3>B. Screen many mixes</h3><div class="fields">' +
     F('g_src', 'Mixes to screen', 'draw', { full: true, opts: [['draw', 'Draw random mixes in the search box of Chapter 17'], ['file', 'Load a candidate file (CSV, columns of ch17_candidates.csv)']] }) +
     F('g_n', 'Number of mixes', 5000, { hint: 'Up to 20,000. A run of 20,000 takes a few seconds.' }) + F('g_seed', 'Seed', 20261202, { hint: 'The same seed draws the same mixes again.' }) +
     F('g_file', 'Candidate file', '', { full: true, file: true, hint: 'The companion file ch17_candidates.csv (<a href=\"/downloads/p11/\" target=\"_blank\" rel=\"noopener\">download page</a>) gives the 20,000 mixes of the book.' }) +
