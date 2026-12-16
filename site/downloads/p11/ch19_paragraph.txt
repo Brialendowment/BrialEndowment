@@ -1,0 +1,4 @@
+We fitted a gradient boosting model to 120 mixes from 14 studies. Under a random
+split the RMSE was 6.8 MPa and R2 was 0.71. Under a split grouped by study (5 folds)
+the RMSE was 11.9 MPa and R2 was 0.29, while the training mean gave an RMSE of 14.2
+MPa. The model settings were tuned over 48 candidates.

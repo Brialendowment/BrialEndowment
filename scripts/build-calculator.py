@@ -32,7 +32,7 @@ STORE = os.path.join(ROOT, "site", "store.js")
 REG_START = "  // >>> CALC REGISTRY (generated from src/calculator/tools.json by scripts/build-calculator.py)"
 REG_END = "  // <<< CALC REGISTRY"
 REG_ANCHOR = "  // Default e-books shown until the founder edits the catalog.\n"
-SETS = ["cti", "gpc"]
+SETS = ["cti", "gpc", "mlgpc"]
 
 
 def read(name):

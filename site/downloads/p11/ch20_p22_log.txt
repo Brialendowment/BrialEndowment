@@ -1,0 +1,6 @@
+data: 10 rows from MINI, 8 source studies, one input: slag_share = ggbfs_kg_m3 / (fa_kg_m3 + ggbfs_kg_m3)
+model: ordinary least squares line, scikit-learn 1.9.1, Python 3.13.18
+seed: 20261202 (no random step is used)
+split_1: leave-one-row-out, pooled RMSE 11.52 MPa
+split_2: leave-one-study-out, pooled RMSE 11.79 MPa
+baseline: training mean, leave-one-study-out, pooled RMSE 16.69 MPa

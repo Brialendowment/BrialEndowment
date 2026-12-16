@@ -1,0 +1,13 @@
+Run log:
+data: D1 28-day subset, 963 rows from 86 studies, 28 inputs, target 28-day compressive strength (cube value when present, otherwise cylinder, no shape conversion)
+model: XGBoost, 300 trees, learning rate 0.05, depth 4, settings fixed in advance, no tuning
+seed: 20261202
+split_random: random 5-fold repeated 5 times, RMSE 7.66 MPa (1.111 ksi), R2 0.73
+split_grouped: 5 folds grouped by study, RMSE 13.29 MPa (1.927 ksi), R2 0.17
+baseline: training mean, 5 folds grouped by study, RMSE 14.89 MPa (2.160 ksi)
+interval: split conformal, 90 percent, half width 26.869 MPa (3.897 ksi), from 184 calibration rows of 22 whole studies
+gap: grouped RMSE is 1.60 MPa (0.233 ksi) below the training mean on the same folds
+loso: leave one study out, 62 scored studies: median RMSE 10.52 MPa (1.526 ksi), quartiles 8.20 MPa (1.190 ksi) and 14.65 MPa (2.126 ksi); R2 below 0 in 38 folds; fold sizes median 9, largest 86 rows
+domain: range box of the 28 inputs and a 5-neighbor distance threshold of 5.942 from 779 training rows
+external: five-input twin of the model, 119 concrete rows from 12 sources of a second data set, RMSE 31.07 MPa (4.507 ksi) against 25.92 MPa (3.760 ksi) for the training mean
+external_coverage: 90 percent interval coverage 0.790 against a nominal 0.90

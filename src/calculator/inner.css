@@ -1,3 +1,4 @@
+[hidden]{display:none!important}
 /* Styles inside each calculator (one shadow root per book's module set).
    Colours and fonts come from the page (:root in shell.html), so every module set looks the same. */
 :host{display:block}

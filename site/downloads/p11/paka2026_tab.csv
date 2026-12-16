@@ -1,0 +1,11 @@
+mix_code,fibre_length_cm,fibre_length_source,na_ratio_pct,fly_ash_g,perlite_g,water_g,hemp_fibre_pct,sp_g,src_design,wl300_pct,wl600_pct,wl900_pct,src_weight_loss,upv_before_kms,upv300_kms,upv600_kms,upv900_kms,src_upv
+Reference,0,coding by the book (no fibre; the article prints no length for Ref),10,450,220,105,0,6,Table 3 p.6,4.88,7.01,8.18,Table 4 p.14,2.15,1.7,1.53,3.62,Table 5 p.14
+H1-0.50,1,mix code rule p.5 (H = hemp; first number = length in cm),10,450,220,115,0.50,6,Table 3 p.6,,,,,,,,,
+H1-0.75,1,mix code rule p.5,10,450,220,125,0.75,6,Table 3 p.6,4.24,7.11,7.36,Table 4 p.14,2.19,1.74,1.55,3.67,Table 5 p.14
+H1-1.00,1,mix code rule p.5,10,450,220,135,1.00,6,Table 3 p.6,,,,,,,,,
+H2-0.50,2,mix code rule p.5,10,450,220,115,0.50,6,Table 3 p.6,,,,,,,,,
+H2-0.75,2,mix code rule p.5,10,450,220,125,0.75,6,Table 3 p.6,4.54,7.76,8.25,Table 4 p.14,2.15,1.7,1.52,3.68,Table 5 p.14
+H2-1.00,2,mix code rule p.5,10,450,220,135,1.00,6,Table 3 p.6,,,,,,,,,
+H3-0.50,3,mix code rule p.5,10,450,220,115,0.50,6,Table 3 p.6,,,,,,,,,
+H3-0.75,3,mix code rule p.5,10,450,220,125,0.75,6,Table 3 p.6,4.71,7.93,8.75,Table 4 p.14,2.32,1.81,1.59,3.62,Table 5 p.14
+H3-1.00,3,mix code rule p.5,10,450,220,135,1.00,6,Table 3 p.6,,,,,,,,,

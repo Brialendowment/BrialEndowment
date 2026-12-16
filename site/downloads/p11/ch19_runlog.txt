@@ -1,0 +1,8 @@
+rows 120
+studies 14
+grouped_folds 5
+rmse_random 6.8
+r2_random 0.71
+rmse_grouped 11.9
+r2_grouped 0.29
+rmse_baseline 14.2

@@ -1,0 +1,5 @@
+kind,name,a,b
+number,n_rows,10,0
+number,n_test,3,0
+number,r2_heldout,0.7905,0.0005
+order,scaler_after_split,StandardScaler(),test =
