@@ -187,6 +187,7 @@ dialog::backdrop{background:rgba(4,9,18,.72)}
    </section>
    <div id="app-cti"></div>
    <div id="app-gpc" hidden></div>
+   <div id="app-gc" hidden></div>
    <div id="app-mlgpc" hidden></div>
   </main>
   <div class="acct macct" id="acct-m" hidden></div>
@@ -707,6 +708,181 @@ return { T, M, NA2, KGYD, KSI, hu, naohFromNa, naFromNaOH, dH10, molarity, heatM
   oxideRatios, blendOx, mixRatios, scaleBatch, yieldOf, labYield, perMpa, compare, inventory, sensitivity, activatorShare, toLb, toOz, lbToG, galOf, BTU_KJ, GAL_L, FT3_YD3 };
 })();
 </script>
+<script id="calc-core-gc">
+// gc-core.js: calculation code of the Geopolymer mix design tools (book P10, "Geopolymer Concrete", Chapter 6).
+// One plain object, no DOM, no requests. Test cases with the printed book values: src/calculator/test-gc.mjs.
+// Rounding follows the book (Section 6.2): round half up, every step uses the values printed before it;
+// masses to 0.1 kg, volumes to 0.1 L, A/B to two decimals (an interpolated A/B is rounded down to 0.01),
+// w/gs to three decimals, trial masses to 0.01 kg or 0.01 lb.
+const GC = (function () {
+'use strict';
+const NOTE = "A learning and screening tool. It does not replace trial mixes, standards or an engineer's judgment.";
+const PSI = 145.04, LB_YD = 1.6856, FT3_L = 28.3168, LBFT3_KGM3 = 16.0185, WATER_LBFT3 = 62.4, KSI = 0.14504;
+
+function rh(v, d) { if (!isFinite(v)) return v; const s = v < 0 ? -1 : 1; return s * Number(Math.round(Number(Math.abs(v) + 'e' + d)) + 'e-' + d); }
+const L1 = v => rh(v, 1);
+const sum = a => a.reduce((s, v) => s + v, 0);
+const floor2 = v => Math.floor(v * 100 + 1e-7) / 100;
+
+// ---------- normal distribution (Eq. 6.4 and Figure 6.3) ----------
+function cdf(x) { // Abramowitz and Stegun 7.1.26 on erf, |error| < 1.5e-7
+  const t = 1 / (1 + 0.3275911 * Math.abs(x) / Math.SQRT2), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x / 2);
+  return x >= 0 ? (1 + y) / 2 : (1 - y) / 2;
+}
+function invcdf(p) { // Acklam, relative error < 1.2e-9
+  const a = [-3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2, 1.383577518672690e2, -3.066479806614716e1, 2.506628277459239],
+    b = [-5.447609879822406e1, 1.615858368580409e2, -1.556989798598866e2, 6.680131188771972e1, -1.328068155288572e1],
+    c = [-7.784894002430293e-3, -3.223964580411365e-1, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783],
+    d = [7.784695709041462e-3, 3.224671290700398e-1, 2.445134137142996, 3.754408661907416];
+  const pl = 0.02425; let q, r;
+  if (p < pl) { q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  if (p > 1 - pl) return -invcdf(1 - p);
+  q = p - 0.5; r = q * q;
+  return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+
+// ---------- step 2: target mean strength, Eq. 6.4 (and the same in psi) ----------
+// fcr = fc + z s / sqrt(n); z for the chance p of the average falling below fc (2.326 for 1 in 100)
+function target(fc, s, n, p) {
+  n = n || 3; p = p || 0.01;
+  const z = rh(-invcdf(p), 3), sq = rh(Math.sqrt(n), 3), sn = rh(s / sq, 3), marg = rh(z * sn, 1), fcr = rh(fc + marg, 1);
+  return { fc, s, n, p, z, sq, sn, marg, fcr, pSingle: rh(cdf((fc - fcr) / s) * 100, 0),
+    psi: { fc: rh(fc * PSI / 10, 0) * 10, fcr: rh(fcr * PSI / 10, 0) * 10, fcRaw: rh(fc * PSI, 0), fcrRaw: rh(fcr * PSI, 0) } };
+}
+// the same check in psi, without rounding the margin to 0.1 (Snell, Obla and Carino 2024 example: 4,553 psi)
+function targetPsi(fc, s, n, p) { const z = rh(-invcdf(p || 0.01), 3), sq = rh(Math.sqrt(n || 3), 3); return { z, sq, marg: z * s / sq, fcr: rh(fc + z * s / sq, 0) }; }
+
+// ---------- step 6: A/B for a target from a strength series, Eq. 6.5 ----------
+// series: [[ratio, strength, slump?], ...]; strength falls as the ratio rises. Interpolated ratio rounded DOWN to 0.01.
+function ratioFor(series, fcr) {
+  const s = series.slice().sort((a, b) => a[0] - b[0]);
+  for (let i = 0; i + 1 < s.length; i++) {
+    const [x1, y1] = s[i], [x2, y2] = s[i + 1];
+    if ((y1 >= fcr && fcr >= y2) || (y1 <= fcr && fcr <= y2)) {
+      const dy = rh(y1 - fcr, 2), span = rh(y1 - y2, 2), raw = x1 + dy / span * (x2 - x1);
+      return { ok: true, x1, y1, x2, y2, dy, span, raw, ab: floor2(raw), tested: y1 >= fcr ? x1 : x2 };
+    }
+  }
+  const max = Math.max.apply(null, s.map(r => r[1])), min = Math.min.apply(null, s.map(r => r[1]));
+  return { ok: false, above: fcr > max, below: fcr < min, max, min };
+}
+// strength and slump expected at a ratio, by straight lines between tested points
+function readSeries(series, ab, col) {
+  const s = series.slice().sort((a, b) => a[0] - b[0]).filter(r => isFinite(r[col]));
+  for (let i = 0; i + 1 < s.length; i++) if (ab >= s[i][0] - 1e-9 && ab <= s[i + 1][0] + 1e-9) return s[i][col] + (ab - s[i][0]) / (s[i + 1][0] - s[i][0]) * (s[i + 1][col] - s[i][col]);
+  return null;
+}
+
+// ---------- routes of Designs 1 and 2 (inputs as printed in the sources) ----------
+const ROUTES = {
+  pavithra: { id: 'pavithra', name: 'Design 1: heat cured fly ash (Pavithra et al. 2016)', ref: 'Example 6.2; Pavithra et al. (2016), pp. 118 to 122',
+    curing: 'oven 60 °C (140 °F) for 24 h, 100 mm cubes', A: 200, R: 1.5, M: 16, ceiling: 186, air: 0.02, sp: 1.0, spRange: [0.8, 1.5],
+    binder: [{ key: 'fa', name: 'fly ash', SG: 2.2, share: 1 }],
+    sh: { SG: 1.4506, solids: 0.455 }, ss: { SG: 1.35, solids: 0.345 },
+    agg: [{ key: 'mm20', name: '20 mm', SG: 2.73, share: 0.28 }, { key: 'mm12_5', name: '12.5 mm', SG: 2.76, share: 0.32 }, { key: 'mm6_3', name: '6.3 mm', SG: 2.61, share: 0.20 }, { key: 'sand', name: 'sand', SG: 2.63, share: 0.20 }],
+    series: [[0.4, 53.56, 35], [0.5, 45.95, 60], [0.6, 37.12, 80], [0.7, 33.41, 110], [0.8, 23.45, null]], seriesNote: 'Pavithra et al. (2016), Table 4, p. 122; 0.80: collapse' },
+  reddy: { id: 'reddy', name: 'Design 2: ambient cured fly ash and slag 70:30 (Reddy et al. 2018)', ref: 'Example 6.3; Reddy et al. (2018), pp. 713 to 719',
+    curing: 'room temperature, 100 mm cubes', A: 200, R: 1.5, M: 14, ceiling: 185, air: 0.02, sp: 1.2, spRange: null,
+    binder: [{ key: 'fa', name: 'fly ash', SG: 2.1, share: 0.70 }, { key: 'gg', name: 'slag (GGBS)', SG: 2.93, share: 0.30 }],
+    sh: { SG: 1.4115, solids: 0.4115 }, ss: { SG: 1.40, solids: 0.375 },
+    agg: [{ key: 'mm20', name: '20 mm', SG: 2.70, share: 0.19 }, { key: 'mm12_5', name: '12.5 mm', SG: 2.71, share: 0.20 }, { key: 'mm6_3', name: '6.3 mm', SG: 2.68, share: 0.22 }, { key: 'mm4_75', name: '4.75 mm', SG: 2.63, share: 0.39 }],
+    series: [[0.4, 66.23, 40], [0.5, 56.42, 62], [0.6, 49.58, 75], [0.7, 39.6, 110], [0.8, 32.73, 160]], seriesNote: 'Reddy et al. (2018), Table 5, p. 719' }
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+
+// ---------- steps 6 to 10: proportions per m3, Eqs. 6.1 to 6.3 and 5.1 ----------
+// r: route-like object (A, R, air, sp, binder[], sh, ss, agg[]); ab: the chosen ratio
+function design(r, ab) {
+  if (!(ab > 0)) throw new Error('A/B must be above zero.');
+  const A = r.A, B = L1(A / ab);
+  const shB = sum(r.binder.map(b => b.share));
+  if (Math.abs(shB - 1) > 1e-6) throw new Error('The binder shares must add to 1 (now ' + rh(shB, 3) + ').');
+  const bm = []; let left = B;
+  r.binder.forEach((b, i) => { const m = i === r.binder.length - 1 ? L1(left) : L1(B * b.share); left = L1(left - m); bm.push(m); });
+  const sh = L1(A / (r.R + 1)), ss = L1(A - sh);
+  const w_sh = L1(sh * (1 - r.sh.solids)), w_ss = L1(ss * (1 - r.ss.solids)), w = L1(w_sh + w_ss);
+  const sh_sol = L1(sh - w_sh), ss_sol = L1(ss - w_ss), gs = L1(B + sh_sol + ss_sol), wgs = rh(w / gs, 3);
+  const vb = r.binder.map((b, i) => L1(bm[i] / b.SG)), vsh = L1(sh / r.sh.SG), vss = L1(ss / r.ss.SG);
+  const vp = L1(sum(vb) + vsh + vss), vair = L1(1000 * r.air), vta = L1(1000 * (1 - r.air) - vp);
+  if (vta <= 0) throw new Error('The paste takes the whole cubic meter: raise A/B or lower A.');
+  const shA = sum(r.agg.map(a => a.share));
+  if (Math.abs(shA - 1) > 1e-6) throw new Error('The aggregate shares must add to 1 (now ' + rh(shA, 3) + ').');
+  const ag = r.agg.map(a => L1(a.share * vta * a.SG)), va = r.agg.map(a => rh(a.share * vta, 2));
+  const sp = L1(B * r.sp / 100), tot = L1(B + sh + ss + sp + sum(ag));
+  const lines = r.binder.map((b, i) => ({ key: b.key, name: b.name, kg: bm[i], kind: 'binder' }))
+    .concat([{ key: 'sh', name: 'NaOH solution' + (r.M ? ' ' + r.M + ' M' : ''), kg: sh, kind: 'act' }, { key: 'ss', name: 'Na silicate solution', kg: ss, kind: 'act' }, { key: 'sp', name: 'superplasticizer', kg: sp, kind: 'sp' }])
+    .concat(r.agg.map((a, i) => ({ key: a.key, name: a.name, kg: ag[i], kind: 'agg' })));
+  return { A, ab, B, bm, sh, ss, w_sh, w_ss, w, sh_sol, ss_sol, gs, wgs, vb, vsh, vss, vp, vair, vta, va, ag, sp, tot, lines,
+    aggTot: L1(sum(ag)), underCeiling: r.ceiling ? w <= r.ceiling : null };
+}
+
+// ---------- step 11: free moisture on aggregate fractions (Eqs. 5.2, 5.3) ----------
+// moist: {key: free moisture %}; water comes out of added water first, else out of the make-up water of the hydroxide solution
+function moisture(d, r, moist, addedWater) {
+  const rows = []; let water = 0;
+  r.agg.forEach((a, i) => { const p = moist && moist[a.key]; if (p) { const wtr = L1(d.ag[i] * p / 100); water = L1(water + wtr); rows.push({ key: a.key, name: a.name, pct: p, ssd: d.ag[i], wet: L1(d.ag[i] + wtr), water: wtr }); } });
+  const out = { rows, water };
+  if (addedWater > 0) { out.from = 'added'; out.addedNew = L1(addedWater - water); out.short = out.addedNew < 0; return out; }
+  out.from = 'naoh'; out.shWaterNew = L1(d.w_sh - water); out.shNew = L1(d.sh - water); out.shSolids = d.sh_sol; out.short = out.shWaterNew < 0;
+  return out;
+}
+
+// ---------- step 12: trial batch sheet, SI and US (Examples 6.2 and 6.4) ----------
+function trialSI(lines, volL) { const t = lines.map(l => rh(L1(l.kg) * volL / 1000, 2)); return { volL, ft3: rh(volL / FT3_L, 2), trial: t, tot: rh(sum(t), 2), perTot: L1(sum(lines.map(l => l.kg))) }; }
+function trialUS(lines, ft3) {
+  const lb = lines.map(l => L1(L1(l.kg) * LB_YD)), f = rh(ft3 / 27, 5), t = lb.map(v => rh(v * f, 2));
+  return { ft3, L: rh(ft3 * FT3_L, 1), f, lb, lbTot: L1(sum(lb)), trial: t, tot: rh(sum(t), 2) };
+}
+
+// ---------- Section 6.11: a three-mix trial series brackets the target (Example 6.11) ----------
+function bracketTrials(points, fcr) { return ratioFor(points, fcr); }
+
+// ---------- Eq. 6.6: yield of a trial ----------
+// SI: masses kg per design volume (m3), unit weight kg/m3; US: lb per design volume (ft3, 27 for a yd3), unit weight lb/ft3
+function yieldCheck(o) {
+  const us = o.units === 'US', V = o.V || (us ? 27 : 1), tot = L1(o.total);
+  const uwDes = L1(tot / V), Y = rh(tot / o.uw, us ? 2 : 4), RY = rh(Y / V, 3);
+  const dY = rh(Y - V, us ? 2 : 4), binderAct = L1(o.binder * V / Y), actAct = L1(o.act * V / Y);
+  const sgTerms = (o.agg || []).map(a => rh(a.share * a.SG, 3)), sgAgg = rh(sum(sgTerms), 3);
+  const cut = L1(dY * sgAgg * (us ? WATER_LBFT3 : 1000));
+  const tol = o.tol || [0.98, 1.02];
+  return { units: us ? 'US' : 'SI', V, tot, uwDes, uw: o.uw, Y, RY, dY, overPct: rh((Y / V - 1) * 100, 1), binderAct, actAct, sgTerms, sgAgg, cut,
+    inTol: RY >= tol[0] && RY <= tol[1], tol, uwOther: us ? rh(o.uw * LBFT3_KGM3, 0) : rh(o.uw / LBFT3_KGM3, 1) };
+}
+
+// ---------- Table 6.15: formulation library (as printed; masses kg/m3 unless g or a share is shown) ----------
+const LIB = [
+ { id: 'L1', src: 'Pavithra et al. (2016), M2', page: 'Tables 2, 4, pp. 121 to 122', binder: 'fly ash 400', act: 'NaOH solution 16 M 80; silicate solution 120', coarse: '20 mm 500; 12.5 mm 578; 6.3 mm 341', sand: '344', sp: '4', cure: 'oven 60 °C, 24 h', fc: '45.95 MPa, 28 d, 100 mm cube', chk: 'silicate modulus; cylinder strength', sc: 'Concrete', typ: 'Fly ash, heat cured', route: 'pavithra' },
+ { id: 'L2', src: 'Sarker (2011), Mix 2', page: 'Table 5, p. 1025', binder: 'fly ash 408', act: 'NaOH solution 14 M 41; silicate solution 103; added water 15', coarse: '10 mm 555; 7 mm 647', sand: '647', sp: '5.6', cure: 'steam 60 °C, 24 h', fc: '32.5 and 39.5 MPa, 28 d, 100 × 200 mm cylinder (two batches)', chk: 'slump', sc: 'Concrete', typ: 'Fly ash, heat cured' },
+ { id: 'L3', src: 'Hardjito and Rangan (2005), Mixture 2', page: 'Table 4.1, p. 39; Table 4.9, p. 47', binder: 'fly ash 476', act: 'NaOH solution 8 M 48; silicate solution 120', coarse: '20 mm 277; 14 mm 370; 7 mm 647', sand: '554', sp: 'none', cure: 'oven 60 °C, 24 h', fc: '57 MPa, 7 d, 100 × 200 mm cylinder', chk: '7-day value only', sc: 'Concrete', typ: 'Fly ash, heat cured' },
+ { id: 'L4', src: 'Castel and Foster (2015)', page: 'Table 2, p. 49; Table 4, p. 50', binder: 'fly ash 193.5; HPA 51.9; slag 42.5', act: 'NaOH solution 12 M 45.2; silicate solution 112.9; added water 59.0', coarse: 'basalt 10 mm 1144.6', sand: '710.4', sp: 'not printed', cure: '80 °C, 2 d, then 23 °C', fc: '46.5 MPa, 28 d, 100 × 200 mm cylinder', chk: 'setting time', sc: 'Concrete', typ: 'Blend, heat cured' },
+ { id: 'L5', src: 'Nath and Sarker (2017), A40 S15', page: 'Table 2, p. 24; Table 3, p. 25', binder: 'fly ash 340; slag 60', act: 'silicate solution 114.3; NaOH solution 14 M 45.7', coarse: 'coarse 1209', sand: '651', sp: 'none', cure: 'room temperature, value not printed', fc: '46.6 MPa, 28 d, 100 × 200 mm cylinder', chk: 'setting time; slump', sc: 'Concrete', typ: 'Fly ash and slag, ambient' },
+ { id: 'L6', src: 'Reddy et al. (2018), M2', page: 'Table 3, p. 717; Table 5, p. 719', binder: 'fly ash 280; slag 120', act: 'NaOH solution 14 M 80; silicate solution 120', coarse: '20 mm 340; 12.5 mm 360; 6.3 mm 391', sand: '4.75 mm 680', sp: '4.8', cure: 'room temperature, value not printed', fc: '56.42 MPa, 28 d, 100 mm cube', chk: 'setting time of the mix', sc: 'Concrete', typ: 'Fly ash and slag, ambient', route: 'reddy' },
+ { id: 'L7', src: 'Singh et al. (2016), Mix 2', page: 'Table 2, p. 173', binder: 'fly ash 300; slag 150', act: 'activator solution 180.0 (molarity not printed)', coarse: '10 mm 516.4; 20 mm 541.8', sand: '742.7', sp: '6.7', cure: 'room temperature, value not printed', fc: '35.38 MPa, 28 d, 150 × 300 mm cylinder', chk: 'molarity; silicate modulus', sc: 'Concrete', typ: 'Fly ash and slag, ambient' },
+ { id: 'L8', src: 'Zheng et al. (2024), SFGPC1', page: 'Table 2, p. 3; Table 4, p. 6', binder: 'fly ash 0.80, slag 0.20 (per unit binder)', act: 'solution 0.451 per unit binder', coarse: 'stone 2.238 per unit binder', sand: '1.214 per unit binder', sp: 'admixture 0.03 per unit binder', cure: 'natural curing, 28 d', fc: '52.4 MPa, 28 d, 150 mm cube; fiber 1% by volume', chk: 'sand SG; solution density (Example 6.8 assumes both)', sc: 'Concrete', typ: 'Steel fiber' },
+ { id: 'L9', src: 'Sun et al. (2023), case study', page: 'Table 7, p. 15', binder: 'slag 286; fly ash 95', act: 'NaOH pearls 18; silicate solution 19; added water 144', coarse: '8 to 16 mm 821; 2 to 8 mm 338', sand: '658', sp: 'none', cure: '20 °C, sealed', fc: '31 MPa, 7 d; 51.3 MPa, 90 d; 150 mm cube', chk: '28-day strength', sc: 'Concrete', typ: 'Slag led' },
+ { id: 'L10', src: 'Thomas and Peethamparan (2015), GGBFS6', page: 'Tables 2, 3, p. 52', binder: 'slag 570', act: 'solution 228 (Na₂O 2.5% of binder, modulus 1.5)', coarse: '9.5 mm 780', sand: '658', sp: 'none', cure: '22 °C, sealed', fc: '52.6 MPa, 28 d, 75 × 150 mm cylinder', chk: 'setting time; NaOH and silicate split', sc: 'Concrete', typ: 'Slag led' },
+ { id: 'L11', src: 'Tayeh et al. (2021), G-100D', page: 'Table 3, p. 5; Table 4, pp. 6 to 7', binder: 'slag 450', act: 'solution 225 (14 M; hydroxide to silicate 1 to 2.5)', coarse: 'dolomite, 60% of aggregate (a share, not a mass)', sand: '40% of aggregate', sp: '2% of binder', cure: '80 °C, 24 h', fc: '56.8 MPa, 28 d, 150 mm cube', chk: 'aggregate masses', sc: 'Concrete', typ: 'Slag led' },
+ { id: 'L12', src: 'Tayeh et al. (2021), F-50D50P', page: 'Table 3, p. 5; Table 4, pp. 6 to 7', binder: 'fly ash 450', act: 'solution 225 (14 M; hydroxide to silicate 1 to 2.5)', coarse: 'dolomite and pumice 50:50, 60% of aggregate (shares)', sand: '40% of aggregate', sp: '2% of binder', cure: '80 °C, 24 h', fc: '47.1 MPa, 28 d, 150 mm cube', chk: 'aggregate masses; density', sc: 'Concrete', typ: 'Lightweight' },
+ { id: 'L13', src: 'Gopalakrishna and Pasla (2023), 0.3MK15', page: 'Table 6, p. 6', binder: 'fly ash 367; slag 200; metakaolin 100', act: 'NaOH solution 16 M 80; silicate solution 120', coarse: 'recycled 12 to 20 mm 233; recycled 6 to 12 mm 587', sand: '608', sp: '2.10% of binder', cure: 'laboratory air, value not printed', fc: 'about 68 MPa, 28 d, 100 mm cube (read from Figure 10); split 3.25 MPa, 100 × 200 mm cylinder', chk: 'aggregate moisture; activator uptake', sc: 'Concrete', typ: 'Metakaolin' },
+ { id: 'L14', src: 'Dişçi and Polat (2022), C', page: 'Table 4, p. 3; Conclusions, p. 13', binder: 'ground perlite 500', act: 'solid NaOH 20; anhydrous silicate 183; water 250', coarse: '4 to 8 mm 342.3', sand: '0 to 2 mm 194.0; 0 to 4 mm 582.0; filler 23.0 (as printed)', sp: '10', cure: '90 °C, 72 h, sealed', fc: '26 MPa, 28 d, 50 mm cube', chk: 'aggregate densities', sc: 'Concrete (small aggregate)', typ: 'One-part' },
+ { id: 'L15', src: 'Paka et al. (2026), H3-0.75', page: 'Table 3, p. 6 of 30', binder: 'fly ash 450 g', act: 'NaOH solution, Na⁺ 10% of fly ash; water 125 g', coarse: 'none', sand: 'expanded perlite 220 g', sp: '6 g; hemp 0.75%, 3 cm', cure: '90 °C, 24 to 72 h', fc: '6.69 MPa after 24 h at 90 °C, 40 mm prism halves', chk: 'a mortar: no coarse aggregate', sc: 'Mortar', typ: 'Mortar' }
+];
+// Table 6.14: what to change first when a trial misses
+const RULES = [
+ { sym: 'Slump low', first: 'SP up within the source\'s range (0.8 to 1.5% of binder in Pavithra et al.)', avoid: 'added water', src: 'Pavithra p. 120; Reddy p. 716' },
+ { sym: 'Slump low, paste route', first: '+1 kg/m³ total water, about +2.7 mm, inside 160 to 195 kg/m³', avoid: 'leaving the advised range', src: 'Sun p. 12' },
+ { sym: 'Strength low, curve route', first: 'lower A/B by 0.05 and read the new ratio off the series (Eq. 6.5)', avoid: 'more binder at the same liquid without a volume check', src: 'Pavithra p. 120; Reddy p. 716' },
+ { sym: 'Strength low, paste route', first: '+1% Na₂O/b, about +5 MPa at 90 d (silicate present, Na₂O/b below 6%); +0.1 slag share, about +6 MPa, only without silicate or above 6% Na₂O/b', avoid: 'both at once', src: 'Sun pp. 12 to 13' },
+ { sym: 'One published correction', first: 'activator to binder raised from 0.35 to 0.40 with other masses changed: 30.26 to 35.38 MPa; two levers moved, so do not copy', avoid: '', src: 'Singh et al. 2016, pp. 173 to 174' },
+ { sym: 'Added water', first: 'strength rose when added water fell, same family', avoid: '', src: 'Sarker 2011, pp. 1023 to 1025' },
+ { sym: 'Density too low (lightweight)', first: 'less air entrainment or less pumice', avoid: '', src: 'Tayeh et al. 2021, p. 6' }
+];
+
+return { NOTE, PSI, LB_YD, FT3_L, LBFT3_KGM3, KSI, rh, L1, cdf, invcdf, target, targetPsi, ratioFor, readSeries, ROUTES, clone, design, moisture, trialSI, trialUS,
+  bracketTrials, yieldCheck, LIB, RULES };
+})();
+</script>
 <script id="calc-core-mlgpc">
 // mlgpc-core.js: calculation code of the Data and model tools (book P11, "Artificial Intelligence and Machine
 // Learning for Geopolymer Concrete"). One plain object, no DOM. Test cases with the printed book values:
@@ -1054,7 +1230,7 @@ return { KSI, LB_YD, YD3, TON, PSI, NOTE, MODEL_URL, rh, cell, parseTable, stats
 (function () {
 'use strict';
 // tools, groups and default settings: src/calculator/tools.json (placed here by the build)
-const REG = {"groups":{"cti":{"label":"Concrete","title":"Concrete mix design","book":"Concrete Technology Illustrated"},"gpc":{"label":"Geopolymer","title":"Geopolymer concrete","book":"Alternative Materials for Geopolymer Concrete"},"mlgpc":{"label":"Data & AI","title":"Data and model tools","book":"Artificial Intelligence and Machine Learning for Geopolymer Concrete"}},"tools":[{"app":"cti","n":1,"name":"Required strength","pro":false},{"app":"cti","n":2,"name":"ACI mix design","pro":false},{"app":"cti","n":3,"name":"BRE (DoE) mix design","pro":true},{"app":"cti","n":4,"name":"Moisture correction","pro":false},{"app":"cti","n":5,"name":"EN 206 checks","pro":true},{"app":"gpc","n":1,"name":"Na\u207a and NaOH","pro":false},{"app":"gpc","n":2,"name":"Silicate and Ms","pro":true},{"app":"gpc","n":3,"name":"Oxides to molar ratios","pro":true},{"app":"gpc","n":4,"name":"Batch to m\u00b3 and yd\u00b3","pro":false},{"app":"gpc","n":5,"name":"CO\u2082 per m\u00b3","pro":true},{"app":"mlgpc","n":1,"name":"Data check","pro":false},{"app":"mlgpc","n":2,"name":"Model metrics","pro":false},{"app":"mlgpc","n":3,"name":"Regression by hand","pro":false},{"app":"mlgpc","n":4,"name":"Strength estimator","pro":true},{"app":"mlgpc","n":5,"name":"Mix screener","pro":true}],"defaults":{"showPrices":false,"plans":[{"id":"p30","name":"1 month","days":30,"price":4.99,"url":"","shown":true,"best":false},{"id":"p90","name":"3 months","days":90,"price":12.99,"url":"","shown":true,"best":false},{"id":"p180","name":"6 months","days":180,"price":23.99,"url":"","shown":true,"best":false},{"id":"p365","name":"1 year","days":365,"price":39.99,"url":"","shown":true,"best":true}],"notice":{"on":false,"text":""},"proNote":"This is a Pro tool. It is open to everyone while subscriptions are being set up.","about":"Pro tools take the longer calculations of the books and work them step by step, with every number shown.","status":"They are open to everyone for now. Subscriptions open soon, and every subscription supports the work of The Brial Endowment.","soon":"In development: a step by step geopolymer mix designer, from target strength to trial batch.","policy":"Cancel any time. Your access continues until the end of the period you paid for. Payments are not refunded.","support":"hello@brialendowment.org","manageUrl":"https://whop.com/@me/settings/memberships/"}};
+const REG = {"groups":{"cti":{"label":"Concrete","title":"Concrete mix design","book":"Concrete Technology Illustrated"},"gpc":{"label":"Geopolymer","title":"Geopolymer concrete","book":"Alternative Materials for Geopolymer Concrete"},"gc":{"label":"Geopolymer mix","title":"Geopolymer concrete mix design","book":"Geopolymer Concrete"},"mlgpc":{"label":"Data & AI","title":"Data and model tools","book":"Artificial Intelligence and Machine Learning for Geopolymer Concrete"}},"tools":[{"app":"cti","n":1,"name":"Required strength","pro":false},{"app":"cti","n":2,"name":"ACI mix design","pro":false},{"app":"cti","n":3,"name":"BRE (DoE) mix design","pro":true},{"app":"cti","n":4,"name":"Moisture correction","pro":false},{"app":"cti","n":5,"name":"EN 206 checks","pro":true},{"app":"gpc","n":1,"name":"Na\u207a and NaOH","pro":false},{"app":"gpc","n":2,"name":"Silicate and Ms","pro":true},{"app":"gpc","n":3,"name":"Oxides to molar ratios","pro":true},{"app":"gpc","n":4,"name":"Batch to m\u00b3 and yd\u00b3","pro":false},{"app":"gpc","n":5,"name":"CO\u2082 per m\u00b3","pro":true},{"app":"gc","n":1,"name":"Target mean and A/B","pro":false},{"app":"gc","n":2,"name":"Mix designer, 12 steps","pro":true},{"app":"gc","n":3,"name":"Trial correction","pro":true},{"app":"gc","n":4,"name":"Yield check","pro":false},{"app":"gc","n":5,"name":"Formulation library","pro":false},{"app":"mlgpc","n":1,"name":"Data check","pro":false},{"app":"mlgpc","n":2,"name":"Model metrics","pro":false},{"app":"mlgpc","n":3,"name":"Regression by hand","pro":false},{"app":"mlgpc","n":4,"name":"Strength estimator","pro":true},{"app":"mlgpc","n":5,"name":"Mix screener","pro":true}],"defaults":{"showPrices":false,"plans":[{"id":"p30","name":"1 month","days":30,"price":4.99,"url":"","shown":true,"best":false},{"id":"p90","name":"3 months","days":90,"price":12.99,"url":"","shown":true,"best":false},{"id":"p180","name":"6 months","days":180,"price":23.99,"url":"","shown":true,"best":false},{"id":"p365","name":"1 year","days":365,"price":39.99,"url":"","shown":true,"best":true}],"notice":{"on":false,"text":""},"proNote":"This is a Pro tool. It is open to everyone while subscriptions are being set up.","about":"Pro tools take the longer calculations of the books and work them step by step, with every number shown.","status":"They are open to everyone for now. Subscriptions open soon, and every subscription supports the work of The Brial Endowment.","soon":"In development: a step by step geopolymer mix designer, from target strength to trial batch.","policy":"Cancel any time. Your access continues until the end of the period you paid for. Payments are not refunded.","support":"hello@brialendowment.org","manageUrl":"https://whop.com/@me/settings/memberships/"}};
 const GROUPS = REG.groups, DEF = REG.defaults;
 // What the founder set in the portal (SaaS console): which tools are Pro or hidden, plans, texts, and
 // whether Pro tools are locked to subscribers. Public settings; the page works without them.
@@ -2066,6 +2242,256 @@ ROOT.addEventListener('click', e => { if (e.target.closest('[data-print]')) wind
 mod1(); mod2(); mod3(); mod4(); mod5();
 ROOT.host.__show = show;
 })(window.__calcMount('gpc'));
+</script>
+<script id="app-gc-js">
+(function (ROOT) {
+'use strict';
+const C = GC, $ = id => ROOT.getElementById(id);
+const nf = (v, d) => (v == null || !isFinite(v) ? '–' : (d == null ? String(v) : C.rh(v, d).toFixed(d))).replace(/^-/, '−');
+const n1 = v => nf(v, 1), n2 = v => nf(v, 2);
+const big = v => (v == null || !isFinite(v) ? '–' : Number(v).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const EQ = s => '<div class="eq">' + s + '</div>';
+const NOTE = s => '<p class="note">' + s + '</p>';
+const WARN = s => '<p class="warn">' + s + '</p>';
+const KPI = (l, v, s) => '<div class="kpi"><span>' + l + '</span><strong>' + v + '</strong>' + (s ? '<span>' + s + '</span>' : '') + '</div>';
+const BIG = a => '<div class="big">' + a.join('') + '</div>';
+const LIMIT = '<p class="warn">' + C.NOTE + '</p>';
+const GRID = 'grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))';
+
+function F(id, label, val, o) {
+  o = o || {};
+  const hint = o.hint ? '<small class="h">' + o.hint + '</small>' : '', cls = 'f' + (o.full ? ' full' : '');
+  if (o.opts) return '<div class="' + cls + '"><label for="' + id + '">' + label + '</label><select id="' + id + '">' +
+    o.opts.map(x => '<option value="' + esc(x[0]) + '"' + (String(x[0]) === String(val) ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select>' + hint + '</div>';
+  if (o.area) return '<div class="' + cls + '"><label for="' + id + '">' + label + '</label><textarea id="' + id + '" rows="' + (o.rows || 6) + '" spellcheck="false" style="font:.86rem/1.45 var(--mono);white-space:pre;overflow:auto">' + esc(val) + '</textarea>' + hint + '</div>';
+  if (o.type === 'text') return '<div class="' + cls + '"><label for="' + id + '">' + label + '</label><input type="text" id="' + id + '" value="' + esc(val) + '" autocomplete="off">' + hint + '</div>';
+  return '<div class="' + cls + '"><label for="' + id + '">' + label + (o.unit ? ' <span class="u">(' + o.unit + ')</span>' : '') + '</label><input type="number" id="' + id + '" value="' + val + '" step="any" inputmode="decimal">' + hint + '</div>';
+}
+function num(id) { const el = $(id), v = parseFloat(String(el.value).replace(',', '.')); if (!isFinite(v)) { const l = ROOT.querySelector('label[for=' + id + ']'); throw new Error('Enter a number for "' + (l ? l.textContent.replace(/\s+/g, ' ').trim() : id) + '".'); } return v; }
+function stepsHTML(st) { return '<ol class="steps">' + st.map(s => '<li><b>' + s[0] + '</b>' + s[1].map(x => x.indexOf('<') === 0 ? x : EQ(x)).join('') + '</li>').join('') + '</ol>'; }
+function head(title, ref) { return '<div class="ph"><div><h2>' + title + '</h2><p class="ref">Book reference: ' + ref + '</p></div><button class="btn noprint" type="button" data-print>Print results</button></div>'; }
+function block(title, fields, outId) { return '<div class="grid" style="' + GRID + '"><div class="card"><h3>' + title + '</h3><div class="fields">' + fields + '</div></div><div class="card out" id="' + outId + '" aria-live="polite"></div></div>'; }
+function live(panel, pairs) {
+  const run = () => pairs.forEach(p => { const out = $(p[0]); try { out.innerHTML = p[1](); } catch (e) { out.innerHTML = '<p class="err" role="alert">' + esc(e.message) + '</p>'; } });
+  const el = $(panel); el.addEventListener('input', run); el.addEventListener('change', run); run(); return run;
+}
+const table = (cols, rows, tot) => '<div class="tw"><table><thead><tr>' + cols.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' +
+  rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + (tot ? '<tr class="tot">' + tot.map(c => '<td>' + c + '</td>').join('') + '</tr>' : '') + '</tbody></table></div>';
+// "ratio, strength, slump" lines to a series; slump optional
+function parseSeries(txt) {
+  const out = [];
+  String(txt).split(/\n/).forEach(line => {
+    const p = line.trim().split(/[\s,;\t]+/).filter(Boolean); if (!p.length) return;
+    const x = parseFloat(p[0].replace(',', '.')), y = parseFloat((p[1] || '').replace(',', '.')), s = p[2] != null ? parseFloat(p[2].replace(',', '.')) : null;
+    if (isFinite(x) && isFinite(y)) out.push([x, y, isFinite(s) ? s : null]);
+  });
+  if (out.length < 2) throw new Error('Enter at least two lines of the series: ratio A/B, strength in MPa, and the slump in mm if known.');
+  return out;
+}
+const seriesText = r => r.series.map(p => p[0].toFixed(2) + ', ' + p[1] + (p[2] != null ? ', ' + p[2] : '')).join('\n');
+const ROUTE_OPTS = [['pavithra', C.ROUTES.pavithra.name], ['reddy', C.ROUTES.reddy.name]];
+
+// ================= Tab 1: target mean strength and the ratio =================
+function mod1() {
+  $('p1').innerHTML = head('Target mean and A/B', 'Chapter 6, Section 6.3, Equations 6.4 and 6.5, Worked Example 6.1 and Figure 6.3') +
+  NOTE('A mix is designed for an average above the specified strength. Equation 6.4 sets that margin from the standard deviation of your own records; Equation 6.5 then reads the activator to binder ratio A/B off a strength series.') +
+  block('Requirement and records', F('a_fc', 'Specified strength f<sub>c</sub>', 40, { unit: 'MPa' }) + F('a_s', 'Standard deviation s of your records', 3.5, { unit: 'MPa', hint: 'From at least 30 results of a similar mix of the same plant.' }) +
+    F('a_n', 'Results averaged, n', 3) + F('a_p', 'Chance the average falls below f<sub>c</sub>', 1, { unit: '%', hint: '1 in 100 gives z = 2.326.' }) +
+    F('a_route', 'Strength series', 'pavithra', { full: true, opts: ROUTE_OPTS.concat([['own', 'My own series']]) }) +
+    F('a_ser', 'Series: A/B, strength (MPa), slump (mm)', seriesText(C.ROUTES.pavithra), { full: true, area: true, rows: 6, hint: 'One tested mix per line. Strength falls as A/B rises.' }) +
+    F('a_s2', 'Compare with a second s', 5, { unit: 'MPa', hint: 'Example 6.1 step 5 uses 5 MPa.' }), 'p1a');
+  $('a_route').addEventListener('change', () => { const r = C.ROUTES[$('a_route').value]; if (r) $('a_ser').value = seriesText(r); });
+  $('a_ser').addEventListener('input', () => { $('a_route').value = 'own'; });
+  live('p1', [['p1a', m1]]);
+}
+function m1() {
+  const fc = num('a_fc'), s = num('a_s'), n = Math.round(num('a_n')), p = num('a_p') / 100;
+  if (!(s > 0) || n < 1 || !(p > 0 && p < 0.5)) throw new Error('Use s above zero, n of 1 or more and a chance between 0 and 50%.');
+  const t = C.target(fc, s, n, p), t2 = C.target(fc, num('a_s2'), n, p), ser = parseSeries($('a_ser').value), r = C.ratioFor(ser, t.fcr);
+  let out = '<h3>Result</h3>' + BIG([KPI('Target mean f<sub>cr</sub>', n1(t.fcr) + ' MPa', big(t.psi.fcr).replace('.0', '') + ' psi'), KPI('Margin', n1(t.marg) + ' MPa', 'z = ' + nf(t.z, 3)),
+    KPI('A/B for the target', r.ok ? nf(r.ab, 2) : '–', r.ok ? 'tested point on the strong side: ' + nf(r.tested, 2) : 'outside the series')]);
+  out += stepsHTML([['Spread of the average of ' + n, ['s / √' + n + ' = ' + s + ' / ' + nf(t.sq, 3) + ' = ' + nf(t.sn, 3) + ' MPa']],
+    ['Margin and target (Eq. 6.4)', ['z = ' + nf(t.z, 3) + ' for ' + nf(p * 100, 2).replace(/\.?0+$/, '') + ' in 100; ' + nf(t.z, 3) + ' × ' + nf(t.sn, 3) + ' = ' + n1(t.marg) + ' MPa; f<sub>cr</sub> = ' + fc + ' + ' + n1(t.marg) + ' = ' + n1(t.fcr) + ' MPa']],
+    ['In psi (1 MPa = 145.04 psi, nearest 10 psi)', [fc + ' × 145.04 = ' + big(t.psi.fcRaw).replace('.0', '') + ' → ' + big(t.psi.fc).replace('.0', '') + ' psi; ' + n1(t.fcr) + ' × 145.04 = ' + big(t.psi.fcrRaw).replace('.0', '') + ' → ' + big(t.psi.fcr).replace('.0', '') + ' psi']],
+    ['Ratio for the target (Eq. 6.5)', [r.ok ? n1(t.fcr) + ' MPa lies between ' + r.y1 + ' MPa at ' + nf(r.x1, 2) + ' and ' + r.y2 + ' MPa at ' + nf(r.x2, 2) + '. A/B = ' + nf(r.x1, 2) + ' + (' + r.y1 + ' − ' + n1(t.fcr) + ') / (' + r.y1 + ' − ' + r.y2 + ') × ' + nf(r.x2 - r.x1, 2) + ' = ' + nf(r.raw, 4) + ', rounded down to 0.01: ' + nf(r.ab, 2)
+      : 'The target ' + n1(t.fcr) + ' MPa is ' + (r.above ? 'above the strongest tested mix (' + r.max + ' MPa)' : 'below the weakest tested mix (' + r.min + ' MPa)') + ': the series does not reach it. Do not extrapolate; use another route or test more mixes.']]]);
+  out += NOTE('About ' + t.pSingle + ' in 100 single results fall below ' + fc + ' MPa when the mean is ' + n1(t.fcr) + ' MPa and s = ' + s + ' MPa (Figure 6.3). The 1 in 100 of Equation 6.4 refers to the average of ' + n + ' results.');
+  out += '<h3 class="sub">With s = ' + num('a_s2') + ' MPa</h3>' + NOTE(num('a_s2') + ' / ' + nf(t2.sq, 3) + ' = ' + nf(t2.sn, 3) + '; ' + nf(t2.z, 3) + ' × ' + nf(t2.sn, 3) + ' = ' + n1(t2.marg) + '; f<sub>cr</sub> = ' + n1(t2.fcr) + ' MPa. Wider records cost a larger margin and a lower A/B.');
+  out += NOTE('This is the book\'s own statistical check. Specifications add further checks and limits (single low results, fewer than 30 records, no records): check the current edition of the governing ROOT. In every design the interpolated A/B is rounded down to the next 0.01; a design may instead take a tested point on the strong side, as Design 1 takes 0.50.');
+  return out + LIMIT;
+}
+
+// ================= Tab 2: the twelve-step mix designer =================
+const AGG_N = 4;
+function routeFields() {
+  let f = F('d_route', 'Route and materials', 'pavithra', { full: true, opts: ROUTE_OPTS, hint: 'Loads the route, the materials and the strength series of the source; every value stays editable for your own materials.' }) +
+    F('d_fcr', 'Target mean f<sub>cr</sub> (step 2)', 44.7, { unit: 'MPa', hint: 'From the Target mean tab.' }) +
+    F('d_mode', 'A/B from (step 6)', 'tested', { opts: [['interp', 'The series at the target (Eq. 6.5)'], ['tested', 'The tested point on the strong side'], ['own', 'My own value']] }) +
+    F('d_ab', 'My own A/B', 0.50) +
+    F('d_A', 'Activator content A (step 5)', 200, { unit: 'kg/m³' }) + F('d_ceil', 'Water ceiling for your aggregate', 186, { unit: 'kg/m³', hint: 'The water a Portland design would use for the same slump and maximum size.' }) +
+    F('d_R', 'Silicate to hydroxide solution R (step 4)', 1.5) + F('d_M', 'NaOH molarity (step 4)', 16, { unit: 'M' }) +
+    F('d_fasg', 'Fly ash SG', 2.2) + F('d_sl', 'Slag share of the binder', 0, { hint: '0 for a fly ash binder; 0.30 in Design 2.' }) + F('d_slsg', 'Slag SG', 2.93) +
+    F('d_shsg', 'Hydroxide solution SG', 1.4506) + F('d_shs', 'Hydroxide solution solids', 45.5, { unit: '%' }) +
+    F('d_sssg', 'Silicate solution SG', 1.35) + F('d_sss', 'Silicate solution solids', 34.5, { unit: '%' }) +
+    F('d_air', 'Air', 2, { unit: '%' }) + F('d_sp', 'Superplasticizer, share of binder', 1.0, { unit: '%' });
+  for (let i = 0; i < AGG_N; i++) f += '<fieldset class="f full" style="margin:0"><legend>Aggregate fraction ' + (i + 1) + '</legend><div class="fields">' +
+    F('g_n' + i, 'Name', '', { type: 'text' }) + F('g_s' + i, 'Share by volume', 0, { unit: '%' }) + F('g_g' + i, 'SG (SSD)', 2.65) + F('g_m' + i, 'Free moisture (step 11)', 0, { unit: '%' }) + '</div></fieldset>';
+  return f + F('d_ser', 'Strength series of the route: A/B, strength (MPa), slump (mm)', '', { full: true, area: true, rows: 6 }) +
+    F('d_vol', 'Trial volume (step 12)', 40, { unit: 'L' }) + F('d_ft3', 'Trial volume in US units', 1.5, { unit: 'ft³' });
+}
+function loadRoute(id, pre) {
+  const r = C.ROUTES[id]; if (!r) return;
+  const set = (k, v) => { $(pre + k).value = v; };
+  set('A', r.A); set('ceil', r.ceiling); set('R', r.R); set('M', r.M); set('air', r.air * 100); set('sp', r.sp);
+  const fa = r.binder[0], sl = r.binder[1]; set('fasg', fa.SG); set('sl', sl ? sl.share : 0); set('slsg', sl ? sl.SG : 2.93);
+  set('shsg', r.sh.SG); set('shs', C.rh(r.sh.solids * 100, 2)); set('sssg', r.ss.SG); set('sss', C.rh(r.ss.solids * 100, 2));
+  for (let i = 0; i < AGG_N; i++) { const a = r.agg[i]; $('g_n' + i).value = a ? a.name : ''; $('g_s' + i).value = a ? C.rh(a.share * 100, 2) : 0; $('g_g' + i).value = a ? a.SG : 2.65; $('g_m' + i).value = 0; }
+  $(pre + 'ser').value = seriesText(r);
+}
+function readRoute() {
+  const sl = num('d_sl'); if (sl < 0 || sl >= 1) throw new Error('The slag share must be from 0 to below 1.');
+  const binder = sl > 0 ? [{ key: 'fa', name: 'fly ash', SG: num('d_fasg'), share: C.rh(1 - sl, 6) }, { key: 'gg', name: 'slag (GGBS)', SG: num('d_slsg'), share: sl }] : [{ key: 'fa', name: 'fly ash', SG: num('d_fasg'), share: 1 }];
+  const agg = [], moist = {};
+  for (let i = 0; i < AGG_N; i++) { const s = num('g_s' + i); if (s > 0) { const key = 'a' + i; agg.push({ key, name: $('g_n' + i).value.trim() || 'fraction ' + (i + 1), SG: num('g_g' + i), share: s / 100 }); const m = num('g_m' + i); if (m) moist[key] = m; } }
+  if (!agg.length) throw new Error('Give at least one aggregate fraction with a share above zero.');
+  return { r: { A: num('d_A'), R: num('d_R'), M: num('d_M'), ceiling: num('d_ceil'), air: num('d_air') / 100, sp: num('d_sp'), binder,
+    sh: { SG: num('d_shsg'), solids: num('d_shs') / 100 }, ss: { SG: num('d_sssg'), solids: num('d_sss') / 100 }, agg }, moist };
+}
+function mod2() {
+  $('p2').innerHTML = head('Mix designer, twelve steps', 'Chapter 6, Sections 6.2 to 6.5, Figure 6.2, Tables 6.2, 6.3, 6.6 and 6.7, Worked Examples 6.2, 6.3 and 6.4') + LIMIT +
+  NOTE('The book\'s procedure: steps 1 to 6 decide the mix, steps 7 to 11 are arithmetic, step 12 is the trial. Every step uses the values printed before it, so a hand calculation gives the same numbers. Masses are for saturated surface dry aggregate.') +
+  block('Route, materials and target', routeFields(), 'p2a');
+  loadRoute('pavithra', 'd_');
+  $('d_route').addEventListener('change', () => {
+    loadRoute($('d_route').value, 'd_');
+    if ($('d_route').value === 'reddy') { $('d_mode').value = 'interp'; } else { $('d_mode').value = 'tested'; }
+  });
+  live('p2', [['p2a', m2]]);
+}
+function m2() {
+  const mode = $('d_mode').value; $('d_ab').closest('.f').style.display = mode === 'own' ? '' : 'none';
+  const sl = num('d_sl'); $('d_slsg').closest('.f').style.display = sl > 0 ? '' : 'none';
+  const { r, moist } = readRoute(), ser = parseSeries($('d_ser').value), fcr = num('d_fcr');
+  const rr = C.ratioFor(ser, fcr); let ab, abWhy;
+  if (mode === 'own') { ab = num('d_ab'); abWhy = 'your own value'; }
+  else if (!rr.ok) throw new Error('The target ' + n1(fcr) + ' MPa lies outside the strength series (' + rr.min + ' to ' + rr.max + ' MPa). Choose your own A/B, or run your own series.');
+  else if (mode === 'tested') { ab = rr.tested; abWhy = 'the tested point on the strong side of ' + n1(fcr) + ' MPa'; }
+  else { ab = rr.ab; abWhy = nf(rr.x1, 2) + ' + (' + rr.y1 + ' − ' + n1(fcr) + ') / (' + rr.y1 + ' − ' + rr.y2 + ') × ' + nf(rr.x2 - rr.x1, 2) + ' = ' + nf(rr.raw, 4) + ', rounded down to ' + nf(rr.ab, 2); }
+  const d = C.design(r, ab), mo = C.moisture(d, r, moist, 0), tSI = C.trialSI(d.lines, num('d_vol')), tUS = C.trialUS(d.lines, num('d_ft3'));
+  const fcExp = C.readSeries(ser, ab, 1), slExp = C.readSeries(ser, ab, 2), two = r.binder.length > 1;
+  let out = '<h3>Result per m³</h3>' + BIG([KPI('A/B', nf(ab, 2), mode === 'own' ? 'your value' : mode === 'tested' ? 'tested point' : 'Eq. 6.5'), KPI('Binder B', n1(d.B) + ' kg', big(C.L1(d.lines.reduce((s, l, i) => s + (l.kind === 'binder' ? tUS.lb[i] : 0), 0))) + ' lb/yd³'),
+    KPI('w/gs', nf(d.wgs, 3)), KPI('Aggregate volume', n1(d.vta) + ' L'), KPI('Total', big(d.tot) + ' kg/m³', big(tUS.lbTot) + ' lb/yd³')]);
+  if (fcExp != null) out += NOTE('Read from the series at A/B ' + nf(ab, 2) + ': about ' + n2(fcExp) + ' MPa' + (slExp != null ? ' and a slump near ' + Math.round(slExp) + ' mm' : '') + '. The trial decides.');
+  if (fcExp != null && fcExp < fcr) out += WARN('The series gives less than the target at this A/B. Lower A/B before the trial.');
+  if (r.ceiling && d.w > r.ceiling) out += WARN('Step 5: the water in the activator, ' + n1(d.w) + ' kg, is above the ceiling of ' + r.ceiling + ' kg. Lower A.');
+  if ($('d_route').value === 'pavithra' && (r.sp < 0.8 || r.sp > 1.5)) out += WARN('Pavithra et al. used SP from 0.8 to 1.5% of binder (p. 120).');
+  out += stepsHTML([
+    ['Steps 5 to 6: binder (Eq. 6.1)', ['A/B = ' + abWhy, 'B = A / (A/B) = ' + r.A + ' / ' + nf(ab, 2) + ' = ' + n1(d.B) + ' kg' + (two ? '; fly ash ' + nf(r.binder[0].share, 2) + ' × ' + n1(d.B) + ' = ' + n1(d.bm[0]) + ', slag ' + n1(d.B) + ' − ' + n1(d.bm[0]) + ' = ' + n1(d.bm[1]) : '')]],
+    ['Step 7: split A (Eq. 6.2), water and solids (Eq. 4.7)', ['m<sub>SH</sub> = ' + r.A + ' / (' + r.R + ' + 1) = ' + n1(d.sh) + '; m<sub>SS</sub> = ' + r.A + ' − ' + n1(d.sh) + ' = ' + n1(d.ss) + ' kg',
+      'water ' + n1(d.sh) + ' × ' + nf(1 - r.sh.solids, 4) + ' = ' + n1(d.w_sh) + '; ' + n1(d.ss) + ' × ' + nf(1 - r.ss.solids, 4) + ' = ' + n1(d.w_ss) + '; w = ' + n1(d.w),
+      'gs = ' + n1(d.B) + ' + ' + n1(d.sh_sol) + ' + ' + n1(d.ss_sol) + ' = ' + n1(d.gs) + '; w/gs = ' + n1(d.w) + ' / ' + n1(d.gs) + ' = ' + nf(d.wgs, 3)]],
+    ['Step 8: absolute volume (Eq. 6.3)', [r.binder.map((b, i) => n1(d.bm[i]) + '/' + b.SG).join(' + ') + ' + ' + n1(d.sh) + '/' + r.sh.SG + ' + ' + n1(d.ss) + '/' + r.ss.SG + ' = ' + d.vb.map(n1).join(' + ') + ' + ' + n1(d.vsh) + ' + ' + n1(d.vss) + ' = ' + n1(d.vp) + ' L',
+      'V<sub>agg</sub> = 1000 (1 − ' + nf(r.air, 3) + ') − ' + n1(d.vp) + ' = ' + n1(C.L1(1000 * (1 - r.air))) + ' − ' + n1(d.vp) + ' = ' + n1(d.vta) + ' L']],
+    ['Step 9: aggregate split (Eq. 5.1)', [r.agg.map((a, i) => a.name + ' ' + nf(a.share, 2) + ' × ' + nf(d.vta / 1000, 4) + ' × ' + a.SG + ' × 1000 = ' + n1(d.ag[i])).join('; ')]],
+    ['Step 10: superplasticizer', ['m<sub>SP</sub> = ' + nf(r.sp / 100, 3) + ' × ' + n1(d.B) + ' = ' + n1(d.sp) + ' kg; total ' + big(d.tot) + ' kg/m³']]]);
+  out += '<h3 class="sub">Per m³ and per yd³</h3>' + table(['Material', 'kg/m³', 'lb/yd³', 'Absolute volume, L'],
+    d.lines.map((l, i) => [esc(l.name), n1(l.kg), n1(tUS.lb[i]), l.kind === 'binder' ? n1(d.vb[r.binder.findIndex(b => b.key === l.key)]) : l.key === 'sh' ? n1(d.vsh) : l.key === 'ss' ? n1(d.vss) : l.kind === 'agg' ? nf(d.va[r.agg.findIndex(a => a.key === l.key)], 2) : 'neglected']).concat([['air', '', '', n1(d.vair)]]),
+    ['Total', big(d.tot), big(tUS.lbTot), '1000.0']);
+  if (mo.rows.length) {
+    out += '<h3 class="sub">Step 11: free moisture</h3>' + table(['Fraction', 'Free moisture', 'SSD, kg', 'Weigh, kg', 'Water carried, kg'], mo.rows.map(q => [esc(q.name), q.pct + '%', n1(q.ssd), n1(q.wet), n1(q.water)]));
+    out += mo.short ? WARN('The aggregate carries ' + n1(mo.water) + ' kg of water, more than the ' + n1(d.w_sh) + ' kg of make-up water of the hydroxide solution. Bring the aggregate to SSD before batching.')
+      : NOTE('Take ' + n1(mo.water) + ' kg out of the make-up water of the hydroxide solution: water ' + n1(d.w_sh) + ' → ' + n1(mo.shWaterNew) + ' kg, the solution ' + n1(d.sh) + ' → ' + n1(mo.shNew) + ' kg, its ' + n1(mo.shSolids) + ' kg of NaOH solids unchanged. Never take it out of the activator solids.');
+  }
+  out += '<h3 class="sub">Step 12: trial batch sheet</h3>' + table(['Material', 'Per m³, kg', 'Trial ' + n1(tSI.volL) + ' L (' + nf(tSI.ft3, 2) + ' ft³), kg', 'Per yd³, lb', 'Trial ' + tUS.ft3 + ' ft³ (' + n1(tUS.L) + ' L), lb', 'As weighed'],
+    d.lines.map((l, i) => [esc(l.name), n1(l.kg), n2(tSI.trial[i]), n1(tUS.lb[i]), n2(tUS.trial[i]), '']), ['Total', big(d.tot), n2(tSI.tot), big(tUS.lbTot), n2(tUS.tot), '']);
+  out += NOTE('US trial factor ' + tUS.ft3 + ' / 27 = ' + nf(tUS.f, 5) + '; 1 kg/m³ = 1.6856 lb/yd³. Measure slump, fresh density (Yield tab) and mix temperature on the same batch as the cubes; make at least three specimens per age. If the target is missed: change one lever (lower A/B, then read the series again); never add water (Table 6.14).');
+  return out + LIMIT;
+}
+
+// ================= Tab 3: trial series and the corrected mix =================
+function mod3() {
+  $('p3').innerHTML = head('Trial series and correction', 'Chapter 6, Section 6.11, Figure 6.14, Table 6.14 and Worked Example 6.11') + LIMIT +
+  NOTE('When the trial misses, run three mixes around the ratio with the activator and the materials fixed, read the ratio that brackets the target (Eq. 6.5) and redesign at that ratio. Change one lever only.') +
+  block('Trial means and the route', F('e_route', 'Route and materials of the trial', 'pavithra', { full: true, opts: ROUTE_OPTS, hint: 'For your own materials, take the new A/B into the Mix designer.' }) +
+    F('e_fcr', 'Target mean f<sub>cr</sub>', 44.7, { unit: 'MPa' }) + F('e_old', 'A/B of the mix that missed', 0.50) +
+    F('e_tr', 'Trial results: A/B, mean strength of three specimens (MPa)', '0.45, 47.9\n0.50, 43.2\n0.55, 38.6', { full: true, area: true, rows: 5, hint: 'Example 6.11 uses hypothetical means (SCENARIO GIVENS).' }), 'p3a');
+  live('p3', [['p3a', m3]]);
+}
+function m3() {
+  const r = C.ROUTES[$('e_route').value], fcr = num('e_fcr'), old = num('e_old'), pts = parseSeries($('e_tr').value), b = C.bracketTrials(pts, fcr);
+  if (!b.ok) return WARN('No pair of trials brackets ' + n1(fcr) + ' MPa (' + b.min + ' to ' + b.max + ' MPa). ' + (b.above ? 'Run the next trials at a lower A/B.' : 'All trials pass: keep the mix with the highest A/B that passes.')) + LIMIT;
+  const dn = C.design(r, b.ab), d0 = C.design(r, old);
+  let out = '<h3>Result</h3>' + BIG([KPI('New A/B', nf(b.ab, 2), 'was ' + nf(old, 2)), KPI('Binder', n1(dn.B) + ' kg/m³', (dn.B >= d0.B ? '+' : '−') + n1(Math.abs(C.L1(dn.B - d0.B))) + ' kg'), KPI('w/gs', nf(dn.wgs, 3), 'was ' + nf(d0.wgs, 3)), KPI('Aggregate volume', n1(dn.vta) + ' L', 'was ' + n1(d0.vta) + ' L')]);
+  out += stepsHTML([['Bracket the target (Eq. 6.5)', [n1(fcr) + ' MPa lies between ' + b.y1 + ' at ' + nf(b.x1, 2) + ' and ' + b.y2 + ' at ' + nf(b.x2, 2) + '. ' + nf(b.x1, 2) + ' + ' + nf(b.dy, 2) + ' / ' + nf(b.span, 2) + ' × ' + nf(b.x2 - b.x1, 2) + ' = ' + nf(b.raw, 4) + ', rounded down to 0.01: ' + nf(b.ab, 2)]],
+    ['New binder and water (Eqs. 6.1, 4.7)', ['B = ' + r.A + ' / ' + nf(b.ab, 2) + ' = ' + n1(dn.B) + ' kg/m³ (was ' + n1(d0.B) + '); w/gs = ' + n1(dn.w) + ' / ' + n1(dn.gs) + ' = ' + nf(dn.wgs, 3) + ' (was ' + nf(d0.wgs, 3) + ')']],
+    ['New aggregate volume (Eq. 6.3)', [dn.vb.map(n1).join(' + ') + ' + ' + n1(dn.vsh) + ' + ' + n1(dn.vss) + ' = ' + n1(dn.vp) + ' L; V<sub>agg</sub> = ' + n1(C.L1(1000 * (1 - r.air))) + ' − ' + n1(dn.vp) + ' = ' + n1(dn.vta) + ' L (was ' + n1(d0.vta) + ')']],
+    ['New aggregate masses (Eq. 5.1)', [dn.ag.map(n1).join(', ') + ' kg/m³; aggregates total ' + big(dn.aggTot) + ' (was ' + big(d0.aggTot) + '); SP ' + n1(dn.sp)]]]);
+  out += table(['Material', 'Mix that missed, kg/m³', 'Corrected mix, kg/m³'], dn.lines.map((l, i) => [esc(l.name), n1(d0.lines[i].kg), n1(l.kg)]), ['Total', big(d0.tot), big(dn.tot)]);
+  out += NOTE('Adopt the corrected mix and confirm with one more trial before production. If two single changes in a row both miss, the materials differ from the source: start the series again from step 6.');
+  out += '<h3 class="sub">What to change first (Table 6.14)</h3>' + table(['Symptom', 'Change first', 'Avoid', 'Source'], C.RULES.map(q => [q.sym, q.first, q.avoid || '–', q.src]));
+  return out + LIMIT;
+}
+
+// ================= Tab 4: yield =================
+function mod4() {
+  $('p4').innerHTML = head('Yield check', 'Chapter 6, Section 6.11, Equation 6.6 and Worked Example 6.12') +
+  NOTE('Is one cubic meter really one? The yield is the total batch mass divided by the measured unit weight. Fix the yield before you read the strength of a trial.') +
+  block('Batch and unit weight', F('y_u', 'Units', 'US', { full: true, opts: [['US', 'US: lb per yd³, unit weight in lb/ft³'], ['SI', 'SI: kg per m³, unit weight in kg/m³']] }) +
+    F('y_tot', 'Total batch mass per design volume', 4027.2, { unit: 'lb or kg' }) + F('y_uw', 'Measured fresh unit weight', 147.0, { unit: 'lb/ft³ or kg/m³' }) +
+    F('y_b', 'Binder per design volume', 526.7) + F('y_a', 'Activator solutions per design volume', 337.1) +
+    F('y_lo', 'Yield tolerance, low', 0.98, { hint: 'A scenario choice, set before the trial.' }) + F('y_hi', 'Yield tolerance, high', 1.02) +
+    F('y_ag', 'Aggregate fractions: share, SG (SSD), one per line', '0.19, 2.70\n0.20, 2.71\n0.22, 2.68\n0.39, 2.63', { full: true, area: true, rows: 5, hint: 'For the aggregate correction. Design 2 fractions shown.' }), 'p4a');
+  live('p4', [['p4a', m4]]);
+}
+function m4() {
+  const us = $('y_u').value === 'US', agg = parseSeries($('y_ag').value).map(p => ({ share: p[0], SG: p[1] }));
+  const y = C.yieldCheck({ units: us ? 'US' : 'SI', total: num('y_tot'), uw: num('y_uw'), binder: num('y_b'), act: num('y_a'), agg, tol: [num('y_lo'), num('y_hi')] });
+  const V = us ? '27 ft³' : '1 m³', vu = us ? 'ft³' : 'm³', mu = us ? 'lb' : 'kg';
+  let out = '<h3>Result</h3>' + BIG([KPI('Yield Y', (us ? n2(y.Y) : nf(y.Y, 4)) + ' ' + vu, 'per design ' + V), KPI('Relative yield', nf(y.RY, 3), (y.overPct >= 0 ? '+' : '−') + n1(Math.abs(y.overPct)) + '%'),
+    KPI('Binder delivered', n1(y.binderAct) + ' ' + mu, 'per ' + V), KPI('Activator delivered', n1(y.actAct) + ' ' + mu)]);
+  out += y.inTol ? NOTE('<span class="ok">Inside the tolerance ' + y.tol[0] + ' to ' + y.tol[1] + '.</span> A/B is unchanged, but the paste is ' + (y.RY > 1 ? 'thinner' : 'richer') + ' by ' + n1(Math.abs(y.overPct)) + '%.')
+    : WARN('Outside the tolerance ' + y.tol[0] + ' to ' + y.tol[1] + ': correct the yield before you read the strength of this trial.');
+  out += stepsHTML([['Design unit weight', [big(y.tot) + ' / ' + (us ? 27 : 1) + ' = ' + n1(y.uwDes) + ' ' + mu + '/' + vu]],
+    ['Yield (Eq. 6.6)', ['Y = ' + big(y.tot) + ' / ' + y.uw + ' = ' + (us ? n2(y.Y) : nf(y.Y, 4)) + ' ' + vu + '; relative yield ' + (us ? n2(y.Y) : nf(y.Y, 4)) + ' / ' + y.V + ' = ' + nf(y.RY, 3)]],
+    ['Binder and activator actually delivered', [num('y_b') + ' × ' + y.V + ' / ' + (us ? n2(y.Y) : nf(y.Y, 4)) + ' = ' + n1(y.binderAct) + '; ' + num('y_a') + ' × ' + y.V + ' / ' + (us ? n2(y.Y) : nf(y.Y, 4)) + ' = ' + n1(y.actAct) + ' ' + mu]],
+    ['Correct the aggregate', ['mean SG = Σ share × SG = ' + y.sgTerms.map(v => nf(v, 3)).join(' + ') + ' = ' + nf(y.sgAgg, 3),
+      '(' + (us ? n2(y.Y) : nf(y.Y, 4)) + ' − ' + y.V + ') × ' + nf(y.sgAgg, 3) + ' × ' + (us ? '62.4 lb/ft³' : '1000 kg/m³') + ' = ' + n1(y.cut) + ' ' + mu + ' of aggregate per ' + V]]]);
+  out += NOTE((y.cut >= 0 ? 'Take ' + n1(y.cut) + ' ' + mu + ' of aggregate out of' : 'Add ' + n1(-y.cut) + ' ' + mu + ' of aggregate to') + ' the next trial and check the air content (the book\'s rule). Measured unit weight ' + y.uw + ' ' + mu + '/' + vu + ' = ' + (us ? big(y.uwOther).replace('.0', '') + ' kg/m³' : n1(y.uwOther) + ' lb/ft³') + '. Weigh the bucket full of the same batch that gave the slump.');
+  return out + LIMIT;
+}
+
+// ================= Tab 5: formulation library =================
+function mod5() {
+  const types = Array.from(new Set(C.LIB.map(r => r.typ)));
+  $('p5').innerHTML = head('Formulation library', 'Chapter 6, Section 6.12, Table 6.15 and Figure 6.15') +
+  NOTE('Fifteen cited starting mixes, printed as their sources printed them: the page, the curing, the strength with its age and specimen. A row is a place to start a trial series, not a design value, and the rows are not a ranking: cubes and cylinders, heat cured and ambient, differ.') +
+  '<div class="card" style="margin-bottom:1.2rem"><div class="fields">' + F('l_t', 'Binder and curing', '', { opts: [['', 'All rows']].concat(types.map(t => [t, t])) }) +
+    F('l_q', 'Search', '', { type: 'text', hint: 'A source, a material or a curing, for example "slag" or "cube".' }) + '</div></div>' +
+  '<div id="p5a" aria-live="polite"></div>' +
+  WARN('These are published mixes made with their own materials. Never batch one as printed: run steps 10 to 12 with your materials first. Match the curing first, then the binder, then the strength; put what the row does not print on your trial sheet as something to measure.');
+  const run = () => {
+    const t = $('l_t').value, q = $('l_q').value.trim().toLowerCase();
+    const rows = C.LIB.filter(r => (!t || r.typ === t) && (!q || JSON.stringify(r).toLowerCase().indexOf(q) >= 0));
+    $('p5a').innerHTML = rows.length ? rows.map(r => '<div class="card" style="margin-bottom:1rem"><h3 style="margin-bottom:.2rem">' + r.id + ' · ' + esc(r.src) + '</h3><p class="ref" style="margin:0 0 .6rem">' + esc(r.page) + ' · ' + esc(r.typ) + ' · ' + esc(r.sc) + '</p>' +
+      table(['Binder', 'Activator; SP', 'Coarse aggregate', 'Fine', 'Curing', 'Strength reported', 'Not printed'], [[esc(r.binder), esc(r.act) + '; SP ' + esc(r.sp), esc(r.coarse), esc(r.sand), esc(r.cure), esc(r.fc), esc(r.chk)]]) +
+      (r.route ? '<p class="noprint" style="margin:.6rem 0 0"><button class="btn" type="button" data-route="' + r.route + '">Open its route in the Mix designer</button></p>' : '') + '</div>').join('')
+      : NOTE('No row matches.');
+  };
+  $('p5').addEventListener('input', run); $('p5').addEventListener('change', run);
+  $('p5').addEventListener('click', e => { const b = e.target.closest('[data-route]'); if (!b) return; $('d_route').value = b.dataset.route; $('d_route').dispatchEvent(new Event('change', { bubbles: true })); show(2); });
+  run();
+}
+
+// ================= tabs, print =================
+function show(n) { ROOT.host.dispatchEvent(new CustomEvent('tool', { detail: n }));
+  for (let i = 1; i <= 5; i++) { const t = $('t' + i), on = i === n; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $('p' + i).hidden = !on; }
+}
+ROOT.querySelector('nav.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.id.slice(1)); });
+ROOT.addEventListener('click', e => { if (e.target.closest('[data-print]')) window.print(); });
+mod1(); mod2(); mod3(); mod4(); mod5();
+ROOT.host.__show = show;
+})(window.__calcMount('gc'));
 </script>
 <script id="app-mlgpc-js">
 (function (ROOT) {

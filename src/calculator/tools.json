@@ -10,6 +10,11 @@
       "title": "Geopolymer concrete",
       "book": "Alternative Materials for Geopolymer Concrete"
     },
+    "gc": {
+      "label": "Geopolymer mix",
+      "title": "Geopolymer concrete mix design",
+      "book": "Geopolymer Concrete"
+    },
     "mlgpc": {
       "label": "Data & AI",
       "title": "Data and model tools",
@@ -76,6 +81,36 @@
       "n": 5,
       "name": "CO₂ per m³",
       "pro": true
+    },
+    {
+      "app": "gc",
+      "n": 1,
+      "name": "Target mean and A/B",
+      "pro": false
+    },
+    {
+      "app": "gc",
+      "n": 2,
+      "name": "Mix designer, 12 steps",
+      "pro": true
+    },
+    {
+      "app": "gc",
+      "n": 3,
+      "name": "Trial correction",
+      "pro": true
+    },
+    {
+      "app": "gc",
+      "n": 4,
+      "name": "Yield check",
+      "pro": false
+    },
+    {
+      "app": "gc",
+      "n": 5,
+      "name": "Formulation library",
+      "pro": false
     },
     {
       "app": "mlgpc",
