@@ -186,6 +186,7 @@ dialog::backdrop{background:rgba(4,9,18,.72)}
     <div id="pw-fine"></div>
    </section>
    <div id="app-cti"></div>
+   <div id="app-cti2" hidden></div>
    <div id="app-gpc" hidden></div>
    <div id="app-gc" hidden></div>
    <div id="app-mlgpc" hidden></div>
@@ -232,6 +233,9 @@ dialog::backdrop{background:rgba(4,9,18,.72)}
 <template id="tpl-inner"><style>/*INNER_CSS*/</style><nav class="tabs" role="tablist" hidden><button role="tab" id="t1" aria-controls="p1" aria-selected="true"></button><button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1"></button><button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1"></button><button role="tab" id="t4" aria-controls="p4" aria-selected="false" tabindex="-1"></button><button role="tab" id="t5" aria-controls="p5" aria-selected="false" tabindex="-1"></button></nav><section class="panel" id="p1"></section><section class="panel" id="p2" hidden></section><section class="panel" id="p3" hidden></section><section class="panel" id="p4" hidden></section><section class="panel" id="p5" hidden></section></template>
 <script id="calc-core">
 /*CTI_CORE*/
+</script>
+<script id="calc-core-cti2">
+/*CTI2_CORE*/
 </script>
 <script id="calc-core-gpc">
 /*GPC_CORE*/
@@ -643,6 +647,9 @@ if (window.fetch) fetch(BASE + '/rest/v1/rpc/be_calc_config', { method: 'POST', 
 </script>
 <script id="app-cti-js">
 /*CTI_APP*/
+</script>
+<script id="app-cti2-js">
+/*CTI2_APP*/
 </script>
 <script id="app-gpc-js">
 /*GPC_APP*/

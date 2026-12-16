@@ -5,6 +5,11 @@
       "title": "Concrete mix design",
       "book": "Concrete Technology Illustrated"
     },
+    "cti2": {
+      "label": "Concrete, Vol. 2",
+      "title": "Shrinkage, testing and durability",
+      "book": "Concrete Technology Illustrated Volume 2"
+    },
     "gpc": {
       "label": "Geopolymer",
       "title": "Geopolymer concrete",
@@ -50,6 +55,36 @@
       "app": "cti",
       "n": 5,
       "name": "EN 206 checks",
+      "pro": true
+    },
+    {
+      "app": "cti2",
+      "n": 1,
+      "name": "Shrinkage",
+      "pro": false
+    },
+    {
+      "app": "cti2",
+      "n": 2,
+      "name": "Creep",
+      "pro": true
+    },
+    {
+      "app": "cti2",
+      "n": 3,
+      "name": "Density, yield and air",
+      "pro": false
+    },
+    {
+      "app": "cti2",
+      "n": 4,
+      "name": "Maturity",
+      "pro": true
+    },
+    {
+      "app": "cti2",
+      "n": 5,
+      "name": "Chlorides and cover",
       "pro": true
     },
     {
