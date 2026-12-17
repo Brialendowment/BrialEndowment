@@ -56,7 +56,7 @@ def inject(code):
 SEO_PAGES = {
     "scholars": ("Scholars: Students We Support", "Meet the scholars of the Brial Endowment: students whose tuition is paid directly to their institution, semester by semester, and recorded on a public ledger.", None),
     "donate": ("Give: Donate to a Perpetual Endowment", "Give to a perpetual endowment. Every gift is recorded on the open ledger and serves scholarships, clean water, houses of worship, olive groves and more.", None),
-    "ebooks": ("Library: Concrete, Geopolymer and English Grammar Books", "Books by The Brial Endowment: concrete and geopolymer textbooks with solved problems, English grammar courses and scholarship guides. Every copy sold supports the endowment.", None),
+    "ebooks": ("Library: Concrete, Geopolymer and English Grammar Books", "Books by The Brial Endowment: concrete and geopolymer textbooks with solved problems, open access research, English grammar courses and scholarship guides in six languages. Every copy sold supports the endowment.", None),
     "foodland": ("Reforestation: Olive Trees in Palestine", "Trees planted where the land needs them most, beginning with olive groves on Palestinian family land through Zaytoun's Trees for Life programme.", None),
     "foodclothing": ("Food: Staple Food for Orphanages and Families", "Staple food shared with orphanages, families and people in need, at Ramadan and through the year. Every kilogram is weighed and counted in the open.", None),
     "worship": ("Sanctuaries: Building Mosques and Houses of Worship", "Mosques raised as waqf with local builders: places that gather a community and endure long after their builders.", None),
@@ -81,19 +81,44 @@ NAV = [("/", "Home"), ("/scholars", "Scholars"), ("/apply", "Apply for a scholar
        ("/hospitals", "Hospitals (in preparation)"), ("/schools", "Schools (in preparation)"), ("/livestock", "Livestock (in preparation)"),
        ("/infra", "Infrastructure (in preparation)"), ("/proof", "Open ledger"), ("/impact", "Annual report"),
        ("/privacy", "Privacy Policy"), ("/terms", "Terms")]
+# The Library list, in the order of the page (the catalogue itself is the EBOOKS-CATALOG row in Supabase): group, title, subtitle, Kindle ASIN, language
 BOOKS = [
-    ("Concrete Technology Illustrated, Volume 1", "From Portland Cement to Geopolymer Concrete (2027 Edition)", "B0HS6WZKR8", "en"),
-    ("Concrete Technology Illustrated, Volume 2", "Testing, Durability and Low-Carbon Concrete, with Geopolymer Applications (2027 Edition)", "B0HSLTGTSQ", "en"),
-    ("Geopolymer Concrete", "Concepts, Materials, Mix Design, Testing and Solved Problems", "B0H5J8MVDT", "en"),
-    ("Alternative Materials for Geopolymer Concrete", "A Sustainable Approach (Updated Edition 2027)", "B0HSK7XT27", "en"),
-    ("Scholarship Hunter", "The Ultimate Guide", "B0DWMSPNFP", "en"),
-    ("Panduan Beasiswa Luar Negeri", "126 Peluang Menuju Dunia Global", "", "id"),
-    ("Bourses d'\u00c9tudes \u00e0 l'\u00c9tranger", "Le Guide Complet", "B0D82CBST7", "fr"),
-    ("English Grammar Foundations", "The Complete A1\u2013A2 Course", "B0HQFVXPHV", "en"),
-    ("English Grammar Mastery", "The Complete B1\u2013B2 Course", "B0HQFW784K", "en"),
-    ("English Grammar Excellence", "The Complete C1 Course", "B0HR9L8NPS", "en"),
-    ("The Complete English Grammar", "A1 to C1, Definitive Edition", "B0HRB7K56Q", "en"),
+    ("Engineering", "Concrete Technology Illustrated, Volume 1", "From Portland Cement to Geopolymer Concrete (2027 Edition)", "B0HS6WZKR8", "en"),
+    ("Engineering", "Concrete Technology Illustrated, Volume 2", "Testing, Durability and Low-Carbon Concrete, with Geopolymer Applications (2027 Edition)", "B0HSLTGTSQ", "en"),
+    ("Engineering", "Geopolymer Concrete", "Concepts, Materials, Mix Design, Testing and Solved Problems", "B0H5J8MVDT", "en"),
+    ("Engineering", "Artificial Intelligence and Machine Learning for Geopolymer Concrete", "Strength Prediction, Mix Design and Explainable Models with Python", "B0HWFWDG7M", "en"),
+    ("Engineering", "Alternative Materials for Geopolymer Concrete", "A Sustainable Approach (Updated Edition 2027)", "B0HSK7XT27", "en"),
+    ("Engineering", "Alternative Materials for Geopolymer Concrete: A Sustainable Approach", "The quick reference catalog of 27 materials", "B0DWXYNMKN", "en"),
+    ("English grammar", "English Grammar Foundations", "The Complete A1\u2013A2 Course", "B0HQFVXPHV", "en"),
+    ("English grammar", "English Grammar Mastery", "The Complete B1\u2013B2 Course", "B0HQFW784K", "en"),
+    ("English grammar", "English Grammar Excellence", "The Complete C1 Course", "B0HR9L8NPS", "en"),
+    ("English grammar", "The Complete English Grammar, Volume 1", "Chapters 1 to 36, A1 to C1 Definitive Edition", "B0HRB7K56Q", "en"),
+    ("English grammar", "The Complete English Grammar, Volume 2", "Chapters 37 to 70, A1 to C1 Definitive Edition", "B0HJ7YF88F", "en"),
+    ("Scholarship guides", "Scholarship Hunter", "The Ultimate Guide", "B0DWMSPNFP", "en"),
+    ("Scholarship guides", "Panduan Beasiswa Luar Negeri", "126 Peluang Menuju Dunia Global", "", "id"),
+    ("Scholarship guides", "Bourses d'\u00c9tudes \u00e0 l'\u00c9tranger", "Le Guide Complet", "B0D82CBST7", "fr"),
+    ("Scholarship guides", "Como conseguir uma bolsa de estudos no exterior", "M\u00e9todo passo a passo e 37 programas", "B0HTKCMSFD", "pt"),
+    ("Scholarship guides", "C\u00f3mo conseguir una beca para estudiar en el extranjero", "M\u00e9todo paso a paso y 37 programas", "B0HV2NT52H", "es"),
+    ("Scholarship guides", "كيف تحصل على منحة دراسية للدراسة في الخارج", "منهج خطوة بخطوة و37 برنامج منحة", "B0HV2T8FC9", "ar"),
 ]
+PAPER = ("Hemp Fiber and Expanded Perlite-Incorporated Lightweight Inorganic Polymer Mortars",
+         "Mechanical, Thermal Insulation, High-Temperature Resistance, Microstructural Characteristics, and Life Cycle Assessment",
+         "https://www.mdpi.com/2073-4360/18/5/653")
+
+
+def library_list(e):
+    """The books by group, with our open access paper after the engineering books."""
+    out, group = [], None
+    for g, a, b, _, lang in BOOKS:
+        if g != group:
+            if group == "Engineering":
+                out += ["</ul>", "<h2>Open access research</h2>", '<p><a href="%s">%s</a>: %s. Polymers 2026, 18(5), 653.</p>' % (PAPER[2], e(PAPER[0]), e(PAPER[1]))]
+            elif group:
+                out.append("</ul>")
+            out += ["<h2>%s</h2>" % e(g), "<ul>"]
+            group = g
+        out.append('<li lang="%s"%s>%s: %s</li>' % (lang, ' dir="rtl"' if lang == "ar" else "", e(a), e(b)))
+    return out + ["</ul>"]
 SEO_BODY = {  # extra paragraphs after the description
     "": ["The Brial Endowment is a perpetual endowment, capital held in trust across generations. Its principal is never spent. Its returns are given, forever. Every gift goes in full to its charitable work and its permanent principal, and every movement is recorded on a public ledger.",
          "Scholarships were our first pillar, and they are only the beginning: from the same enduring fund rise houses of worship, libraries, olive groves, clean water, and the institutions a community needs to stand on its own."],
@@ -126,13 +151,15 @@ def page_data(slug, name, desc):
                 {"@type": "ListItem", "position": 2, "name": name.split(":")[0], "item": url}]}]
     if slug == "ebooks":
         items = []
-        for i, (a, b, asin, lang) in enumerate(BOOKS):
+        for i, (_, a, b, asin, lang) in enumerate(BOOKS):
             book = {"@type": "Book", "name": a, "alternativeHeadline": b, "inLanguage": lang,
                     "publisher": {"@type": "Organization", "name": "The Brial Endowment"}}
             if asin:
                 book["url"] = "https://www.amazon.com/dp/" + asin
             items.append({"@type": "ListItem", "position": i + 1, "item": book})
         data.append({"@type": "ItemList", "name": "Books by The Brial Endowment", "itemListElement": items})
+        data.append({"@type": "ScholarlyArticle", "headline": PAPER[0], "alternativeHeadline": PAPER[1], "url": PAPER[2], "datePublished": "2026-03-07",
+                     "isAccessibleForFree": True, "isPartOf": {"@type": "Periodical", "name": "Polymers"}})
     if slug == "donate":
         data.append({"@type": "DonateAction", "name": "Donate to The Brial Endowment", "target": url,
                      "recipient": {"@type": "NGO", "name": "The Brial Endowment", "url": SITE_URL + "/"}})
@@ -148,7 +175,7 @@ def static_copy(slug, name, desc):
     out = ['<main id="b-static">', "<h1>%s</h1>" % e(name), "<p>%s</p>" % e(desc)]
     out += ["<p>%s</p>" % e(t) for t in SEO_BODY.get(slug, [])]
     if slug == "ebooks":
-        out += ["<h2>Books</h2>", "<ul>"] + ["<li>%s: %s</li>" % (e(a), e(b)) for a, b, _, _ in BOOKS] + ["</ul>"]
+        out += library_list(e)
     out += ['<nav aria-label="Pages"><h2>The Brial Endowment</h2>', "<ul>"]
     out += ['<li><a href="%s">%s</a></li>' % (u, e(t)) for u, t in NAV if u != "/" + slug]
     out += ["</ul></nav>", "</main>"]

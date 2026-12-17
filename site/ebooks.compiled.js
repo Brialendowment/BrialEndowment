@@ -183,6 +183,7 @@ const EBookSection = ({
     padding: "4px 10px"
   }
 }, book.langCode, " \xB7 ", book.lang)), /*#__PURE__*/React.createElement("h2", {
+  dir: "auto",
   style: {
     fontFamily: "'Cormorant Garamond', serif",
     fontSize: "clamp(30px, 3.4vw, 44px)",
@@ -193,6 +194,7 @@ const EBookSection = ({
     margin: 0
   }
 }, book.title), /*#__PURE__*/React.createElement("div", {
+  dir: "auto",
   style: {
     fontFamily: "'Cormorant Garamond', serif",
     fontSize: 22,
@@ -201,6 +203,7 @@ const EBookSection = ({
     marginTop: 6
   }
 }, book.subtitle), /*#__PURE__*/React.createElement("p", {
+  dir: "auto",
   style: {
     fontFamily: "'Manrope', sans-serif",
     fontSize: 15.5,
@@ -211,6 +214,7 @@ const EBookSection = ({
     maxWidth: 640
   }
 }, book.desc), /*#__PURE__*/React.createElement("div", {
+  dir: book.langCode === "AR" ? "rtl" : undefined,
   style: {
     display: "grid",
     gridTemplateColumns: "1fr 1fr",
