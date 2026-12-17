@@ -52,21 +52,22 @@ def inject(code):
 # ---- Clean addresses with their own preview (title, description, image) ----
 # Each public view is also served as site/<slug>.html (Cloudflare serves it at /<slug>):
 # the same app, with a head that Google and link previews can read.
+# The words after the colon are also in VIEW_PHRASE in site/app.compiled.js (the tab title): change both.
 SEO_PAGES = {
-    "scholars": ("Brial Scholars", "Meet the scholars of the Brial Endowment: students whose tuition is paid directly to their institution, semester by semester, and recorded on a public ledger.", None),
-    "donate": ("Give", "Give to a perpetual endowment. Every gift is recorded on the open ledger and serves scholarships, clean water, houses of worship, olive groves and more.", None),
-    "ebooks": ("Library & Knowledge Center", "Books by The Brial Endowment: concrete and geopolymer textbooks with solved problems, English grammar courses and scholarship guides. Every copy sold supports the endowment.", None),
-    "foodland": ("Reforestation & Land", "Trees planted where the land needs them most, beginning with olive groves on Palestinian family land through Zaytoun's Trees for Life programme.", None),
-    "foodclothing": ("Food", "Staple food shared with orphanages, families and people in need, at Ramadan and through the year. Every kilogram is weighed and counted in the open.", None),
-    "worship": ("Houses of Worship", "Mosques raised as waqf with local builders: places that gather a community and endure long after their builders.", None),
-    "water": ("Clean Water", "Wells and water systems built with local partners, so clean water is close to home for the villages that need it.", None),
-    "transport": ("Transportation", "The enterprise pillar. go2rent cars on the road across Türkiye and Northern Cyprus, and a share of the founder's returns given to the endowment.", "https://brialendowment.org/partners/go2rent/og.jpg"),
-    "venture": ("The Venture", "The pillar that trades: products made and sold under the endowment's name, with a share of the profit returned to support its programmes.", None),
-    "hospitals": ("Hospitals", "Care for those who cannot afford to be sick: clinics funded from the endowment, free at the point of need. A pillar in preparation.", None),
-    "schools": ("Schools", "Classrooms raised where distance decides who learns, built once and teaching for generations. A pillar in preparation.", None),
-    "livestock": ("Livestock & Enterprise", "Herds and small enterprise placed as productive capital in family hands. A pillar in preparation.", None),
-    "infra": ("Sustainable Infrastructure", "Bridges, power and public works: the quiet foundations that let a community stand on its own. A pillar in preparation.", None),
-    "proof": ("The Open Ledger", "Every gift received and every grant made by the Brial Endowment, dated, named and totalled in public.", None),
+    "scholars": ("Scholars: Students We Support", "Meet the scholars of the Brial Endowment: students whose tuition is paid directly to their institution, semester by semester, and recorded on a public ledger.", None),
+    "donate": ("Give: Donate to a Perpetual Endowment", "Give to a perpetual endowment. Every gift is recorded on the open ledger and serves scholarships, clean water, houses of worship, olive groves and more.", None),
+    "ebooks": ("Library: Concrete, Geopolymer and English Grammar Books", "Books by The Brial Endowment: concrete and geopolymer textbooks with solved problems, English grammar courses and scholarship guides. Every copy sold supports the endowment.", None),
+    "foodland": ("Reforestation: Olive Trees in Palestine", "Trees planted where the land needs them most, beginning with olive groves on Palestinian family land through Zaytoun's Trees for Life programme.", None),
+    "foodclothing": ("Food: Staple Food for Orphanages and Families", "Staple food shared with orphanages, families and people in need, at Ramadan and through the year. Every kilogram is weighed and counted in the open.", None),
+    "worship": ("Sanctuaries: Building Mosques and Houses of Worship", "Mosques raised as waqf with local builders: places that gather a community and endure long after their builders.", None),
+    "water": ("Wells of Life: Clean Water Wells for Villages", "Wells and water systems built with local partners, so clean water is close to home for the villages that need it.", None),
+    "transport": ("Mobility: Car Rental with go2rent", "The enterprise pillar. go2rent cars on the road across Türkiye and Northern Cyprus, and a share of the founder's returns given to the endowment.", "https://brialendowment.org/partners/go2rent/og.jpg"),
+    "venture": ("Venture: A Curated Shop That Supports the Endowment", "The pillar that trades: products made and sold under the endowment's name, with a share of the profit returned to support its programmes.", None),
+    "hospitals": ("Hospital: Free Clinics, in Preparation", "Care for those who cannot afford to be sick: clinics funded from the endowment, free at the point of need. A pillar in preparation.", None),
+    "schools": ("Education: Village Schools, in Preparation", "Classrooms raised where distance decides who learns, built once and teaching for generations. A pillar in preparation.", None),
+    "livestock": ("Livestock: Family Enterprise, in Preparation", "Herds and small enterprise placed as productive capital in family hands. A pillar in preparation.", None),
+    "infra": ("Infrastructure: Bridges and Power, in Preparation", "Bridges, power and public works: the quiet foundations that let a community stand on its own. A pillar in preparation.", None),
+    "proof": ("The Open Ledger: Every Gift and Grant in Public", "Every gift received and every grant made by the Brial Endowment, dated, named and totalled in public.", None),
 }
 
 
@@ -74,26 +75,36 @@ SEO_PAGES = {
 # Every public view also carries a short plain copy inside #root, under the opening screen. The app replaces
 # it when it starts. Search engines, AI assistants and visitors without JavaScript read it and, above all,
 # find real links to the other pages in it. Keep it true to what the page itself says.
-NAV = [("/", "Home"), ("/scholars", "Brial Scholars"), ("/ebooks", "Library"), ("/calculator", "Geopolymer & Concrete Calculator"),
-       ("/worship", "Houses of Worship"), ("/water", "Clean Water"), ("/foodland", "Reforestation & Land"), ("/foodclothing", "Food"),
-       ("/transport", "Transportation"), ("/venture", "The Venture"), ("/proof", "The Open Ledger"), ("/impact", "Annual Report"),
-       ("/donate", "Give"), ("/privacy", "Privacy Policy"), ("/terms", "Terms")]
+NAV = [("/", "Home"), ("/scholars", "Scholars"), ("/apply", "Apply for a scholarship"), ("/donate", "Donate"), ("/ebooks", "Library"),
+       ("/calculator", "Geopolymer & Concrete Calculator"), ("/worship", "Houses of worship"), ("/water", "Clean water"),
+       ("/foodland", "Reforestation"), ("/foodclothing", "Food"), ("/transport", "Mobility"), ("/venture", "Venture"),
+       ("/hospitals", "Hospitals (in preparation)"), ("/schools", "Schools (in preparation)"), ("/livestock", "Livestock (in preparation)"),
+       ("/infra", "Infrastructure (in preparation)"), ("/proof", "Open ledger"), ("/impact", "Annual report"),
+       ("/privacy", "Privacy Policy"), ("/terms", "Terms")]
 BOOKS = [
-    ("Concrete Technology Illustrated, Volume 1", "From Portland Cement to Geopolymer Concrete (2027 Edition)"),
-    ("Concrete Technology Illustrated, Volume 2", "Testing, Durability and Low-Carbon Concrete, with Geopolymer Applications (2027 Edition)"),
-    ("Geopolymer Concrete", "Concepts, Materials, Mix Design, Testing and Solved Problems"),
-    ("Alternative Materials for Geopolymer Concrete", "A Sustainable Approach (Updated Edition 2027)"),
-    ("Scholarship Hunter", "The Ultimate Guide"),
-    ("Panduan Beasiswa Luar Negeri", "126 Peluang Menuju Dunia Global"),
-    ("Bourses d'\u00c9tudes \u00e0 l'\u00c9tranger", "Le Guide Complet"),
-    ("English Grammar Foundations", "The Complete A1\u2013A2 Course"),
-    ("English Grammar Mastery", "The Complete B1\u2013B2 Course"),
-    ("English Grammar Excellence", "The Complete C1 Course"),
-    ("The Complete English Grammar", "A1 to C1, Definitive Edition"),
+    ("Concrete Technology Illustrated, Volume 1", "From Portland Cement to Geopolymer Concrete (2027 Edition)", "B0HS6WZKR8", "en"),
+    ("Concrete Technology Illustrated, Volume 2", "Testing, Durability and Low-Carbon Concrete, with Geopolymer Applications (2027 Edition)", "B0HSLTGTSQ", "en"),
+    ("Geopolymer Concrete", "Concepts, Materials, Mix Design, Testing and Solved Problems", "B0H5J8MVDT", "en"),
+    ("Alternative Materials for Geopolymer Concrete", "A Sustainable Approach (Updated Edition 2027)", "B0HSK7XT27", "en"),
+    ("Scholarship Hunter", "The Ultimate Guide", "B0DWMSPNFP", "en"),
+    ("Panduan Beasiswa Luar Negeri", "126 Peluang Menuju Dunia Global", "", "id"),
+    ("Bourses d'\u00c9tudes \u00e0 l'\u00c9tranger", "Le Guide Complet", "B0D82CBST7", "fr"),
+    ("English Grammar Foundations", "The Complete A1\u2013A2 Course", "B0HQFVXPHV", "en"),
+    ("English Grammar Mastery", "The Complete B1\u2013B2 Course", "B0HQFW784K", "en"),
+    ("English Grammar Excellence", "The Complete C1 Course", "B0HR9L8NPS", "en"),
+    ("The Complete English Grammar", "A1 to C1, Definitive Edition", "B0HRB7K56Q", "en"),
 ]
 SEO_BODY = {  # extra paragraphs after the description
     "": ["The Brial Endowment is a perpetual endowment, capital held in trust across generations. Its principal is never spent. Its returns are given, forever. Every gift goes in full to its charitable work and its permanent principal, and every movement is recorded on a public ledger.",
          "Scholarships were our first pillar, and they are only the beginning: from the same enduring fund rise houses of worship, libraries, olive groves, clean water, and the institutions a community needs to stand on its own."],
+    "hospitals": ["The endowment funds clinics and wards with local health partners, each one assessed where illness costs families the most, built and equipped to last, and held to one rule: free at the point of need. This pillar has not started building yet."],
+    "schools": ["Distance and fees decide who learns; a school nearby changes the arithmetic. The endowment will fund classrooms with local partners, grounded where children walk farthest, and open to every child of the village. This pillar has not started building yet."],
+    "livestock": ["Productive capital (herds, tools and small enterprise) in the hands of families who tend it: the offspring and the profits stay with them, and the gift funds itself again. This pillar has not started yet."],
+    "infra": ["Bridges, power and public works, surveyed with the community that will use them, built to endure and maintained by local stewards. This pillar has not started building yet."],
+    "water": ["Wells and water systems, the simplest gift that changes everything for a village, drawn fresh for generations."],
+    "foodclothing": ["The endowment buys staple food (rice, flour, cooking oil, dates) and shares it with orphanages, families and people living on the street. The people who receive it are never named or photographed."],
+    "transport": ["go2rent is a car rental company that serves travellers, families and companies across T\u00fcrkiye and Northern Cyprus. Every contribution is recorded on the open ledger, like every other gift."],
+    "proof": ["The ledger lists scholarships, wells, food, trees and houses of worship, with the date and the amount of each."],
     "scholars": ["Tuition is paid directly to students who would otherwise be priced out of their potential. This is our first pillar. Applying is free, and we welcome applicants from any university or country."],
     "donate": ["100% of your gift goes to the endowment's charitable work and its permanent principal. The endowment deducts nothing, and every gift is recorded in the open."],
     "ebooks": ["The free to start Geopolymer & Concrete Calculator works alongside the engineering books."],
@@ -101,6 +112,33 @@ SEO_BODY = {  # extra paragraphs after the description
     "foodland": ["Planted once, growing for generations."],
     "venture": ["A curated shelf for engineers, researchers and students: our own books, and the references and tools we trust. Buy what you need on Amazon, eBay or AliExpress, at the usual price, and a commission comes home to the endowment."],
 }
+SITE_URL = "https://brialendowment.org"
+
+
+def page_data(slug, name, desc):
+    """Structured data of one page: what it is, where it sits and, for the Library, the books it lists."""
+    import json
+    url = SITE_URL + "/" + slug
+    data = [{"@type": "CollectionPage" if slug in ("ebooks", "venture") else "WebPage", "@id": url + "#page", "url": url, "name": name,
+             "description": desc, "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "The Brial Endowment", "url": SITE_URL + "/"}},
+            {"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "The Brial Endowment", "item": SITE_URL + "/"},
+                {"@type": "ListItem", "position": 2, "name": name.split(":")[0], "item": url}]}]
+    if slug == "ebooks":
+        items = []
+        for i, (a, b, asin, lang) in enumerate(BOOKS):
+            book = {"@type": "Book", "name": a, "alternativeHeadline": b, "inLanguage": lang,
+                    "publisher": {"@type": "Organization", "name": "The Brial Endowment"}}
+            if asin:
+                book["url"] = "https://www.amazon.com/dp/" + asin
+            items.append({"@type": "ListItem", "position": i + 1, "item": book})
+        data.append({"@type": "ItemList", "name": "Books by The Brial Endowment", "itemListElement": items})
+    if slug == "donate":
+        data.append({"@type": "DonateAction", "name": "Donate to The Brial Endowment", "target": url,
+                     "recipient": {"@type": "NGO", "name": "The Brial Endowment", "url": SITE_URL + "/"}})
+    return '<script type="application/ld+json" id="page-data">' + json.dumps({"@context": "https://schema.org", "@graph": data}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>\n"
+
+
 STATIC = re.compile(r'(?:\n  <!-- static copy -->.*?<!-- /static copy -->)?(\n  <div id="__brial_splash")', re.S)
 
 
@@ -110,7 +148,7 @@ def static_copy(slug, name, desc):
     out = ['<main id="b-static">', "<h1>%s</h1>" % e(name), "<p>%s</p>" % e(desc)]
     out += ["<p>%s</p>" % e(t) for t in SEO_BODY.get(slug, [])]
     if slug == "ebooks":
-        out += ["<h2>Books</h2>", "<ul>"] + ["<li>%s: %s</li>" % (e(a), e(b)) for a, b in BOOKS] + ["</ul>"]
+        out += ["<h2>Books</h2>", "<ul>"] + ["<li>%s: %s</li>" % (e(a), e(b)) for a, b, _, _ in BOOKS] + ["</ul>"]
     out += ['<nav aria-label="Pages"><h2>The Brial Endowment</h2>', "<ul>"]
     out += ['<li><a href="%s">%s</a></li>' % (u, e(t)) for u, t in NAV if u != "/" + slug]
     out += ["</ul></nav>", "</main>"]
@@ -164,6 +202,7 @@ def build_seo_pages():
             for pattern in IMG_TAGS:
                 t = sub(t, pattern, img)
         t = put_static(t, slug, name, desc)
+        t = t.replace("</head>", page_data(slug, name, desc) + "</head>", 1)
         (SITE / (slug + ".html")).write_text(t, encoding="utf-8", newline="")
     print("seo pages:", ", ".join(SEO_PAGES))
 

@@ -8,6 +8,9 @@
 <meta name="description" content="Mix design and activator calculators for concrete and geopolymer concrete, worked step by step with the methods, tables and rounding of the books of The Brial Endowment Library.">
 <link rel="canonical" href="https://brialendowment.org/calculator">
 <link rel="icon" href="/favicon.ico">
+<meta property="og:url" content="https://brialendowment.org/calculator">
+<meta property="og:type" content="website">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Geopolymer & Concrete Calculator", "url": "https://brialendowment.org/calculator", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "description": "Mix design and activator calculators for concrete and geopolymer concrete, worked step by step.", "publisher": {"@type": "Organization", "name": "The Brial Endowment", "url": "https://brialendowment.org/"}}</script>
 <meta property="og:title" content="Geopolymer &amp; Concrete Calculator">
 <meta property="og:description" content="Mix design and activator calculators for concrete and geopolymer concrete, worked step by step.">
 <meta property="og:image" content="https://brialendowment.org/og-cover.jpg">
@@ -312,6 +315,7 @@ window.__calcMount = function (app) {
   return root;
 };
 
+let titled = location.hash.length > 1;
 function sync(t) {
   if (!t) return;
   current = t;
@@ -322,7 +326,9 @@ function sync(t) {
   $('pro-note').hidden = !(live.pro && !locked());
   $('paywall').hidden = open;
   if (!open) wall(live);
-  document.title = t.name + ' | Geopolymer & Concrete Calculator';
+  // the page itself keeps its own name (search engines read this title); a chosen tool shows the tool's name
+  if (titled) document.title = t.name + ' | Geopolymer & Concrete Calculator';
+  titled = true;
   $('printed-from').textContent = 'Printed from brialendowment.org/calculator#' + key(t);
   if (location.hash !== '#' + key(t)) history.replaceState(null, '', location.pathname + location.search + '#' + key(t));
 }

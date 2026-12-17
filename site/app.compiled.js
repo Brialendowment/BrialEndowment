@@ -202,12 +202,25 @@ const Eyebrow = ({
 // ============================================================
 // Links to other views are real <a href> links, so search engines and "open in new tab" can follow
 // them; a plain click still switches the view without reloading the page.
-const VIEW_HREF = { scholars: "/scholars", donate: "/donate", ebooks: "/ebooks", foodland: "/foodland", foodclothing: "/foodclothing", worship: "/worship", water: "/water", hospitals: "/hospitals", schools: "/schools", livestock: "/livestock", infra: "/infra", transport: "/transport", venture: "/venture", proof: "/proof", apply: "/#/scholar" };
+const VIEW_HREF = { scholars: "/scholars", donate: "/donate", ebooks: "/ebooks", foodland: "/foodland", foodclothing: "/foodclothing", worship: "/worship", water: "/water", hospitals: "/hospitals", schools: "/schools", livestock: "/livestock", infra: "/infra", transport: "/transport", venture: "/venture", proof: "/proof", apply: "/apply" };
 const followLink = fn => e => {
   if (!fn || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
   fn();
 };
+// What each page is about, in the words people search for. Used in the tab title (see also SEO_PAGES in scripts/build-scholar-home.py).
+const VIEW_PHRASE = {"scholars": "Students We Support", "donate": "Donate to a Perpetual Endowment", "ebooks": "Concrete, Geopolymer and English Grammar Books", "foodland": "Olive Trees in Palestine", "foodclothing": "Staple Food for Orphanages and Families", "worship": "Building Mosques and Houses of Worship", "water": "Clean Water Wells for Villages", "transport": "Car Rental with go2rent", "venture": "A Curated Shop That Supports the Endowment", "hospitals": "Free Clinics, in Preparation", "schools": "Village Schools, in Preparation", "livestock": "Family Enterprise, in Preparation", "infra": "Bridges and Power, in Preparation", "proof": "Every Gift and Grant in Public"};
+// The strip of links under every public page, so nobody (and no search engine) reaches a dead end.
+const PAGE_LINKS = [["scholars", "Scholars"], ["apply", "Apply for a scholarship"], ["donate", "Donate"], ["ebooks", "Library"], ["", "Concrete calculator", "/calculator"], ["worship", "Houses of worship"], ["water", "Clean water"], ["foodland", "Reforestation"], ["foodclothing", "Food"], ["transport", "Mobility"], ["venture", "Venture"], ["proof", "Open ledger"], ["", "Annual report", "/impact"], ["", "Home", "/"]];
+const PageLinks = ({ view, onView }) => React.createElement("nav", { "aria-label": "More from the endowment", className: "b-pagelinks", style: { background: "#060E1C", borderTop: "1px solid rgba(201,169,97,0.15)", padding: "34px clamp(20px, 4vw, 56px) 40px" } },
+  React.createElement("div", { style: { maxWidth: 1280, margin: "0 auto" } },
+    React.createElement("div", { style: { fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "#C9A961", letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: 14 } }, "More from the endowment"),
+    React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: "2px 26px" } }, PAGE_LINKS.filter(l => l[0] !== view).map(l => React.createElement("a", {
+      key: l[1],
+      href: l[2] || VIEW_HREF[l[0]],
+      onClick: l[2] === "/" ? followLink(() => { onView("landing"); window.scrollTo(0, 0); }) : l[0] && l[0] !== "apply" ? followLink(() => { onView(l[0]); window.scrollTo(0, 0); }) : undefined,
+      style: { fontFamily: "'Manrope', sans-serif", fontSize: 14, color: "rgba(232,228,220,0.78)", textDecoration: "none", padding: "8px 0" }
+    }, l[1])))));
 const Nav = ({
   onApply,
   onDonate
@@ -2408,8 +2421,7 @@ const Footer = ({
     onClick: onApply
   }, {
     t: "Eligibility",
-    href: VIEW_HREF.apply,
-    onClick: onApply
+    href: VIEW_HREF.apply
   }, {
     t: "Selection",
     href: "#mission"
@@ -2510,9 +2522,9 @@ const App = () => {
   // Tab title follows the view
   useEffect(() => {
     const setTitle = () => {
-    const T = { scholars: "Brial Scholars", donate: "Give", ebooks: "Library & Knowledge Center", foodland: "Reforestation & Land", foodclothing: "Food", worship: "Houses of Worship", water: "Clean Water", transport: "Transportation", venture: "The Venture", hospitals: "Hospitals", schools: "Schools", livestock: "Livestock & Enterprise", infra: "Sustainable Infrastructure", proof: "The Open Ledger", scholar: "Scholar Portal", admin: "Founder Portal" };
+    const T = { scholars: "Scholars", donate: "Give", ebooks: "Library & Knowledge Center", foodland: "Reforestation & Land", foodclothing: "Food", worship: "Houses of Worship", water: "Clean Water", transport: "Transportation", venture: "The Venture", hospitals: "Hospitals", schools: "Schools", livestock: "Livestock & Enterprise", infra: "Sustainable Infrastructure", proof: "The Open Ledger", scholar: "Scholar Portal", admin: "Founder Portal" };
     try { const S = window.BrialStore; if (S && S.getPillarName) Object.keys(T).forEach(v => { const k = v === "ebooks" ? "library" : v; if (S.isRenamablePillar(k)) T[v] = S.getPillarName(k); }); } catch (e) {}
-    try { document.title = T[view] ? T[view] + " | The Brial Endowment" : "The Brial Endowment | A Perpetual Philanthropic Endowment"; } catch (e) {}
+    try { document.title = T[view] ? T[view] + (VIEW_PHRASE[view] ? ": " + VIEW_PHRASE[view] : "") + " | The Brial Endowment" : "The Brial Endowment | A Perpetual Philanthropic Endowment"; } catch (e) {}
     };
     setTitle();
     window.addEventListener("brial:ready", setTitle);
@@ -2551,53 +2563,54 @@ const App = () => {
       initialMode: scholarMode
     });
   }
+  const withLinks = page => React.createElement(React.Fragment, null, page, React.createElement(PageLinks, { view, onView: setView }));
   if (view === "donate" && window.DonatePage) {
-    return /*#__PURE__*/React.createElement(window.DonatePage, {
+    return withLinks(/*#__PURE__*/React.createElement(window.DonatePage, {
       onExit: () => setView("landing"),
       onApply: () => goToScholar("signup")
-    });
+    }));
   }
   if (view === "scholars" && window.ScholarsShowcase) {
-    return /*#__PURE__*/React.createElement(window.ScholarsShowcase, {
+    return withLinks(/*#__PURE__*/React.createElement(window.ScholarsShowcase, {
       onExit: () => setView("landing"),
       onApply: () => goToScholar("signup")
-    });
+    }));
   }
   if (view === "ebooks" && window.EBooksPage) {
-    return /*#__PURE__*/React.createElement(window.EBooksPage, {
+    return withLinks(/*#__PURE__*/React.createElement(window.EBooksPage, {
       onExit: () => setView("landing")
-    });
+    }));
   }
   if (view === "foodland" && window.FoodLandPage) {
-    return /*#__PURE__*/React.createElement(window.FoodLandPage, {
+    return withLinks(/*#__PURE__*/React.createElement(window.FoodLandPage, {
       onExit: () => setView("landing"),
       onDonate: () => setView("donate")
-    });
+    }));
   }
   if (view === "worship" && window.WorshipPage) {
-    return /*#__PURE__*/React.createElement(window.WorshipPage, {
+    return withLinks(/*#__PURE__*/React.createElement(window.WorshipPage, {
       onExit: () => setView("landing"),
       onDonate: () => setView("donate")
-    });
+    }));
   }
   if (view === "water" && window.WaterPage) {
-    return /*#__PURE__*/React.createElement(window.WaterPage, {
+    return withLinks(/*#__PURE__*/React.createElement(window.WaterPage, {
       onExit: () => setView("landing"),
       onDonate: () => setView("donate")
-    });
+    }));
   }
   if (view === "proof" && window.ProofPage) {
-    return /*#__PURE__*/React.createElement(window.ProofPage, {
+    return withLinks(/*#__PURE__*/React.createElement(window.ProofPage, {
       onExit: () => setView("landing"),
       onDonate: () => setView("donate"),
       onScholars: () => setView("scholars")
-    });
+    }));
   }
   if (window.BrialPillarPages && window.BrialPillarPages[view]) {
-    return /*#__PURE__*/React.createElement(window.BrialPillarPages[view], {
+    return withLinks(/*#__PURE__*/React.createElement(window.BrialPillarPages[view], {
       onExit: () => setView("landing"),
       onDonate: () => setView("donate")
-    });
+    }));
   }
   return /*#__PURE__*/React.createElement("div", {
     style: {
