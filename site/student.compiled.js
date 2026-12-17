@@ -1264,9 +1264,9 @@ const StatusPanel_Rejected = ({
 }) => /*#__PURE__*/React.createElement(Panel, {
   accent: "#E58686",
   eyebrow: "Stage V \xB7 Decision",
-  title: "Your application was not selected this cycle.",
-  body: `We received an unusually strong applicant pool. Your effort here will not have been wasted: the foundation maintains your profile, and you may reapply in the next cohort with new material. If you would like feedback, write to founders@brial.org.`,
-  notes: [["Decision date", fmtDateShort(applicant.rejectedAt)], ["Next cohort opens", "01 Aug 2027"]]
+  title: "We could not offer you a scholarship this time.",
+  body: `This decision is not a judgement of your potential, and the door stays open: our scholarships have no closing date, and the foundation keeps your profile. To apply again or to ask for feedback, write to hello@brialendowment.org at any time.`,
+  notes: [["Decision date", fmtDateShort(applicant.rejectedAt)], ["Apply again", "At any time"]]
 });
 const Panel = ({
   accent,

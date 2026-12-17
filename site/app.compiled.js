@@ -2019,7 +2019,7 @@ const CtaStrip = ({
     margin: "0 auto",
     textAlign: "center"
   }
-}, /*#__PURE__*/React.createElement(Eyebrow, null, "Applications \xB7 Class of 2027"), /*#__PURE__*/React.createElement("h2", {
+}, /*#__PURE__*/React.createElement(Eyebrow, null, "Scholarships \xB7 Always open"), /*#__PURE__*/React.createElement("h2", {
   style: {
     fontFamily: "'Cormorant Garamond', serif",
     fontSize: "clamp(48px, 6.4vw, 96px)",
@@ -2044,7 +2044,7 @@ const CtaStrip = ({
     maxWidth: 640,
     margin: "0 auto 48px"
   }
-}, "Three hundred scholarships will be awarded for the 2027 academic year. Applications open through 30 November 2026. The first response arrives within fourteen days."), /*#__PURE__*/React.createElement("button", {
+}, "Applications are open all year, every year. There is no closing date and no limit on how many students we accept. As long as the endowment has the means and the need is real, we will help, in the name of God, the Most Gracious, the Most Merciful. The first response arrives within fourteen days."), /*#__PURE__*/React.createElement("button", {
   onClick: onApply,
   style: {
     fontFamily: "'Manrope', sans-serif",

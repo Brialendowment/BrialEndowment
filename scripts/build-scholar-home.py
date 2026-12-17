@@ -105,7 +105,7 @@ SEO_BODY = {  # extra paragraphs after the description
     "foodclothing": ["The endowment buys staple food (rice, flour, cooking oil, dates) and shares it with orphanages, families and people living on the street. The people who receive it are never named or photographed."],
     "transport": ["go2rent is a car rental company that serves travellers, families and companies across T\u00fcrkiye and Northern Cyprus. Every contribution is recorded on the open ledger, like every other gift."],
     "proof": ["The ledger lists scholarships, wells, food, trees and houses of worship, with the date and the amount of each."],
-    "scholars": ["Tuition is paid directly to students who would otherwise be priced out of their potential. This is our first pillar. Applying is free, and we welcome applicants from any university or country."],
+    "scholars": ["Tuition is paid directly to students who would otherwise be priced out of their potential. This is our first pillar. Applying is free and open all year, with no closing date and no limit on how many students we accept. We welcome applicants from any university or country."],
     "donate": ["100% of your gift goes to the endowment's charitable work and its permanent principal. The endowment deducts nothing, and every gift is recorded in the open."],
     "ebooks": ["The free to start Geopolymer & Concrete Calculator works alongside the engineering books."],
     "worship": ["In partnership with Minang Bandung Foundation as builder, our grant funds the construction of a mosque, a place that gathers a community and endures long after its builders."],
