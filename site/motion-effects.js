@@ -372,7 +372,7 @@
     ["#mission .b-2col > div:first-child", "l", 0],
     ["#mission .b-2col > div:last-child", "r", 120],
     [".b-tiles3 > div", "", 100],
-    ["#mission [role='button']", "s", 110],
+    ["#mission .b-pillar-link", "s", 110],
     ["#mission .b-colophon", "", 0],
     ["#scholars > div > *", "", 90],
     [".b-donate-band", "", 0],
@@ -505,7 +505,7 @@
 
   function tagIdle() {
     // eager-classify the known CTAs so shine layers exist immediately
-    document.querySelectorAll(".b-hero button, #scholars button, .b-nav-apply, .b-nav-donate, .b-portal2 > button, #mission [role='button']")
+    document.querySelectorAll(".b-hero button, #scholars button, .b-nav-apply, .b-nav-donate, .b-portal2 > button, #mission .b-pillar-link")
       .forEach(classify);
     document.querySelectorAll(".b-hero .fx-gold, #scholars .fx-gold").forEach(function (el) {
       if (el.dataset.fxi) return;

@@ -728,9 +728,20 @@
     const [extra, setExtra] = useState([]);
     useEffect(() => {
       let live = true;
-      fetch("/venture-catalog.json?v=w12p25").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.items)) setExtra(j.items.map(x => ({ shown: true, ...x }))); }).catch(() => {});
+      fetch("/venture-catalog.json?v=w12p25").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.items)) setExtra(j.items.map(x => ({ shown: true, ...x }))); }).catch(() => {}).then(() => { if (live) setCatalogIn(true); });
       return () => { live = false; };
     }, []);
+    // The shelf is drawn once, when both the catalogue and the ledger copy are in (or after 6 seconds),
+    // so nothing on screen jumps while the page loads.
+    const [catalogIn, setCatalogIn] = useState(false);
+    const [storeIn, setStoreIn] = useState(() => !!(st.c && (st.c.products || []).length));
+    useEffect(() => {
+      const f = () => setStoreIn(true);
+      window.addEventListener("brial:ready", f);
+      const t = setTimeout(() => { setStoreIn(true); setCatalogIn(true); }, 6000);
+      return () => { window.removeEventListener("brial:ready", f); clearTimeout(t); };
+    }, []);
+    const settled = catalogIn && storeIn;
     useEffect(() => {
       if (!(pinId || (qs0 && qs0.get("cat"))) || !extra.length) return;
       const t = setTimeout(() => { const el = document.getElementById("venture-pinned") || document.getElementById("venture-products"); const fb = el && el.id === "venture-pinned" ? document.querySelector(".b-vn-filters") : null; if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 86 - (fb ? fb.offsetHeight + 12 : 0), behavior: "smooth" }); }, 350);
@@ -837,17 +848,17 @@
         h("h1", { style: { fontFamily: serif, fontWeight: 400, fontSize: "clamp(50px, 7.4vw, 104px)", lineHeight: 0.98, letterSpacing: "-0.02em", margin: "26px 0 0" } }, name + "."),
         h("p", { style: { fontFamily: serif, fontStyle: "italic", fontSize: "clamp(20px, 2.3vw, 27px)", color: "rgba(232,228,220,0.75)", margin: "24px 0 0", maxWidth: 680, lineHeight: 1.45 } }, anyAmazon ? "A curated shelf for engineers, researchers and students. Buy what you need on Amazon, eBay or AliExpress, at the usual price, and a commission comes home to the endowment." : "The pillar that trades. Good things, sold honestly, and a share of what they earn comes home to the endowment."),
         partners && partners.length ? h("div", { style: { maxWidth: 520 } }, window.BrialPartnerStrip(partners, { marginTop: 30 })) : null,
-        products.length ? h("div", { style: { display: "flex", gap: "clamp(22px, 4vw, 48px)", marginTop: 34, flexWrap: "wrap" } },
+        settled && products.length ? h("div", { style: { display: "flex", gap: "clamp(22px, 4vw, 48px)", marginTop: 34, flexWrap: "wrap" } },
           [[products.length, "Products on the shelf"], [cats.length, "Departments"], [products.filter(p => p.sub === "From our Library" || p.category === "From our Library").length, "Books of our own"]].filter(x => x[0]).map(x => h("div", { key: x[1] },
             h("div", { style: { fontFamily: serif, fontSize: "clamp(34px, 4vw, 48px)", lineHeight: 1, color: CREAM } }, x[0]),
             h("div", { style: { fontFamily: mono, fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "rgba(232,228,220,0.6)", marginTop: 8 } }, x[1])))) : null,
-        h("div", { style: { display: "flex", gap: 16, marginTop: 40, flexWrap: "wrap", alignItems: "center" } },
+        !settled ? null : h("div", { style: { display: "flex", gap: 16, marginTop: 40, flexWrap: "wrap", alignItems: "center" } },
           products.length ? h("a", { href: "#venture-products", onClick: goShelf, style: { display: "inline-block", background: `linear-gradient(120deg, #EAD9A8, ${GOLD} 55%, #B08F4C)`, color: "#131A33", textDecoration: "none", padding: "17px 30px", fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase" } }, "Browse the shelf ↓") : null,
           storeLink ? goldBtn(storeLink, "Visit the store ↗") : null,
           h("span", { style: { fontFamily: mono, fontSize: 11, letterSpacing: "0.16em", color: "rgba(232,228,220,0.6)", textTransform: "uppercase" } }, c.location || "Online, delivered worldwide"))),
 
       // Products: featured books, then the shelf with collections and a search
-      h("div", { id: "venture-products", style: { background: "rgba(232,228,220,0.02)", borderTop: "1px solid rgba(201,169,97,0.14)", borderBottom: "1px solid rgba(201,169,97,0.14)", padding: "clamp(60px, 8vw, 100px) " + pad } },
+      !settled ? h("div", { key: "wait", id: "venture-products", "aria-busy": "true", style: { minHeight: "100vh" } }) : h("div", { key: "shelf", id: "venture-products", style: { background: "rgba(232,228,220,0.02)", borderTop: "1px solid rgba(201,169,97,0.14)", borderBottom: "1px solid rgba(201,169,97,0.14)", padding: "clamp(60px, 8vw, 100px) " + pad } },
         h("div", { style: { maxWidth: 1280, margin: "0 auto" } },
           eyebrow(anyAmazon ? "§ The shelf" : "§ The products"),
           h2(products.length ? (anyAmazon ? "Chosen with care. Bought where you trust." : "Made to be worth having.") : "The first products are on their way."),
@@ -860,7 +871,7 @@
               featured.map(p => {
                 const buy = p.soldOut ? "" : tagUrl(safe(p.link));
                 return h("a", { key: "f" + p.id, className: "b-vn-feat b-vn-card", href: buy || undefined, target: "_blank", rel: "noopener noreferrer sponsored", style: { display: "flex", gap: 18, alignItems: "flex-start", textDecoration: "none", color: CREAM, background: "linear-gradient(150deg, rgba(201,169,97,0.12), rgba(20,36,66,0.55) 60%)", border: "1px solid rgba(201,169,97,0.35)", padding: "22px 22px 24px", minWidth: 0 } },
-                  imgOf(p) ? h("img", { src: imgOf(p), alt: p.name, loading: "lazy", style: { flexShrink: 0, width: 96, height: 96, objectFit: "cover", display: "block", border: "1px solid rgba(201,169,97,0.35)" } })
+                  imgOf(p) ? h("img", { src: imgOf(p).replace(/^\/library\/([a-z0-9-]+)-mockup\.jpg$/, "/library/thumb/$1.jpg"), onError: e => { if (e.currentTarget.getAttribute("src") !== imgOf(p)) e.currentTarget.src = imgOf(p); }, alt: p.name, width: 96, height: 96, loading: "lazy", style: { flexShrink: 0, width: 96, height: 96, objectFit: "cover", display: "block", border: "1px solid rgba(201,169,97,0.35)" } })
                     : h("div", { style: { flexShrink: 0, width: 64, height: 64, display: "flex", alignItems: "center", justifyContent: "center", color: GOLD, border: "1px solid rgba(201,169,97,0.35)", background: "rgba(10,22,40,0.6)" } }, drawIcon(iconOf(p), 40)),
                   h("div", { style: { minWidth: 0 } },
                     h("div", { style: { fontFamily: mono, fontSize: 9.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "#0A1628", background: "rgba(228,201,137,0.92)", display: "inline-block", padding: "3px 7px", marginBottom: 8 }, title: "Published by The Brial Endowment and sold on Amazon" }, "\u2713 Verified original"),

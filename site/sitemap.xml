@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://brialendowment.org/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-<url><loc>https://brialendowment.org/scholars</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-<url><loc>https://brialendowment.org/donate</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-<url><loc>https://brialendowment.org/proof</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
-<url><loc>https://brialendowment.org/worship</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-<url><loc>https://brialendowment.org/water</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-<url><loc>https://brialendowment.org/foodland</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-<url><loc>https://brialendowment.org/foodclothing</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-<url><loc>https://brialendowment.org/ebooks</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-<url><loc>https://brialendowment.org/calculator</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-<url><loc>https://brialendowment.org/downloads/p11/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
-<url><loc>https://brialendowment.org/transport</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-<url><loc>https://brialendowment.org/venture</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-<url><loc>https://brialendowment.org/impact</loc><changefreq>yearly</changefreq><priority>0.6</priority></url>
-<url><loc>https://brialendowment.org/privacy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
-<url><loc>https://brialendowment.org/terms</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+<url><loc>https://brialendowment.org/</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+<url><loc>https://brialendowment.org/scholars</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+<url><loc>https://brialendowment.org/donate</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://brialendowment.org/proof</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://brialendowment.org/worship</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://brialendowment.org/water</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://brialendowment.org/foodland</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://brialendowment.org/foodclothing</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://brialendowment.org/ebooks</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://brialendowment.org/calculator</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+<url><loc>https://brialendowment.org/downloads/p11/</loc><lastmod>2026-12-16</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
+<url><loc>https://brialendowment.org/transport</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://brialendowment.org/venture</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://brialendowment.org/impact</loc><lastmod>2026-12-17</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
+<url><loc>https://brialendowment.org/privacy</loc><lastmod>2026-12-17</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+<url><loc>https://brialendowment.org/terms</loc><lastmod>2026-12-17</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>

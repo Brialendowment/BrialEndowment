@@ -123,6 +123,10 @@ h2 em{font-style:italic;color:var(--gold2)}
   var m = location.pathname.match(/\/impact\/(\d{4})/);
   var wantYear = m ? Number(m[1]) : null;
   var app = document.getElementById("app");
+  // /impact shows the latest report, /impact/2026 one fixed year: each address names itself to search engines
+  var canon = document.createElement("link");
+  canon.rel = "canonical"; canon.href = "https://brialendowment.org/impact" + (wantYear ? "/" + wantYear : "");
+  document.head.appendChild(canon);
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function paras(s) { return String(s || "").trim().split(/\n\s*\n/).filter(Boolean).map(function (p) { return "<p>" + esc(p.trim()).replace(/\n/g, "<br>") + "</p>"; }).join(""); }
@@ -134,7 +138,7 @@ h2 em{font-style:italic;color:var(--gold2)}
 
   function notice(title, text) {
     document.title = title + " | The Brial Endowment";
-    app.innerHTML = '<div class="notice">' + STAR + '<div class="mono" style="color:#7D6431;margin-top:14px">The Brial Endowment</div><h1>' + esc(title) + '</h1><p style="color:#5D6678">' + text + '</p><p style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn" style="color:#7D6431;border-color:#C9A961" href="/">Return to the Endowment</a><a class="btn" style="color:#7D6431;border-color:#C9A961" href="/#/proof">Open the public ledger</a></p></div>';
+    app.innerHTML = '<div class="notice">' + STAR + '<div class="mono" style="color:#7D6431;margin-top:14px">The Brial Endowment</div><h1>' + esc(title) + '</h1><p style="color:#5D6678">' + text + '</p><p style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn" style="color:#7D6431;border-color:#C9A961" href="/">Return to the Endowment</a><a class="btn" style="color:#7D6431;border-color:#C9A961" href="/proof">Open the public ledger</a></p></div>';
   }
 
   function render(r, isPreview) {

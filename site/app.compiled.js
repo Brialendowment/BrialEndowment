@@ -200,6 +200,14 @@ const Eyebrow = ({
 // ============================================================
 // NAV
 // ============================================================
+// Links to other views are real <a href> links, so search engines and "open in new tab" can follow
+// them; a plain click still switches the view without reloading the page.
+const VIEW_HREF = { scholars: "/scholars", donate: "/donate", ebooks: "/ebooks", foodland: "/foodland", foodclothing: "/foodclothing", worship: "/worship", water: "/water", hospitals: "/hospitals", schools: "/schools", livestock: "/livestock", infra: "/infra", transport: "/transport", venture: "/venture", proof: "/proof", apply: "/#/scholar" };
+const followLink = fn => e => {
+  if (!fn || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  fn();
+};
 const Nav = ({
   onApply,
   onDonate
@@ -299,10 +307,12 @@ const Nav = ({
     },
     onMouseEnter: e => e.currentTarget.style.color = "#C9A961",
     onMouseLeave: e => e.currentTarget.style.color = "rgba(232,228,220,0.78)"
-  }, item)), /*#__PURE__*/React.createElement("button", {
+  }, item)), /*#__PURE__*/React.createElement("a", {
     className: "b-nav-donate",
-    onClick: onDonate,
+    href: VIEW_HREF.donate,
+    onClick: followLink(onDonate),
     style: {
+      textDecoration: "none",
       fontFamily: "'Manrope', sans-serif",
       fontSize: 13,
       fontWeight: 400,
@@ -1453,18 +1463,16 @@ const Philosophy = ({
     const handleClick = () => {
       if (p.action === "apply") onApply && onApply();else if (p.action === "scholars") onScholars && onScholars();else if (p.action === "foodland") onFoodland && onFoodland();else if (p.action === "worship") onWorship && onWorship();else if (p.action === "water") onWater && onWater();else if (p.action === "ebooks") onEbooks && onEbooks();else if (p.action === "link") window.open(p.link, "_blank", "noopener,noreferrer");else if (p.action && onPillarView) onPillarView(p.action);
     };
-    return /*#__PURE__*/React.createElement("div", {
+    const href = clickable ? (p.action === "link" ? p.link : VIEW_HREF[p.action]) : undefined;
+    return /*#__PURE__*/React.createElement(href ? "a" : "div", {
       key: i,
-      onClick: clickable ? handleClick : undefined,
-      role: clickable ? "button" : undefined,
-      tabIndex: clickable ? 0 : undefined,
-      onKeyDown: clickable ? e => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          handleClick();
-        }
-      } : undefined,
+      className: href ? "b-pillar-link" : undefined,
+      href: href,
+      target: href && p.action === "link" ? "_blank" : undefined,
+      rel: href && p.action === "link" ? "noopener noreferrer" : undefined,
+      onClick: href && p.action !== "link" ? followLink(handleClick) : undefined,
       style: {
+        textDecoration: "none",
         background: active ? "#0A1628" : "#E8E4DC",
         color: active ? "#E8E4DC" : "#0A1628",
         padding: "44px 36px 40px",
@@ -2115,7 +2123,8 @@ const Footer = ({
   onScholar,
   onDonate,
   onApply,
-  onScholars
+  onScholars,
+  onProof
 }) => /*#__PURE__*/React.createElement("footer", {
   id: "trustees",
   style: {
@@ -2382,7 +2391,8 @@ const Footer = ({
     href: "#transparency"
   }, {
     t: "Open Ledger",
-    href: "#/proof"
+    href: VIEW_HREF.proof,
+    onClick: onProof
   }, {
     t: "Smart Contract",
     href: "#transparency"
@@ -2394,15 +2404,18 @@ const Footer = ({
   h: "Scholars",
   l: [{
     t: "Apply",
+    href: VIEW_HREF.apply,
     onClick: onApply
   }, {
     t: "Eligibility",
+    href: VIEW_HREF.apply,
     onClick: onApply
   }, {
     t: "Selection",
     href: "#mission"
   }, {
     t: "Past Awardees",
+    href: VIEW_HREF.scholars,
     onClick: onScholars
   }]
 }].map(col => /*#__PURE__*/React.createElement("div", {
@@ -2427,10 +2440,7 @@ const Footer = ({
   key: item.t,
   href: item.href || "#",
   "data-install-app": item.install ? "" : undefined,
-  onClick: item.onClick ? e => {
-    e.preventDefault();
-    item.onClick && item.onClick();
-  } : undefined,
+  onClick: item.onClick ? followLink(item.onClick) : undefined,
   style: {
     fontFamily: "'Manrope', sans-serif",
     fontSize: 14,
@@ -2619,7 +2629,8 @@ const App = () => {
     onScholar: () => goToScholar("signin"),
     onDonate: () => setView("donate"),
     onApply: () => goToScholar("signup"),
-    onScholars: () => setView("scholars")
+    onScholars: () => setView("scholars"),
+    onProof: () => setView("proof")
   }));
 };
 ReactDOM.createRoot(document.getElementById("root")).render(/*#__PURE__*/React.createElement(App, null));
