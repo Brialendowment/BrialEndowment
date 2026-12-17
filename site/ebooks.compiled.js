@@ -243,7 +243,7 @@ const EBookSection = ({
     lineHeight: 1.5,
     color: "rgba(232,228,220,0.8)"
   }
-}, p)))), ctaButton(book), storeLinks(book).length === 0 && soonChips(book), storeLinks(book).length > 1 && /*#__PURE__*/React.createElement("div", {
+}, p)))), ctaButton(book), !primaryLink(book) && soonChips(book), storeLinks(book).length > 1 && /*#__PURE__*/React.createElement("div", {
   style: { display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 16, maxWidth: 640 }
 }, /*#__PURE__*/React.createElement("span", {
   style: { fontFamily: "'JetBrains Mono', monospace", fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "rgba(232,228,220,0.6)", marginRight: 4 }
