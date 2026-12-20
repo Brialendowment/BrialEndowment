@@ -23,6 +23,17 @@ const ctaButton = book => {
   if (href) return /*#__PURE__*/React.createElement("a", { href, target: "_blank", rel: "noopener noreferrer", style: { ...base, background: acc, color: "#0A1628", boxShadow: `0 18px 40px -18px ${acc}` } }, book.getLabel || "Get the E-Book", /*#__PURE__*/React.createElement("span", { style: { fontFamily: "serif", fontSize: 20 } }, "↗"));
   return /*#__PURE__*/React.createElement("span", { "aria-disabled": "true", style: { ...base, border: `1px solid ${acc}`, color: acc, background: "rgba(201,169,97,0.07)", cursor: "default" } }, /*#__PURE__*/React.createElement("span", { style: { width: 7, height: 7, borderRadius: "50%", background: acc, boxShadow: `0 0 0 4px ${acc}33` } }), "Coming soon");
 };
+// ---------- Extra buttons on a title (e.g. free audio companion pages): book.extras = [{ label, href, icon }] ----------
+const extraButtons = book => (Array.isArray(book.extras) ? book.extras : []).filter(x => x && x.href).map((x, i) => {
+  const acc = book.accent || "#C9A961"; const internal = x.href.charAt(0) === "/";
+  return /*#__PURE__*/React.createElement("a", { key: "ex" + i, href: x.href, target: internal ? undefined : "_blank", rel: internal ? undefined : "noopener noreferrer",
+    style: { display: "inline-flex", alignItems: "center", gap: 12, fontFamily: "'Manrope', sans-serif", fontSize: 13, letterSpacing: "0.18em", textTransform: "uppercase", fontWeight: 500, padding: "15px 26px", textDecoration: "none", border: `1px solid ${acc}`, color: "#E8E4DC", background: `${acc}1F` } },
+    /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: { fontSize: 17, letterSpacing: 0 } }, x.icon || "\u266A"), x.label || "Open", /*#__PURE__*/React.createElement("span", { style: { fontFamily: "serif", fontSize: 18, letterSpacing: 0 } }, "\u2192"));
+});
+const ctaRow = book => {
+  const ex = extraButtons(book);
+  return ex.length ? /*#__PURE__*/React.createElement("div", { style: { display: "flex", alignItems: "center", flexWrap: "wrap", gap: 12 } }, ctaButton(book), ...ex) : ctaButton(book);
+};
 const soonChips = book => {
   const S = window.BrialStore; const parts = S && S.getLibraryPartners ? S.getLibraryPartners().filter(x => x.shown !== false) : [];
   if (!parts.length) return null;
@@ -49,7 +60,7 @@ const FeaturedBook = ({ book }) => {
           stats.length ? /*#__PURE__*/React.createElement("div", { style: { display: "grid", gridTemplateColumns: `repeat(${Math.min(stats.length, 4)}, minmax(0, 1fr))`, gap: 1, margin: "24px 0 4px", background: "rgba(201,169,97,0.22)", border: "1px solid rgba(201,169,97,0.22)", maxWidth: 640 }, className: "be-feat-stats" }, stats.map((x, i) => /*#__PURE__*/React.createElement("div", { key: i, style: { background: "#0B1A31", padding: "14px 12px", textAlign: "center" } }, /*#__PURE__*/React.createElement("div", { style: { fontFamily: "'Cormorant Garamond', serif", fontSize: 34, lineHeight: 1, color: acc } }, x[0]), /*#__PURE__*/React.createElement("div", { style: { fontFamily: "'JetBrains Mono', monospace", fontSize: 9.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "rgba(232,228,220,0.62)", marginTop: 6 } }, x[1])))) : null,
           /*#__PURE__*/React.createElement("p", { style: { fontFamily: "'Manrope', sans-serif", fontSize: 15.5, lineHeight: 1.7, fontWeight: 300, color: "rgba(232,228,220,0.78)", margin: "18px 0 0", maxWidth: 640 } }, book.desc),
           /*#__PURE__*/React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 24px", margin: "20px 0 26px", maxWidth: 640 } }, (book.points || []).map((p, i) => /*#__PURE__*/React.createElement("div", { key: i, style: { display: "flex", gap: 10, alignItems: "baseline" } }, /*#__PURE__*/React.createElement("span", { style: { color: acc, fontFamily: "serif", fontSize: 14, flexShrink: 0 } }, "✦"), /*#__PURE__*/React.createElement("span", { style: { fontFamily: "'Manrope', sans-serif", fontSize: 13.5, lineHeight: 1.5, color: "rgba(232,228,220,0.82)" } }, p)))),
-          ctaButton(book),
+          ctaRow(book),
           storeLinks(book).length === 0 ? soonChips(book) : storeLinks(book).length > 1 ? /*#__PURE__*/React.createElement("div", { style: { display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 16, maxWidth: 640 } }, /*#__PURE__*/React.createElement("span", { style: { fontFamily: "'JetBrains Mono', monospace", fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "rgba(232,228,220,0.6)", marginRight: 4 } }, "Also on"), storeLinks(book).slice(1).map((x, i) => partnerChip(x.partner, x.url, i, acc))) : null,
           book.supportNote ? /*#__PURE__*/React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, marginTop: 18, maxWidth: 560 } }, /*#__PURE__*/React.createElement("span", { style: { color: acc, fontSize: 14 } }, "♥"), /*#__PURE__*/React.createElement("span", { style: { fontFamily: "'Manrope', sans-serif", fontSize: 12.5, lineHeight: 1.5, fontStyle: "italic", color: "rgba(232,228,220,0.62)" } }, book.supportNote)) : null)),
       book.tool && book.tool.url ? /*#__PURE__*/React.createElement("a", { href: book.tool.url, style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 18, marginTop: 36, padding: "20px 24px", borderTop: "1px solid rgba(201,169,97,0.3)", background: "linear-gradient(90deg, rgba(201,169,97,0.10), rgba(201,169,97,0.02))", textDecoration: "none" } },
@@ -243,7 +254,7 @@ const EBookSection = ({
     lineHeight: 1.5,
     color: "rgba(232,228,220,0.8)"
   }
-}, p)))), ctaButton(book), !primaryLink(book) && soonChips(book), storeLinks(book).length > 1 && /*#__PURE__*/React.createElement("div", {
+}, p)))), ctaRow(book), !primaryLink(book) && soonChips(book), storeLinks(book).length > 1 && /*#__PURE__*/React.createElement("div", {
   style: { display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 16, maxWidth: 640 }
 }, /*#__PURE__*/React.createElement("span", {
   style: { fontFamily: "'JetBrains Mono', monospace", fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "rgba(232,228,220,0.6)", marginRight: 4 }
