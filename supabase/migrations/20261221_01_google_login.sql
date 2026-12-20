@@ -86,3 +86,8 @@ begin
 end $$;
 revoke all on function public.be_applicant_login_google() from public, anon;
 grant execute on function public.be_applicant_login_google() to authenticated;
+
+-- Follow-up (applied as google_scholar_signup): new applicants may sign up with Google.
+-- be_applicant_signup_google(p_name, p_doc): email from be_private.google_email(), consent from the form,
+-- random password hash (googleSignup: true); an email that already has an account signs in instead.
+-- Full body: see the live function (same checks and rate limit as be_applicant_signup).

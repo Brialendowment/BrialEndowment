@@ -2419,6 +2419,7 @@ window.BrialClipboard = { copy: copyToClipboard };
   // still asked. Another Google account is turned away before any session is kept.
   // Scholar Portal: Google proves the email, the scholar account with that email signs in.
   Store.googleNote = () => Store._googleNote || null;
+  Store.googleNoteMode = () => Store._googleNoteMode || "signin";
   Store.clearGoogleNote = () => { Store._googleNote = null; };
   Store.founderGoogle = Promise.resolve(null);
   if (window.BrialGoogle) {
@@ -2446,9 +2447,22 @@ window.BrialClipboard = { copy: copyToClipboard };
     });
     G.result("scholar").then(async r => {
       if (!r) return;
+      Store._googleNoteMode = r.extra && r.extra.signup ? "signup" : "signin";
       if (r.error) { Store._googleNote = G.message(r); notify({ key: "google" }); return; }
       try {
-        const res = await G.rpc("be_applicant_login_google", {}, r.session);
+        const x = r.extra || {};
+        let res;
+        if (x.signup) {
+          // New applicant with Google: the consent ticked in the form, the email from Google
+          const profile = emptyProfile();
+          profile.personal.fullName = String(x.name || "").trim().slice(0, 200);
+          const c = x.consent || {};
+          const consent = { version: CONSENT_VERSION, terms: !!c.terms, data: !!c.data, minor: !!c.minor, guardian: !!c.minor && !!c.guardian };
+          res = await G.rpc("be_applicant_signup_google", { p_name: profile.personal.fullName, p_doc: { profile, consent } }, r.session).catch(e => {
+            const m = String((e && e.message) || "");
+            return { error: m.indexOf("rate_limited") >= 0 ? "rate_limited" : m.indexOf("consent") >= 0 ? "consent" : "failed" };
+          });
+        } else res = await G.rpc("be_applicant_login_google", {}, r.session);
         if (res && res.token) {
           setToken(res.token);
           const a = rowToApplicant(res.row);
@@ -2457,6 +2471,10 @@ window.BrialClipboard = { copy: copyToClipboard };
           saveCache();
           Store.setSession({ applicantId: a.id, signedInAt: new Date().toISOString() });
           setTimeout(() => { refreshAll(); }, 0);
+        } else if (res && res.error === "rate_limited") {
+          Store._googleNote = "Many new accounts have been created in the last hour, so new sign-ups are paused for a short while. Please try again in about an hour.";
+        } else if (res && res.error === "consent") {
+          Store._googleNote = "Please tick the boxes to agree, then continue with Google again.";
         } else if (res && res.error === "no_account") {
           Store._googleNote = "No scholar account uses " + (res.email || "this Google email") + ". Create your account first with this email; after that you can sign in with Google.";
         } else Store._googleNote = "Google sign-in did not finish. Please try again.";
