@@ -403,7 +403,7 @@ def build(p16, force):
 {prcards}"""
     files["index"] = page(
         "index", "English for Kids: free audio | The Brial Endowment",
-        "Free audio for the book English for Kids, ages 4 to 7: every word, story and chant, plus a star chart, word cards and a certificate to print.",
+        "Free audio for the book English for Kids: every word, story and chant, plus a star chart, word cards and a certificate to print.",
         hero("English for Kids", "Free audio for every page of the book. No app. Just press play.", crumb=False, cover=True),
         body)
 
