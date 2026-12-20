@@ -2414,6 +2414,58 @@ window.BrialClipboard = { copy: copyToClipboard };
 
   window.BrialStore = Store;
 
+  // ---------- Sign in with Google (google-login.js) ----------
+  // Founder Portal: a Google account opens the founder's own session; the authenticator code is
+  // still asked. Another Google account is turned away before any session is kept.
+  // Scholar Portal: Google proves the email, the scholar account with that email signs in.
+  Store.googleNote = () => Store._googleNote || null;
+  Store.clearGoogleNote = () => { Store._googleNote = null; };
+  Store.founderGoogle = Promise.resolve(null);
+  if (window.BrialGoogle) {
+    const G = window.BrialGoogle;
+    Store.founderGoogle = G.result("admin").then(async r => {
+      if (!r) return null;
+      if (r.error) return { state: "error", message: G.message(r) };
+      const s = r.session;
+      try {
+        const factors = (s.user && s.user.factors) || [];
+        const hasCode = factors.some(f => f.status === "verified");
+        if (!hasCode) {
+          const isF = await G.rpc("be_is_founder", {}, s).catch(() => false);
+          if (isF !== true) { await G.drop(s); return { state: "error", message: "This Google account is not authorized to open the founder console." }; }
+        }
+        const c = sbAuth();
+        if (!c) return { state: "error", message: "Service not ready. Please try again in a moment." };
+        const { error } = await c.auth.setSession({ access_token: s.access_token, refresh_token: s.refresh_token });
+        if (error) return { state: "error", message: "Google sign-in did not finish. Please try again." };
+        if (hasCode) return { state: "code" };
+        await Store._enterFounderMode();
+        Store.founderLog("security.signed_in", { method: "google" });
+        return { state: "open" };
+      } catch (e) { return { state: "error", message: "Google sign-in did not finish. Please try again." }; }
+    });
+    G.result("scholar").then(async r => {
+      if (!r) return;
+      if (r.error) { Store._googleNote = G.message(r); notify({ key: "google" }); return; }
+      try {
+        const res = await G.rpc("be_applicant_login_google", {}, r.session);
+        if (res && res.token) {
+          setToken(res.token);
+          const a = rowToApplicant(res.row);
+          _applicants = [a, ..._applicants.filter(x => x.id !== a.id)];
+          _reports = [];
+          saveCache();
+          Store.setSession({ applicantId: a.id, signedInAt: new Date().toISOString() });
+          setTimeout(() => { refreshAll(); }, 0);
+        } else if (res && res.error === "no_account") {
+          Store._googleNote = "No scholar account uses " + (res.email || "this Google email") + ". Create your account first with this email; after that you can sign in with Google.";
+        } else Store._googleNote = "Google sign-in did not finish. Please try again.";
+      } catch (e) { Store._googleNote = "We could not reach the server. Check your connection and try again."; }
+      G.drop(r.session);
+      notify({ key: "google" });
+    });
+  }
+
   // ---------- Bootstrap ----------
   loadCache();
   // ----- Sync status banner (vanilla — works before/without React) -----

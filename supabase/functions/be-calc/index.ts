@@ -10,6 +10,7 @@
 //    claim    { payment, token? }: where a payment stands (create the login, sign in, wait)
 //    signup   { payment, password, email? }: creates the login of a paid subscription
 //    signin   { email, password, payment? }
+//    google   { access_token, payment? }: Sign in with Google (the email is proved by Supabase Auth)
 //    session  { token }: is this session signed in, and does it have an active subscription
 //    signout  { token }
 //    recover  { email }: emails a one-time link (new password, or create the login after paying)
@@ -140,6 +141,18 @@ Deno.serve(async (req) => {
         if (!email || !password) return json({ error: "wrong" }, 400);
         const t = newToken();
         const { data, error } = await admin.rpc("be_calc_signin", { p_email: email, p_password: password, p_hash: await sha256hex(t), p_payment: payment || null });
+        return reply(data, error, { token: t });
+      }
+      case "google": {
+        // Sign in with Google: the Supabase Auth session proves the email, then it is ended.
+        const access = typeof body?.access_token === "string" && body.access_token.length < 4000 ? body.access_token : "";
+        if (!access) return json({ error: "wrong" }, 400);
+        const { data: who, error: werr } = await admin.auth.getUser(access);
+        const u = who?.user;
+        if (werr || !u?.email || !u.email_confirmed_at) return json({ error: "google_failed" }, 400);
+        try { await admin.auth.admin.signOut(access, "local"); } catch { /* the session expires by itself */ }
+        const t = newToken();
+        const { data, error } = await admin.rpc("be_calc_signin_google", { p_email: u.email, p_hash: await sha256hex(t), p_payment: payment || null });
         return reply(data, error, { token: t });
       }
       case "session": {

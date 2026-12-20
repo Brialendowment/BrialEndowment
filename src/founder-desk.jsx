@@ -4710,6 +4710,10 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
 .fg-err{margin:2px 0 14px;padding:10px 12px;border-radius:10px;background:rgba(229,134,134,.1);border:1px solid rgba(229,134,134,.35);color:#F0A3A3;font-size:13px}
 .fg-btn{width:100%;margin-top:6px;padding:12px 0;border:0;border-radius:10px;background:linear-gradient(180deg,#E2C98E,#C9A961);color:#0A1628;font:700 14px 'Manrope',sans-serif;cursor:pointer;box-shadow:0 8px 30px -10px rgba(226,201,142,.6);transition:filter .2s}
 .fg-btn:hover{filter:brightness(1.06)}
+.fg-g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;padding:11px 0;border:1px solid rgba(214,228,250,.28);border-radius:10px;background:rgba(255,255,255,.94);color:#1f1f1f;font:600 14px 'Manrope',sans-serif;cursor:pointer}
+.fg-g:hover{background:#fff}
+.fg-g:disabled{opacity:.6;cursor:default}
+.fg-g span{display:flex}
 .fg-btn[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none}
 .fg :focus-visible{outline:2px solid #E2C98E;outline-offset:2px}
 @media (max-aspect-ratio:9/10){
@@ -5658,6 +5662,26 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
     const [code, setCode] = useState("");
     useEffect(() => { let on = true; store.founderNeedsCode && store.founderNeedsCode().then(n => { if (on && n) setStep("code"); }); return () => { on = false; }; }, []);
     const opened = () => window.dispatchEvent(new CustomEvent("brial:change", { detail: { key: "founder-auth" } }));
+    // back from Google: ask the authenticator code, open, or say why not
+    const [gOn, setGOn] = useState(false);
+    const [gBusy, setGBusy] = useState(false);
+    useEffect(() => {
+      let on = true;
+      const G = window.BrialGoogle;
+      if (G) G.enabled().then(v => { if (on) setGOn(v); });
+      (store.founderGoogle || Promise.resolve(null)).then(g => {
+        if (!on || !g) return;
+        if (g.state === "code") { setStep("code"); setCode(""); }
+        else if (g.state === "open") { GateSound.welcome(); opened(); }
+        else if (g.state === "error") setError(g.message);
+      });
+      return () => { on = false; };
+    }, []);
+    const google = () => {
+      const G = window.BrialGoogle; if (!G) return;
+      setError(null); setGBusy(true);
+      G.start("admin").catch(() => { setGBusy(false); setError("Google sign-in did not finish. Please try again."); });
+    };
     const submit = async e => {
       e && e.preventDefault();
       setError(null); setLoading(true);
@@ -5717,6 +5741,7 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
             <div className="fg-f"><label htmlFor="fg-pw">Password</label><div className="fg-in"><input id="fg-pw" type={reveal ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" /><button type="button" className="fg-eye" onClick={() => setReveal(r => !r)} aria-label={reveal ? "Hide password" : "Show password"}><EyeIcon off={reveal} /></button></div></div>
             {error && <div className="fg-err" role="alert">{error}</div>}
             <button className="fg-btn" type="submit" disabled={!email || !password || loading}>{loading ? "Signing in…" : "Sign in"}</button>
+            {gOn && <button className="fg-g" type="button" onClick={google} disabled={gBusy || loading}><span dangerouslySetInnerHTML={{ __html: window.BrialGoogle.icon }} />{gBusy ? "Opening Google…" : "Continue with Google"}</button>}
           </form>
           )}
         </div>

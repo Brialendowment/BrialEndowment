@@ -108,6 +108,10 @@ dialog::backdrop{background:rgba(4,9,18,.72)}
 .dlg .pw-act{align-items:center;margin-top:1rem}
 .dlg .pw-act .close{margin-top:0}
 .dlg .bad{color:var(--bad)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;min-height:44px;margin-top:.9rem;padding:.6rem 1rem;background:#fff;color:#1f1f1f;border:1px solid #dadce0;border-radius:3px;font:600 .9rem var(--sans);cursor:pointer}
+.gbtn:hover{background:#f6f8fc}
+.gbtn:disabled{opacity:.6;cursor:default}
+.gor{margin:.9rem 0 0;text-align:center;font:.75rem var(--sans);letter-spacing:.12em;text-transform:uppercase;opacity:.6}
 .dlg .close{margin-top:1rem;background:transparent;color:var(--gold2);border:1px solid var(--gold);border-radius:3px;padding:.6rem 1.1rem;font:600 .8rem var(--sans);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;min-height:44px}
 .dlg .close:hover{background:var(--gold);color:var(--bg)}
 
@@ -136,6 +140,7 @@ dialog::backdrop{background:rgba(4,9,18,.72)}
  footer{border-top:1px solid #999;color:#000;padding:1rem 0 0}a{color:#000;text-decoration:none}
 }
 </style>
+<script src="/google-login.js?v=00000000"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the calculator</a>
@@ -229,6 +234,7 @@ dialog::backdrop{background:rgba(4,9,18,.72)}
   <label class="fld" id="lg-pass-row"><span id="lg-pass-label">Password</span><input id="lg-pass" type="password" autocomplete="current-password" maxlength="200"></label>
   <p class="fine" id="lg-msg" role="status"></p>
   <div class="pw-act"><button class="pro-cta" id="lg-go" type="submit"></button><button class="close" id="lg-close" type="button" data-close>Close</button></div>
+  <div id="lg-g" hidden><p class="gor">or</p><button class="gbtn" id="lg-google" type="button" data-act="google"></button></div>
   <p class="fine" id="lg-alt"><button class="link" type="button" data-act="recover">Forgot your password, or paid without creating a login?</button></p>
   <p class="fine" id="lg-new" hidden>No login yet? There is nothing to create first: subscribe, and you choose your password right after the payment. <button class="link" type="button" data-act="plans">See the plans</button></p>
  </form>
@@ -494,6 +500,8 @@ const WHY = {
   has_login: 'This email already has a login. Sign in with it.',
   not_ready: 'The payment is not confirmed yet. Try again in a moment.',
   expired: 'This link was already used or has expired. Ask for a new one.',
+  no_sub: 'This Google account has no Calculator Pro subscription. Sign in with the Google account of the email you paid with, or see the plans.',
+  google_failed: 'Google sign-in did not finish. Please try again.',
 };
 const why = e => WHY[e && e.error] || 'That did not work. Check your connection and try again.';
 async function check() {
@@ -518,9 +526,9 @@ function entered(r) {
 // One dialog, a few faces. `f` holds what the open face needs (the payment, the link, the email).
 let f = { mode: '' };
 const FACES = {
-  signin:  { h: 'Sign in', text: 'Use your Calculator Pro login. It works on any device, and you never pay twice for the same period.', email: 1, pass: 'Password', go: 'Sign in', alt: 1, fresh0: 1 },
-  create:  { h: 'Payment received', text: 'Thank you. One step is left: choose a password. You will sign in with this email on any device.', email: 2, pass: 'Choose a password (8 characters or more)', fresh: 1, go: 'Activate Calculator Pro' },
-  paid:    { h: 'Payment received', text: 'Thank you. This email already has a Calculator Pro login: sign in and the new subscription is added to it.', email: 2, pass: 'Password', go: 'Sign in', alt: 1 },
+  signin:  { h: 'Sign in', text: 'Use your Calculator Pro login. It works on any device, and you never pay twice for the same period.', email: 1, pass: 'Password', go: 'Sign in', alt: 1, fresh0: 1, google: 1 },
+  create:  { h: 'Payment received', text: 'Thank you. One step is left: choose a password, or use Google with the same email. You will sign in with this email on any device.', email: 2, pass: 'Choose a password (8 characters or more)', fresh: 1, go: 'Activate Calculator Pro', google: 1 },
+  paid:    { h: 'Payment received', text: 'Thank you. This email already has a Calculator Pro login: sign in and the new subscription is added to it.', email: 2, pass: 'Password', go: 'Sign in', alt: 1, google: 1 },
   wait:    { h: 'Payment received', text: 'Thank you. Waiting for the payment to be confirmed, this takes a few seconds.' },
   late:    { h: 'Payment received', text: 'The confirmation is taking longer than usual. Leave this page open and try again in a minute, or ask for a link by email with the address you paid with.', go: 'Try again', alt: 1 },
   ended:   { h: 'No active subscription', text: 'This payment has no active Calculator Pro subscription. If that is not right, write to us and we will look into it.' },
@@ -550,6 +558,7 @@ function face(mode, more) {
   $('lg-go').hidden = !F.go; $('lg-go').textContent = F.go || ''; $('lg-go').disabled = false;
   $('lg-close').textContent = F.list || mode === 'saved' ? 'Open the Pro tools' : 'Close';
   $('lg-alt').hidden = !F.alt; $('lg-new').hidden = !F.fresh0;
+  $('lg-g').hidden = !(GOOGLE && F.google); $('lg-google').disabled = false;
   say('');
   if (!d.open) d.showModal();
   const first = F.email === 1 || (F.email === 2 && !f.email) ? em : F.pass ? pw : F.go ? $('lg-go') : $('lg-close');
@@ -617,6 +626,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
   const act = a.dataset.act, win = $('account'), inWin = win.contains(a);
   if (act === 'account') return acct('');
+  if (act === 'google') { $('lg-google').disabled = true; say('Opening Google.'); window.BrialGoogle.start('calc', { pay: f.pay || pend() || '' }).catch(() => { $('lg-google').disabled = false; say(WHY.google_failed, true); }); return; }
   if (act === 'unlock') { keep(localStorage, 'be-calc-lock', null); keep(sessionStorage, 'be-calc-lock', null); history.replaceState(null, '', location.pathname + location.hash); location.reload(); return; }
   if (act === 'signout') { signOut(); if (inWin) acct('You are signed out on this device.'); return; }
   if (inWin) win.close();                       // every other choice in the account window leaves it
@@ -633,7 +643,30 @@ window.addEventListener('DOMContentLoaded', () => go(fromHash()));
 $('lg-form').addEventListener('submit', e => { e.preventDefault(); submit(); });
 // closing the window ends what it was doing, except the wait for a payment, which goes on quietly
 $('login').addEventListener('close', () => { if (f.mode !== 'wait') f = { mode: '' }; refresh(); });
-const start = () => {
+// Sign in with Google (shown once it is switched on in Supabase Auth)
+let GOOGLE = false;
+const G = window.BrialGoogle;
+if (G) {
+  $('lg-google').innerHTML = G.icon + '<span>Continue with Google</span>';
+  G.enabled().then(on => { GOOGLE = on; if ($('login').open && FACES[f.mode] && FACES[f.mode].google) $('lg-g').hidden = !on; });
+}
+async function fromGoogle(r) {
+  const pay = (r.extra && r.extra.pay) || '';
+  if (r.error) { face('signin', { pay }); return say(G.message(r), true); }
+  face('wait', { pay, text: 'Signing you in with Google.' });
+  try {
+    const x = await call('google', { access_token: r.session.access_token, payment: pay || undefined });
+    entered(x);
+    if (x.active) return face('done');
+    face('idle');
+  } catch (e) {
+    if (pay) keep(sessionStorage, 'be-calc-pay', pay);
+    face('signin', { pay });
+    say(why(e), true);
+  }
+}
+const start = () => (G ? G.result('calc') : Promise.resolve(null)).then(r => (r ? fromGoogle(r) : begin()));
+const begin = () => {
   const clean = () => history.replaceState(null, '', location.pathname + location.hash);
   if (LINK) { clean(); check(); return linked(LINK); }      // a link from an email works whether or not Pro is locked
   if (!locked()) { if (session()) check(); return; }   // nothing is locked, but a signed-in visitor still gets the account

@@ -568,6 +568,38 @@ const ConsentGate = ({
   }, "Sign out")));
 };
 
+// Sign in with Google (google-login.js): shown once it is switched on in Supabase Auth.
+const ScholarGoogle = ({
+  onError
+}) => {
+  const G = window.BrialGoogle;
+  const [on, setOn] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let live = true;
+    if (G) G.enabled().then(v => { if (live) setOn(v); });
+    return () => { live = false; };
+  }, []);
+  if (!G || !on) return null;
+  return /*#__PURE__*/React.createElement("div", {
+    style: { marginTop: 16 }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: { textAlign: "center", marginBottom: 12, color: "rgba(232,228,220,0.5)", fontFamily: "'JetBrains Mono', monospace", fontSize: 11, letterSpacing: "0.16em", textTransform: "uppercase" }
+  }, "or"), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    disabled: busy,
+    onClick: () => {
+      setBusy(true);
+      G.start("scholar").catch(() => { setBusy(false); onError("Google sign-in did not finish. Please try again."); });
+    },
+    style: { width: "100%", padding: "14px 0", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, background: "#fff", color: "#1f1f1f", border: "1px solid #dadce0", cursor: busy ? "default" : "pointer", opacity: busy ? 0.7 : 1, fontFamily: "'Manrope', sans-serif", fontSize: 14, fontWeight: 600 }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: { display: "flex" },
+    dangerouslySetInnerHTML: { __html: G.icon }
+  }), busy ? "Opening Google…" : "Continue with Google"), /*#__PURE__*/React.createElement("p", {
+    style: { margin: "10px 0 0", color: "rgba(232,228,220,0.55)", fontFamily: "'Manrope', sans-serif", fontSize: 12, lineHeight: 1.5, textAlign: "center" }
+  }, "For an account made with the same email as your Google account."));
+};
 const ApplicantAuth = ({
   onExit,
   initialMode = "signup"
@@ -583,6 +615,14 @@ const ApplicantAuth = ({
   });
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+  // a message from the return trip from Google (no account with that email, cancelled)
+  const gNote = store.googleNote ? store.googleNote() : null;
+  useEffect(() => {
+    if (!gNote) return;
+    setError(gNote);
+    if (store.clearGoogleNote) store.clearGoogleNote();
+    if (mode !== "signin") setMode("signin");
+  }, [gNote]);
   const [humanVerified, setHumanVerified] = useState(false);
   const [consent, setConsent] = useState({
     terms: false,
@@ -921,7 +961,9 @@ const ApplicantAuth = ({
       fontWeight: 500,
       boxShadow: "0 16px 32px -16px rgba(201,169,97,0.5)"
     }
-  }, loading ? "Working…" : mode === "signup" ? "Create account & enter portal →" : "Sign in →")), /*#__PURE__*/React.createElement(ScamNotice, {
+  }, loading ? "Working…" : mode === "signup" ? "Create account & enter portal →" : "Sign in →"), mode === "signin" && /*#__PURE__*/React.createElement(ScholarGoogle, {
+    onError: setError
+  })), /*#__PURE__*/React.createElement(ScamNotice, {
     compact: true,
     style: { marginTop: 22 }
   })));

@@ -12226,6 +12226,10 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
 .fg-err{margin:2px 0 14px;padding:10px 12px;border-radius:10px;background:rgba(229,134,134,.1);border:1px solid rgba(229,134,134,.35);color:#F0A3A3;font-size:13px}
 .fg-btn{width:100%;margin-top:6px;padding:12px 0;border:0;border-radius:10px;background:linear-gradient(180deg,#E2C98E,#C9A961);color:#0A1628;font:700 14px 'Manrope',sans-serif;cursor:pointer;box-shadow:0 8px 30px -10px rgba(226,201,142,.6);transition:filter .2s}
 .fg-btn:hover{filter:brightness(1.06)}
+.fg-g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;padding:11px 0;border:1px solid rgba(214,228,250,.28);border-radius:10px;background:rgba(255,255,255,.94);color:#1f1f1f;font:600 14px 'Manrope',sans-serif;cursor:pointer}
+.fg-g:hover{background:#fff}
+.fg-g:disabled{opacity:.6;cursor:default}
+.fg-g span{display:flex}
 .fg-btn[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none}
 .fg :focus-visible{outline:2px solid #E2C98E;outline-offset:2px}
 @media (max-aspect-ratio:9/10){
@@ -12925,8 +12929,6 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
       ctx.ellipse(x, y - s * 0.9, s * 0.5, s * 0.12, 0, 0, Math.PI);
       ctx.fill();
       fx.fountains.push({ x, y: y - s * 0.95, s, rx, rY, by: y });
-      void ry;
-      void ryy;
     });
     fx.lamps = [];
     const obj = [];
@@ -13252,7 +13254,6 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
       archPath(ctx, a + 1.4, b - 1.4, s, t + 1.6, 900);
       ctx.stroke();
     });
-    void rings;
     for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {
       const x = s < 0 ? 412 + k * 19 : 788 - k * 19, w = 9;
       const cg = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
@@ -14391,6 +14392,38 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
       };
     }, []);
     const opened = () => window.dispatchEvent(new CustomEvent("brial:change", { detail: { key: "founder-auth" } }));
+    const [gOn, setGOn] = useState(false);
+    const [gBusy, setGBusy] = useState(false);
+    useEffect(() => {
+      let on = true;
+      const G = window.BrialGoogle;
+      if (G) G.enabled().then((v) => {
+        if (on) setGOn(v);
+      });
+      (store.founderGoogle || Promise.resolve(null)).then((g) => {
+        if (!on || !g) return;
+        if (g.state === "code") {
+          setStep("code");
+          setCode("");
+        } else if (g.state === "open") {
+          GateSound.welcome();
+          opened();
+        } else if (g.state === "error") setError(g.message);
+      });
+      return () => {
+        on = false;
+      };
+    }, []);
+    const google = () => {
+      const G = window.BrialGoogle;
+      if (!G) return;
+      setError(null);
+      setGBusy(true);
+      G.start("admin").catch(() => {
+        setGBusy(false);
+        setError("Google sign-in did not finish. Please try again.");
+      });
+    };
     const submit = async (e) => {
       e && e.preventDefault();
       setError(null);
@@ -14464,7 +14497,7 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
       setError(null);
       setCode("");
       setStep(step === "recovery" ? "code" : "recovery");
-    }, style: { background: "none", border: 0, color: "#E2C98E", cursor: "pointer", padding: 0, font: "inherit" } }, step === "recovery" ? "Use the app code instead" : "Lost your phone? Use a recovery code"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: otherAccount, style: { background: "none", border: 0, color: "rgba(214,228,250,.65)", cursor: "pointer", padding: 0, font: "inherit" } }, "Different account"))) : /* @__PURE__ */ React.createElement("form", { className: "fg-card", onSubmit: submit }, /* @__PURE__ */ React.createElement("div", { className: "fg-mark" }, /* @__PURE__ */ React.createElement("svg", { width: "26", height: "26", viewBox: "0 0 36 36", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("g", { fill: "none", stroke: "#E2C98E", strokeWidth: "1.2" }, /* @__PURE__ */ React.createElement("path", { d: "M18 3 L20.79 11.26 L28.61 7.39 L24.74 15.21 L33 18 L24.74 20.79 L28.61 28.61 L20.79 24.74 L18 33 L15.21 24.74 L7.39 28.61 L11.26 20.79 L3 18 L11.26 15.21 L7.39 7.39 L15.21 11.26 Z" }), /* @__PURE__ */ React.createElement("circle", { cx: "18", cy: "18", r: "4", fill: "#E2C98E", stroke: "none" })))), /* @__PURE__ */ React.createElement("p", { className: "fg-k" }, "Founder Portal"), /* @__PURE__ */ React.createElement("h1", { className: "fg-h" }, "Welcome back."), /* @__PURE__ */ React.createElement("div", { className: "fg-f" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "fg-email" }, "Email"), /* @__PURE__ */ React.createElement("div", { className: "fg-in" }, /* @__PURE__ */ React.createElement("input", { id: "fg-email", type: "email", autoFocus: true, value: email, onChange: (e) => setEmail(e.target.value), autoComplete: "username", spellCheck: false }))), /* @__PURE__ */ React.createElement("div", { className: "fg-f" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "fg-pw" }, "Password"), /* @__PURE__ */ React.createElement("div", { className: "fg-in" }, /* @__PURE__ */ React.createElement("input", { id: "fg-pw", type: reveal ? "text" : "password", value: password, onChange: (e) => setPassword(e.target.value), autoComplete: "current-password" }), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fg-eye", onClick: () => setReveal((r) => !r), "aria-label": reveal ? "Hide password" : "Show password" }, /* @__PURE__ */ React.createElement(EyeIcon, { off: reveal })))), error && /* @__PURE__ */ React.createElement("div", { className: "fg-err", role: "alert" }, error), /* @__PURE__ */ React.createElement("button", { className: "fg-btn", type: "submit", disabled: !email || !password || loading }, loading ? "Signing in…" : "Sign in"))));
+    }, style: { background: "none", border: 0, color: "#E2C98E", cursor: "pointer", padding: 0, font: "inherit" } }, step === "recovery" ? "Use the app code instead" : "Lost your phone? Use a recovery code"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: otherAccount, style: { background: "none", border: 0, color: "rgba(214,228,250,.65)", cursor: "pointer", padding: 0, font: "inherit" } }, "Different account"))) : /* @__PURE__ */ React.createElement("form", { className: "fg-card", onSubmit: submit }, /* @__PURE__ */ React.createElement("div", { className: "fg-mark" }, /* @__PURE__ */ React.createElement("svg", { width: "26", height: "26", viewBox: "0 0 36 36", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("g", { fill: "none", stroke: "#E2C98E", strokeWidth: "1.2" }, /* @__PURE__ */ React.createElement("path", { d: "M18 3 L20.79 11.26 L28.61 7.39 L24.74 15.21 L33 18 L24.74 20.79 L28.61 28.61 L20.79 24.74 L18 33 L15.21 24.74 L7.39 28.61 L11.26 20.79 L3 18 L11.26 15.21 L7.39 7.39 L15.21 11.26 Z" }), /* @__PURE__ */ React.createElement("circle", { cx: "18", cy: "18", r: "4", fill: "#E2C98E", stroke: "none" })))), /* @__PURE__ */ React.createElement("p", { className: "fg-k" }, "Founder Portal"), /* @__PURE__ */ React.createElement("h1", { className: "fg-h" }, "Welcome back."), /* @__PURE__ */ React.createElement("div", { className: "fg-f" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "fg-email" }, "Email"), /* @__PURE__ */ React.createElement("div", { className: "fg-in" }, /* @__PURE__ */ React.createElement("input", { id: "fg-email", type: "email", autoFocus: true, value: email, onChange: (e) => setEmail(e.target.value), autoComplete: "username", spellCheck: false }))), /* @__PURE__ */ React.createElement("div", { className: "fg-f" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "fg-pw" }, "Password"), /* @__PURE__ */ React.createElement("div", { className: "fg-in" }, /* @__PURE__ */ React.createElement("input", { id: "fg-pw", type: reveal ? "text" : "password", value: password, onChange: (e) => setPassword(e.target.value), autoComplete: "current-password" }), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fg-eye", onClick: () => setReveal((r) => !r), "aria-label": reveal ? "Hide password" : "Show password" }, /* @__PURE__ */ React.createElement(EyeIcon, { off: reveal })))), error && /* @__PURE__ */ React.createElement("div", { className: "fg-err", role: "alert" }, error), /* @__PURE__ */ React.createElement("button", { className: "fg-btn", type: "submit", disabled: !email || !password || loading }, loading ? "Signing in…" : "Sign in"), gOn && /* @__PURE__ */ React.createElement("button", { className: "fg-g", type: "button", onClick: google, disabled: gBusy || loading }, /* @__PURE__ */ React.createElement("span", { dangerouslySetInnerHTML: { __html: window.BrialGoogle.icon } }), gBusy ? "Opening Google…" : "Continue with Google"))));
   }
   const LINE_TYPES = ["email", "phone", "whatsapp", "address"];
   function ContactView({ store }) {
