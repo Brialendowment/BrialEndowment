@@ -148,11 +148,13 @@ Deno.serve(async (req) => {
         const access = typeof body?.access_token === "string" && body.access_token.length < 4000 ? body.access_token : "";
         if (!access) return json({ error: "wrong" }, 400);
         const { data: who, error: werr } = await admin.auth.getUser(access);
-        const u = who?.user;
-        if (werr || !u?.email || !u.email_confirmed_at) return json({ error: "google_failed" }, 400);
+        // only an email proved by Google counts, never an email/password sign-up
+        const g = (who?.user?.identities || []).find((i: any) => i.provider === "google" && i.identity_data?.email && i.identity_data?.email_verified === true);
+        const gEmail = g ? String(g.identity_data.email) : "";
+        if (werr || !gEmail) return json({ error: "google_failed" }, 400);
         try { await admin.auth.admin.signOut(access, "local"); } catch { /* the session expires by itself */ }
         const t = newToken();
-        const { data, error } = await admin.rpc("be_calc_signin_google", { p_email: u.email, p_hash: await sha256hex(t), p_payment: payment || null });
+        const { data, error } = await admin.rpc("be_calc_signin_google", { p_email: gEmail, p_hash: await sha256hex(t), p_payment: payment || null });
         return reply(data, error, { token: t });
       }
       case "session": {

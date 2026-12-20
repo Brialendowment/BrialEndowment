@@ -60,3 +60,29 @@ end $$;
 
 revoke all on function public.be_calc_signin_google(text, text, text) from public, anon, authenticated;
 grant execute on function public.be_calc_signin_google(text, text, text) to service_role;
+
+-- Follow-up (applied as google_login_identity_check): only an email proved by Google counts.
+create or replace function be_private.google_email() returns text
+language sql stable security definer set search_path = '' as $$
+  select lower(i.identity_data->>'email') from auth.identities i
+   where i.user_id = auth.uid() and i.provider = 'google'
+     and coalesce(i.identity_data->>'email', '') <> ''
+     and coalesce((i.identity_data->>'email_verified')::boolean, false)
+   order by i.updated_at desc limit 1;
+$$;
+revoke all on function be_private.google_email() from public, anon, authenticated;
+
+create or replace function public.be_applicant_login_google() returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare
+  e text := be_private.google_email();
+  a public.applicants;
+begin
+  if e is null then return jsonb_build_object('error', 'no_email'); end if;
+  select * into a from public.applicants where lower(email) = e order by created_at limit 1;
+  if a.id is null then return jsonb_build_object('error', 'no_account', 'email', e); end if;
+  insert into be_private.login_attempts(email, ok) values (e, true);
+  return jsonb_build_object('token', be_private.new_session(a.id), 'row', be_private.own_row(a));
+end $$;
+revoke all on function public.be_applicant_login_google() from public, anon;
+grant execute on function public.be_applicant_login_google() to authenticated;
