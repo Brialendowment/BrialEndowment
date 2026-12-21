@@ -533,6 +533,8 @@
   // the endowment. Content: BrialStore.getPillarContent("transport");
   // contributions: BrialStore.listEnterpriseIncome("go2rent"); partner link: getPillarLink("transport").
   const G2 = "/partners/go2rent/";
+  const NK = "/partners/nusakiye/";
+  const NK_URL = "https://nusakiye.com/?ref=brialendowment";
   const ORANGE = "#FF5000";
   const TransportPage = ({ onExit, onDonate }) => {
     const read = () => {
@@ -541,7 +543,7 @@
         c: S && S.getPillarContent ? S.getPillarContent("transport") : null,
         link: S && S.getPillarLink ? S.getPillarLink("transport") : "",
         hidden: S && S.getPillarLinkHidden ? S.getPillarLinkHidden("transport") : false,
-        income: S && S.listEnterpriseIncome ? S.listEnterpriseIncome("go2rent") : []
+        income: S && S.listEnterpriseIncome ? S.listEnterpriseIncome("go2rent").concat(S.listEnterpriseIncome("nusakiye") || []).sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))) : []
       };
     };
     const [st, setSt] = useState(read);
@@ -569,8 +571,8 @@
       { v: c.support || "24/7", l: "Roadside & customer support" }
     ];
     const steps = [
-      { n: "01", t: "Rent", d: "Travellers, families and companies rent a car from go2rent, at the airport or in the city." },
-      { n: "02", t: "Earn", d: "go2rent runs as an independent company, and its profits are shared with its owners." },
+      { n: "01", t: "Serve", d: "Travellers rent a car from go2rent, and families send parcels between Türkiye and Indonesia with Nusakiye." },
+      { n: "02", t: "Earn", d: "go2rent and Nusakiye run as independent companies, and their profits are shared with their owners." },
       { n: "03", t: "Return", d: "A share of the founder's returns is given to the endowment and recorded on the open ledger, where it can serve every other pillar." }
     ];
     const fleet = [
@@ -583,7 +585,7 @@
     const goLedger = () => { try { history.pushState({ brialView: "proof" }, "", "/proof"); window.dispatchEvent(new PopStateEvent("popstate", { state: { brialView: "proof" } })); } catch (e) { location.href = "/proof"; } };
     const rentBtn = (label) => h("a", { href: st.link, target: "_blank", rel: "noopener noreferrer", style: { display: "inline-block", background: `linear-gradient(120deg, #EAD9A8, ${GOLD} 55%, #B08F4C)`, color: "#131A33", textDecoration: "none", padding: "17px 34px", fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase" } }, label);
 
-    return h("div", { style: { minHeight: "100vh", background: NAVY, color: CREAM, fontFamily: sans, animation: "fadeIn 0.5s ease both", overflowX: "hidden" }, "data-screen-label": "Transportation · go2rent" },
+    return h("div", { style: { minHeight: "100vh", background: NAVY, color: CREAM, fontFamily: sans, animation: "fadeIn 0.5s ease both", overflowX: "hidden" }, "data-screen-label": "Mobility · go2rent and Nusakiye" },
       h("div", { style: { position: "sticky", top: 0, zIndex: 40, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, padding: "16px " + pad, background: "rgba(10,22,40,0.88)", backdropFilter: "blur(18px)", WebkitBackdropFilter: "blur(18px)", borderBottom: "1px solid rgba(201,169,97,0.18)" } },
         h("button", { onClick: onExit, style: { background: "transparent", border: "1px solid rgba(232,228,220,0.25)", color: "rgba(232,228,220,0.8)", padding: "9px 16px", cursor: "pointer", fontFamily: mono, fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", minHeight: 40, flexShrink: 0 }, "aria-label": "Return to the Endowment" }, "\u2190", h("span", { className: "b-hide-sm" }, " Return to the Endowment")),
         h("div", { style: { display: "flex", alignItems: "center", gap: 12 } },
@@ -595,12 +597,14 @@
         h("div", { style: { minWidth: 0 } },
           eyebrow("§ The Enterprise Pillar · Transportasi"),
           h("h1", { style: { fontFamily: serif, fontWeight: 400, fontSize: "clamp(50px, 7.4vw, 100px)", lineHeight: 0.98, letterSpacing: "-0.02em", margin: "26px 0 0" } }, (c.programme || renamed("transport") || "Transportation") + "."),
-          h("p", { style: { fontFamily: serif, fontStyle: "italic", fontSize: "clamp(20px, 2.3vw, 27px)", color: "rgba(232,228,220,0.75)", margin: "24px 0 0", maxWidth: 560, lineHeight: 1.45 } }, "The pillar that earns. Cars on the road across Türkiye, and a share of what they return comes home to the endowment."),
+          h("p", { style: { fontFamily: serif, fontStyle: "italic", fontSize: "clamp(20px, 2.3vw, 27px)", color: "rgba(232,228,220,0.75)", margin: "24px 0 0", maxWidth: 560, lineHeight: 1.45 } }, "The pillar that earns. Cars on the road across Türkiye, parcels carried between Türkiye and Indonesia, and a share of what they return comes home to the endowment."),
           h("div", { style: { display: "inline-flex", alignItems: "center", gap: 18, marginTop: 40, padding: "16px 22px", background: "rgba(232,228,220,0.06)", border: "1px solid rgba(201,169,97,0.3)", flexWrap: "wrap", maxWidth: "100%" } },
             h("span", { style: { fontFamily: serif, fontSize: 17, fontStyle: "italic", color: GOLD } }, "The Brial Endowment"),
             h("span", { style: { color: "rgba(232,228,220,0.66)", fontSize: 16 } }, "×"),
             h("img", { src: G2 + "logo-light.svg", alt: "go2rent", style: { height: 30, width: "auto", display: "block" } }),
-            h("span", { style: { fontFamily: mono, fontSize: 11, letterSpacing: "0.16em", color: "rgba(232,228,220,0.66)", textTransform: "uppercase" } }, "Enterprise partner"))),
+            h("span", { "aria-hidden": "true", style: { width: 1, height: 30, background: "rgba(201,169,97,0.35)" } }),
+            h("img", { src: NK + "logo-light.webp", alt: "Nusakiye", style: { height: 34, width: "auto", display: "block" } }),
+            h("span", { style: { fontFamily: mono, fontSize: 11, letterSpacing: "0.16em", color: "rgba(232,228,220,0.66)", textTransform: "uppercase" } }, "Enterprise partners"))),
         h("div", { style: { position: "relative", minWidth: 0 } },
           h("img", { src: G2 + "hero.webp", alt: "The go2rent sign on a dark office wall", style: { width: "100%", aspectRatio: "16 / 10", objectFit: "cover", display: "block", border: "1px solid rgba(201,169,97,0.25)" } }),
           h("div", { style: { position: "absolute", left: 0, bottom: 0, height: 3, width: "38%", background: ORANGE } }))),
@@ -657,6 +661,23 @@
               h("span", { style: { fontFamily: mono, fontSize: 11, letterSpacing: "0.18em", color: "rgba(232,228,220,0.66)", textAlign: "right" } }, code)))),
           h("p", { style: { fontFamily: sans, fontSize: 13, fontWeight: 300, color: "rgba(232,228,220,0.66)", margin: "20px 0 0" } }, "Pick up at the airport or in the city, and return the car at another location."))),
 
+      // Nusakiye: the second enterprise of the pillar
+      h("div", { id: "nusakiye", style: { background: "rgba(232,228,220,0.02)", borderTop: "1px solid rgba(201,169,97,0.14)", borderBottom: "1px solid rgba(201,169,97,0.14)", padding: "clamp(60px, 8vw, 100px) " + pad, marginBottom: "clamp(70px, 9vw, 110px)" } },
+        h("div", { style: { maxWidth: 1280, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(420px, 100%), 1fr))", gap: "clamp(36px, 5vw, 70px)", alignItems: "center" } },
+          h("div", { style: { minWidth: 0 } },
+            eyebrow("§ Nusakiye · Jastip Türkiye ⇄ Indonesia"),
+            h2("Parcels that fly with people."),
+            h("p", { style: { fontFamily: sans, fontSize: 14.5, fontWeight: 300, lineHeight: 1.8, color: "rgba(232,228,220,0.75)", maxWidth: 620, margin: "18px 0 0" } }, "Nusakiye connects families with verified jastipers, travellers who carry parcels in their spare luggage between Türkiye and Indonesia, in both directions. Every jastiper's passport and every flight ticket is checked before a trip goes live, and every parcel can be tracked from hand-over to arrival."),
+            h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(150px, 100%), 1fr))", gap: 10, marginTop: 30 } },
+              [["Two ways", "Türkiye → Indonesia and back"], ["Verified", "Passport and ticket checked"], ["Tracked", "From hand-over to arrival"]].map(([t, d]) => h("div", { key: t, style: { border: "1px solid rgba(201,169,97,0.22)", background: "rgba(232,228,220,0.04)", padding: "18px 18px" } },
+                h("div", { style: { fontFamily: serif, fontSize: 21, color: CREAM } }, t),
+                h("div", { style: { fontFamily: sans, fontSize: 12.5, fontWeight: 300, lineHeight: 1.6, color: "rgba(232,228,220,0.66)", marginTop: 6 } }, d)))),
+            h("div", { style: { display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap", marginTop: 34 } },
+              h("a", { href: NK_URL, target: "_blank", rel: "noopener noreferrer", style: { display: "inline-block", background: `linear-gradient(120deg, #EAD9A8, ${GOLD} 55%, #B08F4C)`, color: "#131A33", textDecoration: "none", padding: "17px 34px", fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase" } }, "Send with Nusakiye ↗"),
+              h("span", { style: { fontFamily: mono, fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(232,228,220,0.6)" } }, "Free during its introductory period"))),
+          h("div", { style: { minWidth: 0, display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid rgba(201,169,97,0.25)", background: "radial-gradient(120% 90% at 30% 20%, #4A1220 0%, #2A0A14 70%)", aspectRatio: "16 / 10", padding: "8%" } },
+            h("img", { src: NK + "logo-light.webp", alt: "Nusakiye, Jastip Türkiye and Indonesia", loading: "lazy", style: { width: "100%", maxWidth: 460, height: "auto", display: "block" } })))),
+
       // Returns to the endowment
       h("div", { style: { padding: "0 " + pad + " clamp(70px, 9vw, 110px)" } },
         h("div", { style: { maxWidth: 1280, margin: "0 auto", border: "1px solid rgba(201,169,97,0.3)", background: "rgba(20,36,66,0.45)", padding: "clamp(28px, 4vw, 48px)" } },
@@ -681,12 +702,13 @@
       // Call to action
       h("div", { style: { padding: "clamp(70px, 10vw, 120px) " + pad, textAlign: "center" } },
         eyebrow("Rent with purpose"),
-        h("h2", { style: { fontFamily: serif, fontWeight: 400, fontSize: "clamp(30px, 4.4vw, 52px)", margin: "20px 0 0", lineHeight: 1.1 } }, "Need a car in Türkiye?", h("br", null), h("em", { style: { fontStyle: "italic" } }, "Rent with go2rent.")),
+        h("h2", { style: { fontFamily: serif, fontWeight: 400, fontSize: "clamp(30px, 4.4vw, 52px)", margin: "20px 0 0", lineHeight: 1.1 } }, "Need a car in Türkiye, or a parcel home?", h("br", null), h("em", { style: { fontStyle: "italic" } }, "go2rent and Nusakiye.")),
         h("div", { style: { display: "flex", justifyContent: "center", gap: 20, marginTop: 44, flexWrap: "wrap" } },
           showRent ? rentBtn("Rent with go2rent ↗") : null,
+          h("a", { href: NK_URL, target: "_blank", rel: "noopener noreferrer", style: { display: "inline-block", background: "transparent", border: `1px solid ${GOLD}`, color: CREAM, textDecoration: "none", padding: "17px 34px", fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase" } }, "Send with Nusakiye ↗"),
           onDonate ? h("button", { onClick: onDonate, style: { background: "transparent", border: "1px solid rgba(232,228,220,0.3)", color: CREAM, padding: "17px 34px", cursor: "pointer", fontFamily: sans, fontSize: 12.5, fontWeight: 500, letterSpacing: "0.16em", textTransform: "uppercase" } }, "Give to the endowment") : null),
         showRent ? h("a", { href: "tel:+908503023800", style: { display: "inline-block", fontFamily: mono, fontSize: 11, letterSpacing: "0.14em", color: "rgba(232,228,220,0.6)", marginTop: 26, textDecoration: "none" } }, "24/7 SUPPORT · +90 850 302 38 00") : null,
-        h("p", { style: { fontFamily: sans, fontSize: 12, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.66)", maxWidth: 620, margin: "34px auto 0" } }, "go2rent is an independent company. A rental is an agreement between you and go2rent, not with the Brial Endowment. The endowment receives a share of the founder's returns from the company, not a share of each rental.")),
+        h("p", { style: { fontFamily: sans, fontSize: 12, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.66)", maxWidth: 620, margin: "34px auto 0" } }, "go2rent is an independent company. A rental is an agreement between you and go2rent, not with the Brial Endowment. The endowment receives a share of the founder's returns from the company, not a share of each rental. Nusakiye is also an independent company: a parcel is an agreement between you and the jastiper. Its share to the endowment begins once its free introductory period ends.")),
 
       h("div", { style: { borderTop: "1px solid rgba(201,169,97,0.2)", padding: "26px " + pad, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, flexWrap: "wrap" } },
         h("span", { style: { fontFamily: mono, fontSize: 11, letterSpacing: "0.16em", color: "rgba(232,228,220,0.66)" } }, "© MMXXVI · THE BRIAL ENDOWMENT"),
