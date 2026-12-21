@@ -1,0 +1,812 @@
+{
+ "Laptop Upgrades, Storage and Power": [
+  {
+   "asin": "B0B61DGG18",
+   "name": "Amazon Basics 256GB Ultra Fast USB 3.1 Flash Drive",
+   "note": "A pocket drive for moving files between laptop, phone and lab PC.",
+   "link": "https://www.amazon.com/dp/B0B61DGG18?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0B61DGG18-s.jpg",
+   "sub": "Storage & printing"
+  },
+  {
+   "asin": "B00NTCHCU2",
+   "name": "Amazon Basics AAA Alkaline Batteries 20-Pack",
+   "note": "Batteries for remotes, mice and lab gadgets, always handy in the drawer.",
+   "link": "https://www.amazon.com/dp/B00NTCHCU2?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B00NTCHCU2-s.jpg",
+   "sub": "Power & charging"
+  },
+  {
+   "asin": "B00JM5VN9G",
+   "name": "Amazon Basics Compact Laptop Shoulder Bag",
+   "note": "A slim bag that protects the laptop between classes.",
+   "link": "https://www.amazon.com/dp/B00JM5VN9G?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B00JM5VN9G-s.jpg",
+   "sub": "Laptops"
+  },
+  {
+   "asin": "B08M48QY16",
+   "name": "Corsair 5000D Airflow Mid-Tower ATX Case White",
+   "note": "A cool, airy case that makes a desktop build easy and clean.",
+   "link": "https://www.amazon.com/dp/B08M48QY16?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B08M48QY16-s.jpg",
+   "sub": "PC parts"
+  },
+  {
+   "asin": "B07Q7DM9HP",
+   "name": "Amazon Basics Surge Protector 6 Outlets 2 USB 1000J",
+   "note": "Protects laptop, monitor and chargers from power spikes, with spare outlets for the whole desk.",
+   "link": "https://www.amazon.com/dp/B07Q7DM9HP?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B07Q7DM9HP-s.jpg",
+   "sub": "Power & outlets"
+  },
+  {
+   "asin": "B084ZTSMWF",
+   "name": "Seagate IronWolf 12TB NAS Internal Hard Drive",
+   "note": "Fast, roomy storage for project files, backups and big datasets.",
+   "link": "https://www.amazon.com/dp/B084ZTSMWF?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B084ZTSMWF-s.jpg",
+   "sub": "Storage & printing"
+  },
+  {
+   "asin": "B082T6P545",
+   "name": "Amazon Basics USB-A to Lightning Cable 3ft Silver",
+   "note": "A dependable cable for the desk, the bag or the lab bench.",
+   "link": "https://www.amazon.com/dp/B082T6P545?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B082T6P545-s.jpg",
+   "sub": "Power & charging"
+  },
+  {
+   "asin": "B07ZLC26HY",
+   "name": "Crucial 8GB DDR4 3200MHz Laptop RAM",
+   "note": "A simple memory upgrade that makes an older laptop feel quick again.",
+   "link": "https://www.amazon.com/dp/B07ZLC26HY?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B07ZLC26HY-s.jpg",
+   "sub": "Laptops"
+  },
+  {
+   "asin": "B08R5PH1VY",
+   "name": "Corsair RM1000x 1000W Fully Modular ATX PSU",
+   "note": "A quiet, efficient power supply for a reliable desktop build.",
+   "link": "https://www.amazon.com/dp/B08R5PH1VY?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B08R5PH1VY-s.jpg",
+   "sub": "PC parts"
+  },
+  {
+   "asin": "B0C6S6TPRH",
+   "name": "Belkin 12-Outlet Surge Protector 3780J",
+   "note": "Protects laptop, monitor and chargers from power spikes, with spare outlets for the whole desk.",
+   "link": "https://www.amazon.com/dp/B0C6S6TPRH?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0C6S6TPRH-s.jpg",
+   "sub": "Power & outlets"
+  },
+  {
+   "asin": "B0842P5GBQ",
+   "name": "SanDisk Ultra Dual Drive Luxe 128GB 150MB/s",
+   "note": "A pocket drive for moving files between laptop, phone and lab PC.",
+   "link": "https://www.amazon.com/dp/B0842P5GBQ?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0842P5GBQ-s.jpg",
+   "sub": "Storage & printing"
+  },
+  {
+   "asin": "B007B9NXAC",
+   "name": "Amazon Basics Rechargeable AAA Batteries 12-Pack 800mAh",
+   "note": "Batteries for remotes, mice and lab gadgets, always handy in the drawer.",
+   "link": "https://www.amazon.com/dp/B007B9NXAC?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B007B9NXAC-s.jpg",
+   "sub": "Power & charging"
+  },
+  {
+   "asin": "B08C511GQH",
+   "name": "Crucial 16GB DDR4 3200MHz Laptop RAM",
+   "note": "A simple memory upgrade that makes an older laptop feel quick again.",
+   "link": "https://www.amazon.com/dp/B08C511GQH?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B08C511GQH-s.jpg",
+   "sub": "Laptops"
+  },
+  {
+   "asin": "B0CB9MSJ5N",
+   "name": "MSI MAG A850GL PCIE5 850W Power Supply",
+   "note": "A quiet, efficient power supply for a reliable desktop build.",
+   "link": "https://www.amazon.com/dp/B0CB9MSJ5N?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0CB9MSJ5N-s.jpg",
+   "sub": "PC parts"
+  },
+  {
+   "asin": "B0FMBKVXD4",
+   "name": "Belkin 12-Outlet Surge Protector 3-Pack",
+   "note": "Protects laptop, monitor and chargers from power spikes, with spare outlets for the whole desk.",
+   "link": "https://www.amazon.com/dp/B0FMBKVXD4?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0FMBKVXD4-s.jpg",
+   "sub": "Power & outlets"
+  },
+  {
+   "asin": "B0C1PPWTWT",
+   "name": "Samsung PRO Plus microSD 256GB",
+   "note": "A fast memory card for cameras, drones and phones, with room for every project.",
+   "link": "https://www.amazon.com/dp/B0C1PPWTWT?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0C1PPWTWT-s.jpg",
+   "sub": "Storage"
+  },
+  {
+   "asin": "B0B25NXWC7",
+   "name": "Crucial P3 Plus 1TB PCIe Gen4 NVMe SSD",
+   "note": "Fast, roomy storage for project files, backups and big datasets.",
+   "link": "https://www.amazon.com/dp/B0B25NXWC7?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0B25NXWC7-s.jpg",
+   "sub": "Storage & printing"
+  },
+  {
+   "asin": "B082T6GVKJ",
+   "name": "Amazon Basics USB-A to Lightning Nylon Cable 6ft",
+   "note": "A dependable cable for the desk, the bag or the lab bench.",
+   "link": "https://www.amazon.com/dp/B082T6GVKJ?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B082T6GVKJ-s.jpg",
+   "sub": "Power & charging"
+  },
+  {
+   "asin": "B01M1NHCZT",
+   "name": "Seagate FireCuda 2TB SSHD 2.5 Inch SATA",
+   "note": "Fast, roomy storage for project files, backups and big datasets.",
+   "link": "https://www.amazon.com/dp/B01M1NHCZT?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B01M1NHCZT-s.jpg",
+   "sub": "Laptops"
+  },
+  {
+   "asin": "B0BHN7GGBQ",
+   "name": "ASUS TUF Gaming B650-PLUS WiFi Motherboard",
+   "note": "A solid motherboard with WiFi for a modern study or gaming PC.",
+   "link": "https://www.amazon.com/dp/B0BHN7GGBQ?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0BHN7GGBQ-s.jpg",
+   "sub": "PC parts"
+  },
+  {
+   "asin": "B0C2B8CCR1",
+   "name": "SanDisk microSDXC 1TB Nintendo Switch",
+   "note": "A fast memory card for cameras, drones and phones, with room for every project.",
+   "link": "https://www.amazon.com/dp/B0C2B8CCR1?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0C2B8CCR1-s.jpg",
+   "sub": "Storage"
+  },
+  {
+   "asin": "B0G8LLK2HM",
+   "name": "SanDisk Extreme microSDXC 1TB 245MB/s",
+   "note": "A fast memory card for cameras, drones and phones, with room for every project.",
+   "link": "https://www.amazon.com/dp/B0G8LLK2HM?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0G8LLK2HM-s.jpg",
+   "sub": "Storage"
+  }
+ ],
+ "Cameras, Mics and Creator Gear": [
+  {
+   "asin": "B0006H92QK",
+   "name": "Audio-Technica AT2020 Studio Microphone",
+   "note": "A microphone that makes online presentations, podcasts and video lessons sound clear.",
+   "link": "https://www.amazon.com/dp/B0006H92QK?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0006H92QK-s.jpg",
+   "sub": "Camera & video"
+  },
+  {
+   "asin": "B0FJR5T2Z9",
+   "name": "Insta360 X5 Satin White 8K 360 Camera",
+   "note": "A 360 camera that records everything around you and lets you frame the shot later.",
+   "link": "https://www.amazon.com/dp/B0FJR5T2Z9?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0FJR5T2Z9-s.jpg",
+   "sub": "Cameras"
+  },
+  {
+   "asin": "B071S84ZW7",
+   "name": "ASUS ZenScreen MB16AC 15.6in Portable Monitor",
+   "note": "A slim second screen for the laptop, great for coding, papers and travel.",
+   "link": "https://www.amazon.com/dp/B071S84ZW7?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B071S84ZW7-s.jpg",
+   "sub": "Displays"
+  },
+  {
+   "asin": "B099SDYQ1F",
+   "name": "Jabra PanaCast 20 Video Camera",
+   "note": "A wide video camera for clear video calls and small meeting rooms.",
+   "link": "https://www.amazon.com/dp/B099SDYQ1F?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B099SDYQ1F-s.jpg",
+   "sub": "Webcams"
+  },
+  {
+   "asin": "B0DR93M1BY",
+   "name": "Insta360 Flow 2 Pro Grey AI Phone Gimbal",
+   "note": "A smart phone gimbal that keeps video smooth and follows you on its own.",
+   "link": "https://www.amazon.com/dp/B0DR93M1BY?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0DR93M1BY-s.jpg",
+   "sub": "Gimbals & stabilizers"
+  },
+  {
+   "asin": "B09DK2YSH2",
+   "name": "Microsoft Surface Slim Pen 2",
+   "note": "A precise pen for handwriting notes and sketching on Surface devices.",
+   "link": "https://www.amazon.com/dp/B09DK2YSH2?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B09DK2YSH2-s.jpg",
+   "sub": "Accessories"
+  },
+  {
+   "asin": "B07818LB9D",
+   "name": "Peak Design Capture Camera Clip V3 Black with Plate",
+   "note": "Carry the camera comfortably and keep it ready for the next shot.",
+   "link": "https://www.amazon.com/dp/B07818LB9D?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B07818LB9D-s.jpg",
+   "sub": "Camera & video"
+  },
+  {
+   "asin": "B0DS2B3P2B",
+   "name": "DJI Osmo Action 4 Essential Combo",
+   "note": "A rugged action camera for travel, sport and site documentation.",
+   "link": "https://www.amazon.com/dp/B0DS2B3P2B?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0DS2B3P2B-s.jpg",
+   "sub": "Cameras"
+  },
+  {
+   "asin": "B0CB98K6QS",
+   "name": "ASUS ZenScreen 16in WQXGA 120Hz Portable Monitor",
+   "note": "A slim second screen for the laptop, great for coding, papers and travel.",
+   "link": "https://www.amazon.com/dp/B0CB98K6QS?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0CB98K6QS-s.jpg",
+   "sub": "Displays"
+  },
+  {
+   "asin": "B07YKFM1M4",
+   "name": "Jabra PanaCast Video Camera",
+   "note": "A wide video camera for clear video calls and small meeting rooms.",
+   "link": "https://www.amazon.com/dp/B07YKFM1M4?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B07YKFM1M4-s.jpg",
+   "sub": "Webcams"
+  },
+  {
+   "asin": "B0DXJXLC31",
+   "name": "Insta360 Flow 2 Pro AI Tracker Bundle White",
+   "note": "A smart phone gimbal that keeps video smooth and follows you on its own.",
+   "link": "https://www.amazon.com/dp/B0DXJXLC31?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0DXJXLC31-s.jpg",
+   "sub": "Gimbals & stabilizers"
+  },
+  {
+   "asin": "B07258TNZD",
+   "name": "Peak Design Leash Camera Strap Black",
+   "note": "Carry the camera comfortably and keep it ready for the next shot.",
+   "link": "https://www.amazon.com/dp/B07258TNZD?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B07258TNZD-s.jpg",
+   "sub": "Camera & video"
+  },
+  {
+   "asin": "B0FM3X3DW5",
+   "name": "DJI Osmo Action 6 Standard Combo",
+   "note": "A rugged action camera for travel, sport and site documentation.",
+   "link": "https://www.amazon.com/dp/B0FM3X3DW5?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0FM3X3DW5-s.jpg",
+   "sub": "Cameras"
+  },
+  {
+   "asin": "B09237LL5Q",
+   "name": "ViewSonic VA1655 16in 1080p Portable Monitor",
+   "note": "A slim second screen for the laptop, great for coding, papers and travel.",
+   "link": "https://www.amazon.com/dp/B09237LL5Q?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B09237LL5Q-s.jpg",
+   "sub": "Displays"
+  },
+  {
+   "asin": "B00B5ZX9FM",
+   "name": "Audio-Technica AT2020USB+ USB Microphone",
+   "note": "A microphone that makes online presentations, podcasts and video lessons sound clear.",
+   "link": "https://www.amazon.com/dp/B00B5ZX9FM?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B00B5ZX9FM-s.jpg",
+   "sub": "Camera & video"
+  },
+  {
+   "asin": "B08C7FBW4N",
+   "name": "GoPro HERO8 Black Action Camera XX",
+   "note": "A rugged action camera for travel, sport and site documentation.",
+   "link": "https://www.amazon.com/dp/B08C7FBW4N?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B08C7FBW4N-s.jpg",
+   "sub": "Cameras"
+  },
+  {
+   "asin": "B08778F756",
+   "name": "ViewSonic TD1655 15.6in 1080p Touch Portable Monitor",
+   "note": "A slim second screen for the laptop, great for coding, papers and travel.",
+   "link": "https://www.amazon.com/dp/B08778F756?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B08778F756-s.jpg",
+   "sub": "Displays"
+  }
+ ],
+ "Electronics Lab and Maker Kits": [
+  {
+   "asin": "B00H8NUVQK",
+   "name": "Southwire MSB1G 1-Gang Device Box, Depth Adjustable",
+   "note": "An electrical box rated for clean, code-friendly installs.",
+   "link": "https://www.amazon.com/dp/B00H8NUVQK?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B00H8NUVQK-s.jpg",
+   "sub": "Wiring & connectors"
+  },
+  {
+   "asin": "B01D8KOZF4",
+   "name": "ELEGOO UNO R3 Super Starter Kit",
+   "note": "A hands-on electronics kit for learning coding, sensors and small engineering projects.",
+   "link": "https://www.amazon.com/dp/B01D8KOZF4?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B01D8KOZF4-s.jpg",
+   "sub": "Microcontrollers & kits"
+  },
+  {
+   "asin": "B000OQ21CA",
+   "name": "IRWIN VISE-GRIP Self-Adjusting Wire Stripper",
+   "note": "A sharp, comfortable hand tool for wiring, electronics and everyday repairs.",
+   "link": "https://www.amazon.com/dp/B000OQ21CA?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B000OQ21CA-s.jpg",
+   "sub": "Workbench"
+  },
+  {
+   "asin": "B00H8NV1SM",
+   "name": "Southwire MSBFAN Ceiling Fan and Fixture Box",
+   "note": "An electrical box rated for clean, code-friendly installs.",
+   "link": "https://www.amazon.com/dp/B00H8NV1SM?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B00H8NV1SM-s.jpg",
+   "sub": "Wiring & connectors"
+  },
+  {
+   "asin": "B01EWNUUUA",
+   "name": "ELEGOO Mega 2560 Most Complete Starter Kit",
+   "note": "A hands-on electronics kit for learning coding, sensors and small engineering projects.",
+   "link": "https://www.amazon.com/dp/B01EWNUUUA?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B01EWNUUUA-s.jpg",
+   "sub": "Microcontrollers & kits"
+  },
+  {
+   "asin": "B00ANZRT4M",
+   "name": "Hakko FX-888D Digital Soldering Station",
+   "note": "A temperature-controlled soldering iron for electronics projects and repairs.",
+   "link": "https://www.amazon.com/dp/B00ANZRT4M?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B00ANZRT4M-s.jpg",
+   "sub": "Workbench"
+  },
+  {
+   "asin": "B0CCYKXRXZ",
+   "name": "Southwire MSBMMT6G 6-Gang Multi Mount Box, Pack of 2",
+   "note": "An electrical box rated for clean, code-friendly installs.",
+   "link": "https://www.amazon.com/dp/B0CCYKXRXZ?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0CCYKXRXZ-s.jpg",
+   "sub": "Wiring & connectors"
+  },
+  {
+   "asin": "B01CZTLHGE",
+   "name": "ELEGOO UNO R3 Most Complete Starter Kit",
+   "note": "A hands-on electronics kit for learning coding, sensors and small engineering projects.",
+   "link": "https://www.amazon.com/dp/B01CZTLHGE?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B01CZTLHGE-s.jpg",
+   "sub": "Microcontrollers & kits"
+  },
+  {
+   "asin": "B0D2XYS4QC",
+   "name": "Anker MagGo 2-in-1 Wireless Charging Stand Qi2",
+   "note": "Charges phone and earbuds together on the desk, no cable mess.",
+   "link": "https://www.amazon.com/dp/B0D2XYS4QC?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0D2XYS4QC-s.jpg",
+   "sub": "Workbench"
+  },
+  {
+   "asin": "B00H8NUVM4",
+   "name": "Southwire Romex SmartBox Mount 1-Gang Electrical Box",
+   "note": "An electrical box rated for clean, code-friendly installs.",
+   "link": "https://www.amazon.com/dp/B00H8NUVM4?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B00H8NUVM4-s.jpg",
+   "sub": "Wiring & connectors"
+  },
+  {
+   "asin": "B09TTNF8BT",
+   "name": "Raspberry Pi 4 Model B 4GB Single Board Computer",
+   "note": "A hands-on electronics kit for learning coding, sensors and small engineering projects.",
+   "link": "https://www.amazon.com/dp/B09TTNF8BT?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B09TTNF8BT-s.jpg",
+   "sub": "Microcontrollers & kits"
+  },
+  {
+   "asin": "B09FVTWPQV",
+   "name": "Klein Tools 11055GLW Wire Stripper and Cutter Glow Grips",
+   "note": "A sharp, comfortable hand tool for wiring, electronics and everyday repairs.",
+   "link": "https://www.amazon.com/dp/B09FVTWPQV?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B09FVTWPQV-s.jpg",
+   "sub": "Workbench"
+  }
+ ],
+ "Site Measuring and Hand Tools": [
+  {
+   "asin": "B00002PV66",
+   "name": "Stanley FatMax Tape Measure 25 ft",
+   "note": "A tough tape measure that reads easily on site and at home.",
+   "link": "https://www.amazon.com/dp/B00002PV66?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B00002PV66-s.jpg",
+   "sub": "Measuring & layout"
+  },
+  {
+   "asin": "B00002N5OI",
+   "name": "Johnson Level 175-O Orange Post & Pipe Level",
+   "note": "A magnetic level for checking plumb and level on pipes, posts and frames.",
+   "link": "https://www.amazon.com/dp/B00002N5OI?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B00002N5OI-s.jpg",
+   "sub": "Measuring & layout"
+  },
+  {
+   "asin": "B0943T93KB",
+   "name": "Bosch GLM165-22 Blaze Laser Measure 165ft",
+   "note": "A laser measure that gives room and site distances in seconds, no second person needed.",
+   "link": "https://www.amazon.com/dp/B0943T93KB?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0943T93KB-s.jpg",
+   "sub": "Measuring & layout"
+  },
+  {
+   "asin": "B01M1SJNVU",
+   "name": "Dremel 4300-5/40 High Performance Rotary Tool Kit",
+   "note": "A rotary tool for cutting, sanding and polishing small parts in workshop and model projects.",
+   "link": "https://www.amazon.com/dp/B01M1SJNVU?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B01M1SJNVU-s.jpg",
+   "sub": "Power tools"
+  },
+  {
+   "asin": "B01JQ74FMQ",
+   "name": "Kreg Concealed Hinge Jig KHI-Hinge",
+   "note": "A jig for strong, hidden wood joints, the classic tool for furniture and workshop builds.",
+   "link": "https://www.amazon.com/dp/B01JQ74FMQ?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B01JQ74FMQ-s.jpg",
+   "sub": "Hand tools"
+  },
+  {
+   "asin": "B004I9J4DI",
+   "name": "Fluke 2AC VoltAlert Voltage Tester",
+   "note": "A pen-style voltage tester that warns you before you touch a live wire.",
+   "link": "https://www.amazon.com/dp/B004I9J4DI?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B004I9J4DI-s.jpg",
+   "sub": "Meters & testers"
+  },
+  {
+   "asin": "B00004YO5M",
+   "name": "IRWIN VISE-GRIP 10in Curved Jaw Locking Pliers",
+   "note": "A sharp, comfortable hand tool for wiring, electronics and everyday repairs.",
+   "link": "https://www.amazon.com/dp/B00004YO5M?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B00004YO5M-s.jpg",
+   "sub": "Camera support"
+  },
+  {
+   "asin": "8883701135",
+   "name": "Moleskine Classic Notebook Large Squared Hard Black",
+   "note": "A sturdy notebook for lecture notes, lab records and sketches.",
+   "link": "https://www.amazon.com/dp/8883701135?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/8883701135-s.jpg",
+   "sub": "Measuring & layout"
+  },
+  {
+   "asin": "B003U2GNI8",
+   "name": "Klein Tools 69411 Circuit Breaker Finder Accessory Kit",
+   "note": "Finds the right breaker before you touch a circuit, a must for safe electrical work.",
+   "link": "https://www.amazon.com/dp/B003U2GNI8?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B003U2GNI8-s.jpg",
+   "sub": "Power tools"
+  },
+  {
+   "asin": "B08KFNDBRW",
+   "name": "Klein Tools 32308 Multi-Bit Stubby Screwdriver 8-in-1",
+   "note": "A compact multi-bit screwdriver that covers most screws in one tool.",
+   "link": "https://www.amazon.com/dp/B08KFNDBRW?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B08KFNDBRW-s.jpg",
+   "sub": "Hand tools"
+  },
+  {
+   "asin": "B0B57L9FNL",
+   "name": "Klein Tools MM325 Manual-Ranging Digital Multimeter",
+   "note": "A reliable multimeter for voltage, current and continuity checks in lab and field work.",
+   "link": "https://www.amazon.com/dp/B0B57L9FNL?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0B57L9FNL-s.jpg",
+   "sub": "Meters & testers"
+  },
+  {
+   "asin": "B01BV0YMH4",
+   "name": "Etekcity Lasergrip 1022D Thermometer",
+   "note": "A point-and-read infrared thermometer for checking surfaces, curing samples and HVAC.",
+   "link": "https://www.amazon.com/dp/B01BV0YMH4?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B01BV0YMH4-s.jpg",
+   "sub": "Camera support"
+  },
+  {
+   "asin": "B07KKGXFF5",
+   "name": "Craftsman V20 MAX Cordless Drill/Driver Kit",
+   "note": "A cordless driver for assembling furniture, fixing shelves and site jobs without a cable.",
+   "link": "https://www.amazon.com/dp/B07KKGXFF5?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B07KKGXFF5-s.jpg",
+   "sub": "Power tools"
+  },
+  {
+   "asin": "B00065WPP2",
+   "name": "Kreg Mini Pocket-Hole Jig Kit MKJKIT",
+   "note": "A jig for strong, hidden wood joints, the classic tool for furniture and workshop builds.",
+   "link": "https://www.amazon.com/dp/B00065WPP2?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B00065WPP2-s.jpg",
+   "sub": "Hand tools"
+  },
+  {
+   "asin": "B019CY4FB4",
+   "name": "Klein Tools CL800 Digital Clamp Meter 600A AC/DC",
+   "note": "Measures current without breaking the circuit, the go-to meter for electrical checks.",
+   "link": "https://www.amazon.com/dp/B019CY4FB4?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B019CY4FB4-s.jpg",
+   "sub": "Meters & testers"
+  },
+  {
+   "asin": "B08F2YNTQR",
+   "name": "GoPro The Handler Floating Hand Grip",
+   "note": "A floating grip so the action camera stays safe on water trips and fieldwork.",
+   "link": "https://www.amazon.com/dp/B08F2YNTQR?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B08F2YNTQR-s.jpg",
+   "sub": "Camera support"
+  }
+ ],
+ "Notebooks, Kindles and Study Desk": [
+  {
+   "asin": "B0711678L6",
+   "name": "Five Star 5-Subject Spiral Notebook, 6-Pack",
+   "note": "A sturdy notebook for lecture notes, lab records and sketches.",
+   "link": "https://www.amazon.com/dp/B0711678L6?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0711678L6-s.jpg",
+   "sub": "Notebooks & paper"
+  },
+  {
+   "asin": "B0CCC3BMX9",
+   "name": "Samsung Galaxy Tab S9 FE 10.9in 128GB",
+   "note": "A big-screen tablet for reading papers, note taking and streaming.",
+   "link": "https://www.amazon.com/dp/B0CCC3BMX9?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0CCC3BMX9-s.jpg",
+   "sub": "Tablets & e-readers"
+  },
+  {
+   "asin": "B07DPLQMGF",
+   "name": "Five Star 5-Subject Spiral Notebook, Amethyst Purple",
+   "note": "A sturdy notebook for lecture notes, lab records and sketches.",
+   "link": "https://www.amazon.com/dp/B07DPLQMGF?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B07DPLQMGF-s.jpg",
+   "sub": "Notebooks & paper"
+  },
+  {
+   "asin": "B0CNV9CQK8",
+   "name": "Kindle Kids 16GB Unicorn Valley",
+   "note": "A kids e-reader with a protective cover, made for reading anywhere.",
+   "link": "https://www.amazon.com/dp/B0CNV9CQK8?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0CNV9CQK8-s.jpg",
+   "sub": "Tablets & e-readers"
+  },
+  {
+   "asin": "B07DPLLXS9",
+   "name": "Five Star 5-Subject Spiral Notebook, Pacific Blue",
+   "note": "A sturdy notebook for lecture notes, lab records and sketches.",
+   "link": "https://www.amazon.com/dp/B07DPLLXS9?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B07DPLLXS9-s.jpg",
+   "sub": "Notebooks & paper"
+  },
+  {
+   "asin": "B0CNVBS5JN",
+   "name": "Kindle Kids 16GB Ocean Explorer",
+   "note": "A kids e-reader with a protective cover, made for reading anywhere.",
+   "link": "https://www.amazon.com/dp/B0CNVBS5JN?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0CNVBS5JN-s.jpg",
+   "sub": "Tablets & e-readers"
+  },
+  {
+   "asin": "B0148NPH9I",
+   "name": "Logitech K380 Multi-Device Bluetooth Keyboard",
+   "note": "A comfortable keyboard that switches between laptop, tablet and phone for writing and coding.",
+   "link": "https://www.amazon.com/dp/B0148NPH9I?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0148NPH9I-s.jpg",
+   "sub": "Monitors & accessories"
+  },
+  {
+   "asin": "B00HVLUQW8",
+   "name": "Audio-Technica ATH-M30x Studio Monitor Headphones",
+   "note": "Studio headphones with honest sound for lectures, podcasts and focused reading.",
+   "link": "https://www.amazon.com/dp/B00HVLUQW8?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B00HVLUQW8-s.jpg",
+   "sub": "Audio"
+  },
+  {
+   "asin": "B07RRNH1GQ",
+   "name": "Casio A700W-1ACF Vintage Digital Watch",
+   "note": "A light, reliable watch for classes, travel and long days on site.",
+   "link": "https://www.amazon.com/dp/B07RRNH1GQ?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B07RRNH1GQ-s.jpg",
+   "sub": "Wearables"
+  },
+  {
+   "asin": "B084GTH5LL",
+   "name": "TP-Link Deco S4 AC1200 Mesh WiFi System 3-Pack",
+   "note": "Steadier internet for online classes, uploads and shared flats.",
+   "link": "https://www.amazon.com/dp/B084GTH5LL?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B084GTH5LL-s.jpg",
+   "sub": "Networking"
+  },
+  {
+   "asin": "B001HA59VC",
+   "name": "uni-ball Jetstream RT Ballpoint Pens 0.7mm Black 12-Pack",
+   "note": "Smooth pens for sketches, lecture notes and neat technical drawings.",
+   "link": "https://www.amazon.com/dp/B001HA59VC?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B001HA59VC-s.jpg",
+   "sub": "Drawing & drafting"
+  },
+  {
+   "asin": "B09KQ3H1P3",
+   "name": "Osprey Fairview 40 Travel Backpack",
+   "note": "A roomy backpack for laptop, books and weekend trips.",
+   "link": "https://www.amazon.com/dp/B09KQ3H1P3?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B09KQ3H1P3-s.jpg",
+   "sub": "Luggage & travel"
+  },
+  {
+   "asin": "B084C943LS",
+   "name": "Casio DBC-611 Silver Databank Calculator Watch",
+   "note": "A retro databank watch with a built-in calculator, fun and still useful.",
+   "link": "https://www.amazon.com/dp/B084C943LS?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B084C943LS-s.jpg",
+   "sub": "Calculators"
+  },
+  {
+   "asin": "B07DP7RYXV",
+   "name": "BenQ ScreenBar Plus LED Monitor Light Bar",
+   "note": "A monitor light that brightens the desk without glare on the screen, easy on the eyes at night.",
+   "link": "https://www.amazon.com/dp/B07DP7RYXV?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B07DP7RYXV-s.jpg",
+   "sub": "Desk setup"
+  },
+  {
+   "asin": "B0BLRQ4116",
+   "name": "Kensington SlimBlade Pro Wireless Trackball K72080WW",
+   "note": "A trackball you move with your thumb or fingers, so long CAD and thesis sessions stay easy on the wrist.",
+   "link": "https://www.amazon.com/dp/B0BLRQ4116?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0BLRQ4116-s.jpg",
+   "sub": "Mice"
+  },
+  {
+   "asin": "B003O2RXWO",
+   "name": "Five Star 5-Subject Spiral Notebook, Fire Red",
+   "note": "A sturdy notebook for lecture notes, lab records and sketches.",
+   "link": "https://www.amazon.com/dp/B003O2RXWO?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B003O2RXWO-s.jpg",
+   "sub": "Notebooks & paper"
+  },
+  {
+   "asin": "B0CFPHTNHV",
+   "name": "Kindle Paperwhite Kids Wimpy Kid",
+   "note": "A kids e-reader with a protective cover, made for reading anywhere.",
+   "link": "https://www.amazon.com/dp/B0CFPHTNHV?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0CFPHTNHV-s.jpg",
+   "sub": "Tablets & e-readers"
+  },
+  {
+   "asin": "B07S92QBCJ",
+   "name": "Logitech MX Keys Wireless Keyboard",
+   "note": "A comfortable keyboard that switches between laptop, tablet and phone for writing and coding.",
+   "link": "https://www.amazon.com/dp/B07S92QBCJ?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B07S92QBCJ-s.jpg",
+   "sub": "Monitors & accessories"
+  },
+  {
+   "asin": "B07N3S4X3P",
+   "name": "Audio-Technica AT-LP120XUSB Direct-Drive Turntable",
+   "note": "A turntable that brings vinyl back to the dorm or study corner with almost no setup.",
+   "link": "https://www.amazon.com/dp/B07N3S4X3P?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B07N3S4X3P-s.jpg",
+   "sub": "Audio"
+  },
+  {
+   "asin": "B0CWB5PMYH",
+   "name": "Garmin Forerunner 165 Music GPS Running Watch Berry",
+   "note": "A GPS running watch that tracks pace, heart rate and training load for runners who study.",
+   "link": "https://www.amazon.com/dp/B0CWB5PMYH?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0CWB5PMYH-s.jpg",
+   "sub": "Wearables"
+  },
+  {
+   "asin": "B09PRB1MZM",
+   "name": "TP-Link Deco X55 AX3000 Mesh WiFi System 3-Pack",
+   "note": "Steadier internet for online classes, uploads and shared flats.",
+   "link": "https://www.amazon.com/dp/B09PRB1MZM?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B09PRB1MZM-s.jpg",
+   "sub": "Networking"
+  },
+  {
+   "asin": "B000PSZ304",
+   "name": "Faber-Castell Pitt Artist Pens Brush Gift Box 48",
+   "note": "Smooth pens for sketches, lecture notes and neat technical drawings.",
+   "link": "https://www.amazon.com/dp/B000PSZ304?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B000PSZ304-s.jpg",
+   "sub": "Drawing & drafting"
+  },
+  {
+   "asin": "B081JDW3SV",
+   "name": "Samsonite Centric 2 Spinner Checked 28in True Navy",
+   "note": "Light, sturdy luggage for study abroad moves and trips home.",
+   "link": "https://www.amazon.com/dp/B081JDW3SV?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B081JDW3SV-s.jpg",
+   "sub": "Luggage & travel"
+  },
+  {
+   "asin": "B005F1Q24M",
+   "name": "Texas Instruments TI-30X IIS 2-Line Scientific Calculator",
+   "note": "An exam-friendly scientific calculator for engineering math and lab reports.",
+   "link": "https://www.amazon.com/dp/B005F1Q24M?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B005F1Q24M-s.jpg",
+   "sub": "Calculators"
+  },
+  {
+   "asin": "B0CZ94MB2R",
+   "name": "BenQ ScreenBar Pro LED Monitor Light Bar",
+   "note": "A monitor light that brightens the desk without glare on the screen, easy on the eyes at night.",
+   "link": "https://www.amazon.com/dp/B0CZ94MB2R?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0CZ94MB2R-s.jpg",
+   "sub": "Desk setup"
+  },
+  {
+   "asin": "B07FNJB8TT",
+   "name": "Logitech MX Vertical Wireless Mouse",
+   "note": "An ergonomic mouse that keeps your hand in a relaxed handshake position through long study days.",
+   "link": "https://www.amazon.com/dp/B07FNJB8TT?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B07FNJB8TT-s.jpg",
+   "sub": "Monitors & accessories"
+  },
+  {
+   "asin": "B0877BPCJM",
+   "name": "Logitech Z407 Bluetooth Speakers with Subwoofer",
+   "note": "Desk speakers with a subwoofer for movies, music and online classes.",
+   "link": "https://www.amazon.com/dp/B0877BPCJM?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0877BPCJM-s.jpg",
+   "sub": "Audio"
+  },
+  {
+   "asin": "B0CWB5YSSN",
+   "name": "Garmin Forerunner 165 Music GPS Running Watch Whitestone",
+   "note": "A GPS running watch that tracks pace, heart rate and training load for runners who study.",
+   "link": "https://www.amazon.com/dp/B0CWB5YSSN?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0CWB5YSSN-s.jpg",
+   "sub": "Wearables"
+  },
+  {
+   "asin": "B08D5X9GWC",
+   "name": "TP-Link Deco X20 AX1800 Mesh WiFi System 2-Pack",
+   "note": "Steadier internet for online classes, uploads and shared flats.",
+   "link": "https://www.amazon.com/dp/B08D5X9GWC?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B08D5X9GWC-s.jpg",
+   "sub": "Networking"
+  },
+  {
+   "asin": "B0007OECJY",
+   "name": "Faber-Castell Polychromos Color Pencils Tin of 12",
+   "note": "Rich color pencils for sketching, diagrams and creative breaks.",
+   "link": "https://www.amazon.com/dp/B0007OECJY?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0007OECJY-s.jpg",
+   "sub": "Drawing & drafting"
+  },
+  {
+   "asin": "B081JDLXSJ",
+   "name": "Samsonite Centric 2 Spinner Checked 24in Caribbean Blue",
+   "note": "Light, sturdy luggage for study abroad moves and trips home.",
+   "link": "https://www.amazon.com/dp/B081JDLXSJ?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B081JDLXSJ-s.jpg",
+   "sub": "Luggage & travel"
+  },
+  {
+   "asin": "B0089QPMW8",
+   "name": "Casio fx-350ES Plus Scientific Calculator",
+   "note": "An exam-friendly scientific calculator for engineering math and lab reports.",
+   "link": "https://www.amazon.com/dp/B0089QPMW8?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B0089QPMW8-s.jpg",
+   "sub": "Calculators"
+  },
+  {
+   "asin": "B07GCKQD77",
+   "name": "Logitech G PRO Wireless Gaming Mouse",
+   "note": "A light, precise mouse for gaming breaks and fast drafting work alike.",
+   "link": "https://www.amazon.com/dp/B07GCKQD77?tag=brialendowmen-20",
+   "photo": "https://brialendowment.org/venture/pins/muse/B07GCKQD77-s.jpg",
+   "sub": "Monitors & accessories"
+  }
+ ]
+}
