@@ -29,6 +29,14 @@ window.BrialPartnerStrip = function (partners, opts) {
     return h("div", { style: { ...box, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" } }, brand, times, logo(x, 18, 90),
       h("span", { style: { fontFamily: "'Manrope', sans-serif", fontSize: 11, fontWeight: 500, color: "rgba(232,228,220,0.85)", minWidth: 0 } }, x.label ? x.name + " \xB7 " + x.label : x.name));
   }
+  if (partners.length === 2) {
+    return h("div", { style: box },
+      h("div", { style: { display: "flex", alignItems: "center", gap: 8 } }, brand, times),
+      h("div", { style: { display: "flex", alignItems: "center", gap: 14, marginTop: 9 } }, logo(partners[0], 18, 90),
+        h("span", { "aria-hidden": "true", style: { width: 1, height: 20, background: "rgba(201,169,97,0.35)", flexShrink: 0 } }), logo(partners[1], 18, 110)),
+      h("div", { style: { fontFamily: "'Manrope', sans-serif", fontSize: 11, fontWeight: 500, color: "rgba(232,228,220,0.85)", marginTop: 8 } },
+        partners.map(x => x.label ? x.name + " \xB7 " + x.label : x.name).join("  /  ")));
+  }
   return h("div", { style: box },
     h("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 8 } }, brand, times,
       h("span", { style: { fontFamily: "'JetBrains Mono', monospace", fontSize: 9.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "rgba(232,228,220,0.6)" } }, partners.length + " partners")),

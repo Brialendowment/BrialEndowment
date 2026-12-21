@@ -1025,7 +1025,8 @@ window.BrialClipboard = { copy: copyToClipboard };
     PILLAR_PARTNER_DEFAULTS: {
       worship: [{ id: "minang", name: "Minang Bandung", label: "", logo: "builtin:minang", link: "", shown: true, tile: false }],
       foodland: [{ id: "zaytoun", name: "Zaytoun", label: "Palestine", logo: "builtin:zaytoun", link: "https://zaytoun.uk/", shown: true, tile: false }],
-      transport: [{ id: "go2rent", name: "go2rent", label: "Car rental", logo: "/partners/go2rent/logo-light.svg", link: "https://www.gotworent.com/", shown: true, tile: false }],
+      transport: [{ id: "go2rent", name: "go2rent", label: "Car rental", logo: "/partners/go2rent/logo-light.svg", link: "https://www.gotworent.com/", shown: true, tile: false },
+        { id: "nusakiye", name: "Nusakiye", label: "Jastip", logo: "/partners/nusakiye/logo-light.webp", link: "https://nusakiye.com/", shown: true, tile: false }],
     },
     getPillarPartners(key) {
       if (key === "library") return Store.getLibraryPartners();

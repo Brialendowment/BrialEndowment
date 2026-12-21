@@ -676,7 +676,7 @@
               h("a", { href: NK_URL, target: "_blank", rel: "noopener noreferrer", style: { display: "inline-block", background: `linear-gradient(120deg, #EAD9A8, ${GOLD} 55%, #B08F4C)`, color: "#131A33", textDecoration: "none", padding: "17px 34px", fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase" } }, "Send with Nusakiye ↗"),
               h("span", { style: { fontFamily: mono, fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(232,228,220,0.6)" } }, "Free during its introductory period"))),
           h("div", { style: { minWidth: 0, display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid rgba(201,169,97,0.25)", background: "radial-gradient(120% 90% at 30% 20%, #4A1220 0%, #2A0A14 70%)", aspectRatio: "16 / 10", padding: "8%" } },
-            h("img", { src: NK + "logo-light.webp", alt: "Nusakiye, Jastip Türkiye and Indonesia", loading: "lazy", style: { width: "100%", maxWidth: 460, height: "auto", display: "block" } })))),
+            h("img", { src: NK + "logo-light.webp", alt: "Nusakiye, Jastip Türkiye and Indonesia", style: { width: "100%", maxWidth: 460, height: "auto", display: "block" } })))),
 
       // Returns to the endowment
       h("div", { style: { padding: "0 " + pad + " clamp(70px, 9vw, 110px)" } },
