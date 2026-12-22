@@ -110,7 +110,7 @@ h2 em{font-style:italic;color:var(--gold2)}
 </style>
 </head>
 <body>
-<div id="app"><div class="notice"><div class="mono" style="color:#7D6431">The Brial Endowment</div><h1>Opening the report…</h1></div></div>
+<div id="app"><div class="notice"><div class="mono" style="color:#7D6431">The Brial Endowment</div><h1>Annual Impact Report</h1></div><div class="wrap" style="text-align:left;max-width:680px;padding-bottom:64px"><h2>What the report covers</h2><p>Each year The Brial Endowment publishes one report on what the gifts became: the scholars supported and the nations they come from, the pillars at work, what was built, the gifts received and what was given across every pillar.</p><p>Gifts go in full to the charitable work and to the permanent principal, which is held in trust and never spent. Every movement is recorded in the open, so the figures in the report can be checked against the ledger.</p><p>While you wait: <a href="/scholars">meet the scholars</a>, read <a href="/proof">the open ledger</a>, see <a href="/apply">how to apply for a scholarship</a>, or <a href="/donate">give to the endowment</a>.</p></div></div>
 <script>
 (function () {
   "use strict";
@@ -136,9 +136,12 @@ h2 em{font-style:italic;color:var(--gold2)}
   function stat(v, label) { return '<div class="stat"><b>' + esc(v) + "</b><span>" + esc(label) + "</span></div>"; }
   function plural(n, a, b) { return Number(n) === 1 ? a : b; }
 
+  // the plain copy in the page (what the report covers) stays under a "coming soon" notice
+  var ABOUT = app.querySelector(".wrap") ? app.querySelector(".wrap").outerHTML : "";
+
   function notice(title, text) {
     document.title = title + " | The Brial Endowment";
-    app.innerHTML = '<div class="notice">' + STAR + '<div class="mono" style="color:#7D6431;margin-top:14px">The Brial Endowment</div><h1>' + esc(title) + '</h1><p style="color:#5D6678">' + text + '</p><p style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn" style="color:#7D6431;border-color:#C9A961" href="/">Return to the Endowment</a><a class="btn" style="color:#7D6431;border-color:#C9A961" href="/proof">Open the public ledger</a></p></div>';
+    app.innerHTML = '<div class="notice">' + STAR + '<div class="mono" style="color:#7D6431;margin-top:14px">The Brial Endowment</div><h1>' + esc(title) + '</h1><p style="color:#5D6678">' + text + '</p><p style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn" style="color:#7D6431;border-color:#C9A961" href="/">Return to the Endowment</a><a class="btn" style="color:#7D6431;border-color:#C9A961" href="/proof">Open the public ledger</a></p></div>' + ABOUT;
   }
 
   function render(r, isPreview) {
