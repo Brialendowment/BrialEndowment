@@ -553,7 +553,7 @@ const Hero = ({
       boxShadow: "0 0 12px #4FD1C5",
       animation: "pulse 2s infinite"
     }
-  }), "LIVE \xB7 BLOCK #", block.toLocaleString())), /*#__PURE__*/React.createElement("h1", {
+  }), "LIVE \xB7 BLOCK #", block.toLocaleString("en-US"))), /*#__PURE__*/React.createElement("h1", {
     style: {
       fontFamily: "'Cormorant Garamond', serif",
       fontSize: "clamp(56px, 7.2vw, 116px)",
@@ -695,7 +695,7 @@ const Hero = ({
     v: fmtMoneyShort(metrics.disbursed),
     l: "Distributed across all pillars, to date"
   }, {
-    v: String(metrics.awardeeCount),
+    v: Number(metrics.awardeeCount || 0).toLocaleString("en-US"),
     l: metrics.nationsCount > 0 ? `Scholars across ${metrics.nationsCount} nation${metrics.nationsCount === 1 ? "" : "s"}` : "Scholars funded"
   }, {
     v: "100%",

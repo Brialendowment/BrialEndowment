@@ -642,7 +642,7 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
   const Field = ({ label, hint, children, style }) => <label className="fd-field" style={style}><span>{label}</span>{children}{hint && <small>{hint}</small>}</label>;
   const Tag = ({ tone, dot, children }) => <span className={"fd-tag " + (tone || "")}>{dot && <i />}{children}</span>;
   function Seg({ items, value, onChange }) {
-    return <div className="fd-seg" role="group">{items.map(([id, label, count]) => <button key={id} className="fd-chip" aria-pressed={value === id} onClick={() => onChange(id)}>{label}{typeof count === "number" && <em>{count}</em>}</button>)}</div>;
+    return <div className="fd-seg" role="group">{items.map(([id, label, count]) => <button key={id} className="fd-chip" aria-pressed={value === id} onClick={() => onChange(id)}>{label}{typeof count === "number" && <em>{count.toLocaleString("en-US")}</em>}</button>)}</div>;
   }
   const Search = ({ value, onChange, placeholder }) => <div className="fd-search">{ICON.search}<input className="fd-input" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} /></div>;
   const Stats = ({ items }) => <div className="fd-stats">{items.map((s, i) => <div key={i} className={"fd-stat " + (s.tone || "")}><span>{s.label}</span><b>{s.value}</b>{s.sub && <small>{s.sub}</small>}</div>)}</div>;
@@ -783,7 +783,7 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
             {nav.map(n => (
               <button key={n.id} className="fd-nav" aria-current={active === n.id ? "page" : undefined} onClick={() => onNav(n.id)}>
                 <span className="fd-nav-ic">{n.icon}</span>{n.label}
-                {typeof n.count === "number" && <span className={"fd-count" + (n.hot ? " hot" : "")}>{n.count}</span>}
+                {typeof n.count === "number" && <span className={"fd-count" + (n.hot ? " hot" : "")}>{n.count.toLocaleString("en-US")}</span>}
               </button>
             ))}
             {!noVisibility && <div className="fd-side-foot">

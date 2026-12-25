@@ -83,7 +83,7 @@
         h("div", { style: { maxWidth: 1280, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "clamp(30px, 5vw, 70px)", alignItems: "center" } },
           h("div", null,
             h("div", { style: { fontFamily: mono, fontSize: 11, letterSpacing: "0.22em", textTransform: "uppercase", color: "rgba(10,22,40,0.72)" } }, "In the soil today"),
-            h("div", { style: { fontFamily: serif, fontSize: "clamp(90px, 12vw, 150px)", lineHeight: 0.9, marginTop: 10, color: NAVY } }, String(trees)),
+            h("div", { style: { fontFamily: serif, fontSize: "clamp(90px, 12vw, 150px)", lineHeight: 0.9, marginTop: 10, color: NAVY } }, Number(trees).toLocaleString("en-US")),
             h("div", { style: { fontFamily: mono, fontSize: 11, letterSpacing: "0.24em", textTransform: "uppercase", color: "#6B5D32", marginTop: 12 } }, "Trees \u00b7 planted")),
           h("div", null,
             h("div", { style: { width: 44, height: 1, background: "#8B7A4A", marginBottom: 22 } }),
@@ -98,7 +98,7 @@
           h("blockquote", { style: { fontFamily: serif, fontStyle: "italic", fontWeight: 300, fontSize: "clamp(24px, 3.2vw, 38px)", lineHeight: 1.5, color: CREAM, margin: "34px 0 0" } },
             "\u201cThe olive farmers of the Jenin, Nablus and Salfeet districts of Palestine participating in the Trees for Life programme sincerely thank ",
             h("em", { style: { color: GOLD } }, "The Brial Endowment"),
-            " your sponsorship through Zaytoun will fund the planting of ", String(olives), " olive trees in Palestine.\u201d"),
+            " your sponsorship through Zaytoun will fund the planting of ", Number(olives).toLocaleString("en-US"), " olive trees in Palestine.\u201d"),
           h("div", { style: { fontFamily: mono, fontSize: 11, letterSpacing: "0.22em", textTransform: "uppercase", color: "rgba(232,228,220,0.66)", marginTop: 30 } }, "Gift certificate \u00b7 Zaytoun \u00b7 Trees for Life"))),
 
       // ---- how it works ----
