@@ -136,7 +136,7 @@ SEO_BODY = {  # extra paragraphs after the description
     "ebooks": ["The free to start Geopolymer & Concrete Calculator works alongside the engineering books."],
     "worship": ["In partnership with Minang Bandung Foundation as builder, our grant funds the construction of a mosque, a place that gathers a community and endures long after its builders."],
     "foodland": ["Planted once, growing for generations."],
-    "venture": ["A curated shelf for engineers, researchers and students: our own books, and the references and tools we trust. Buy what you need on Amazon, eBay or AliExpress, at the usual price, and a commission comes home to the endowment."],
+    "venture": ["A curated shelf for engineers, researchers and students: our own books, and the references and tools we trust. Buy what you need on Amazon, eBay or AliExpress, at the usual price, and a commission comes home to the endowment.", "The Photography room shows royalty-free stock images of engineering, craft, food and nature, generated with AI under human art direction and licensed through Dreamstime and Adobe Stock."],
 }
 SITE_URL = "https://brialendowment.org"
 

@@ -716,6 +716,113 @@
   };
 
   // ============================================================
+  // Photography tab of The Venture: a small gallery of the endowment's stock photographs. Each one, and the
+  // whole portfolio, continues on the platforms that license them. Data: /venture-photos.json (counts, links, photos).
+  // ============================================================
+  const PhotoDesk = ({ data }) => {
+    const [open, setOpen] = useState(-1);
+    const boxRef = React.useRef(null), backRef = React.useRef(null), touch = React.useRef(0);
+    const list = data.photos || [], len = list.length;
+    const step = d => setOpen(i => (i + d + len) % len);
+    const shut = () => { setOpen(-1); const b = backRef.current; if (b) setTimeout(() => b.focus({ preventScroll: true }), 0); };
+    const isOpen = open >= 0;
+    useEffect(() => {
+      if (!isOpen) return;
+      const root = document.documentElement, was = root.style.overflow;
+      root.style.overflow = "hidden";
+      const first = boxRef.current && boxRef.current.querySelector("[data-close]"); if (first) first.focus();
+      const key = e => {
+        if (e.key === "Escape") shut();
+        else if (e.key === "ArrowRight") step(1);
+        else if (e.key === "ArrowLeft") step(-1);
+        else if (e.key === "Tab" && boxRef.current) {
+          const f = [...boxRef.current.querySelectorAll("a[href],button")], a = f[0], z = f[f.length - 1];
+          if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+          else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+        }
+      };
+      window.addEventListener("keydown", key);
+      return () => { root.style.overflow = was; window.removeEventListener("keydown", key); };
+    }, [isOpen]);
+    const num = v => Number(v || 0).toLocaleString("en-US");
+    const ds = data.dreamstime || {}, ad = data.adobe || {};
+    const small = { fontFamily: mono, fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase" };
+    const out = (href, label, solid) => h("a", { href, target: "_blank", rel: "noopener", className: "b-ph-btn" + (solid ? " is-solid" : "") }, label, h("span", { "aria-hidden": "true" }, "↗"));
+    const rows = []; for (let i = 0; i < len; i += 3) rows.push(list.slice(i, i + 3).map((p, k) => ({ p, i: i + k })));
+    const alt = p => p.title + ", AI generated image";
+    const panel = (name, x, text) => h("div", { className: "b-ph-panel" },
+      h("div", { style: { fontFamily: serif, fontSize: "clamp(56px, 7vw, 92px)", lineHeight: 0.9, letterSpacing: "-0.02em", color: CREAM, fontVariantNumeric: "lining-nums" } }, num(x.count)),
+      h("div", { style: { fontFamily: sans, fontSize: 15, fontWeight: 600, color: "#E4C989", marginTop: 16 } }, x.live ? "images live on " + name : "images accepted by " + name),
+      h("p", { style: { fontFamily: sans, fontSize: 14, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.75)", margin: "8px 0 26px", maxWidth: 440 } }, text),
+      h("div", { style: { marginTop: "auto" } }, x.live ? out(x.url, "Continue on " + name, true) : h("span", { className: "b-ph-btn is-wait" }, "Opening soon on " + name)));
+    const cur = isOpen ? list[open] : null;
+    const box = cur ? h("div", { ref: boxRef, className: "b-ph-box", role: "dialog", "aria-modal": "true", "aria-label": cur.title, onClick: e => { if (e.target === e.currentTarget) shut(); } },
+      h("div", { className: "b-ph-stage", onClick: e => { if (e.target === e.currentTarget) shut(); }, onTouchStart: e => { touch.current = e.touches.length === 1 ? e.touches[0].clientX : 0; }, onTouchEnd: e => { const d = e.changedTouches[0].clientX - touch.current; if (touch.current && Math.abs(d) > 48) step(d < 0 ? 1 : -1); touch.current = 0; } },
+        h("img", { key: cur.id, src: "/venture/gallery/" + cur.id + ".webp", alt: alt(cur), style: { backgroundImage: "url(/venture/gallery/" + cur.id + "-s.webp)" }, width: cur.shape === "P" ? 963 : 1440, height: cur.shape === "P" ? 1440 : 963 })),
+      h("div", { className: "b-ph-side" },
+        h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } },
+          h("span", { style: { ...small, color: "rgba(232,228,220,0.66)" } }, (open + 1) + " / " + len),
+          h("button", { "data-close": "", className: "b-ph-ico", onClick: shut, "aria-label": "Close" }, "✕")),
+        h("div", { className: "b-ph-info", "aria-live": "polite" },
+          h("div", { className: "b-ph-group", style: { fontFamily: sans, fontSize: 13, color: "#E4C989" } }, cur.group),
+          h("div", { style: { fontFamily: serif, fontSize: "clamp(26px, 2.6vw, 36px)", lineHeight: 1.12, color: CREAM, marginTop: 8, textWrap: "balance" } }, cur.title),
+          h("p", { className: "b-ph-note", style: { fontFamily: sans, fontSize: 13.5, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.72)", margin: "14px 0 0" } }, "Generated with AI under human art direction. The full-size file and its licence are on the platform.")),
+        h("div", { className: "b-ph-acts" },
+          out(cur.dreamstime, "License on Dreamstime", true),
+          ad.live ? out(cur.adobe || ad.url, cur.adobe ? "License on Adobe Stock" : "Our Adobe Stock portfolio") : null,
+          h("div", { style: { display: "flex", gap: 10 } },
+            h("button", { className: "b-ph-ico is-wide", onClick: () => step(-1), "aria-label": "Previous photograph" }, "←"),
+            h("button", { className: "b-ph-ico is-wide", onClick: () => step(1), "aria-label": "Next photograph" }, "→"))))) : null;
+    return h("div", { style: { maxWidth: 1280, margin: "0 auto" }, role: "tabpanel", id: "vn-panel-photos", "aria-labelledby": "vn-tab-photos" },
+      h("style", null, `
+.b-ph-head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:24px clamp(32px,6vw,90px);align-items:end}
+.b-ph-quick{border-top:1px solid rgba(201,169,97,.3)}
+.b-ph-quick>*{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:13px 0;min-height:48px;box-sizing:border-box;border-bottom:1px solid rgba(201,169,97,.18);color:${CREAM};text-decoration:none;font:500 14px ${sans}}
+.b-ph-quick a:hover{color:#E4C989}.b-ph-quick span:last-child{font-weight:300;color:rgba(232,228,220,.72)}.b-ph-quick a:hover span:last-child{color:#E4C989}
+.b-ph-wall{display:grid;gap:10px;margin-top:clamp(32px,4vw,52px)}
+.b-ph-row{display:flex;gap:10px}
+.b-ph-tile{position:relative;min-width:0;padding:0;border:0;background:#14243F;overflow:hidden;cursor:pointer;display:block;text-align:left;color:${CREAM}}
+.b-ph-tile.is-L{flex:1.495 1 0;aspect-ratio:1.495}.b-ph-tile.is-P{flex:.669 1 0;aspect-ratio:.669}
+.b-ph-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.b-ph-cap{position:absolute;inset:auto 0 0;padding:54px 18px 16px;background:linear-gradient(transparent,rgba(6,13,26,.86));font:400 20px/1.15 ${serif};opacity:0;transition:opacity .3s}
+@media (hover:hover){.b-ph-tile:hover img{transform:scale(1.03)}.b-ph-tile:hover .b-ph-cap{opacity:1}}
+.b-ph-tile:focus-visible{outline:2px solid ${GOLD};outline-offset:3px}.b-ph-tile:focus-visible .b-ph-cap{opacity:1}
+.b-ph-ends{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.b-ph-panel{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(26px,3.4vw,44px);background:rgba(20,36,66,.6)}
+.b-ph-btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:50px;box-sizing:border-box;padding:13px 24px;border:1px solid rgba(201,169,97,.55);color:#E4C989;text-decoration:none;font:600 14px ${sans};transition:background .2s,color .2s}
+.b-ph-btn:hover{background:rgba(201,169,97,.14)}.b-ph-btn.is-solid{background:${GOLD};border-color:${GOLD};color:#131A33}.b-ph-btn.is-solid:hover{background:#E4C989}
+.b-ph-btn.is-wait,.b-ph-btn.is-wait:hover{border-color:rgba(232,228,220,.2);color:rgba(232,228,220,.7);background:none;font-weight:500}
+.b-ph-btn:focus-visible,.b-ph-ico:focus-visible,.b-ph-quick a:focus-visible{outline:2px solid ${GOLD};outline-offset:3px}
+.b-ph-box{position:fixed;inset:0;z-index:400;display:grid;grid-template-columns:minmax(0,1fr) 360px;background:#060D1A;color:${CREAM};animation:bPhIn .25s ease both}
+@keyframes bPhIn{from{opacity:0}to{opacity:1}}
+.b-ph-stage{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:clamp(12px,2.4vw,36px);touch-action:pan-y pinch-zoom}
+.b-ph-stage img{max-width:100%;max-height:calc(100vh - clamp(24px,4.8vw,72px));width:auto;height:auto;display:block;background-size:cover}
+.b-ph-side{display:flex;flex-direction:column;padding:22px 26px 28px;background:${NAVY};overflow-y:auto}
+.b-ph-info{margin:auto 0}.b-ph-acts{display:grid;gap:10px}
+.b-ph-ico{width:46px;height:46px;border:1px solid rgba(232,228,220,.22);background:none;color:${CREAM};font:400 16px ${sans};cursor:pointer}.b-ph-ico:hover{border-color:${GOLD};color:#E4C989}.b-ph-ico.is-wide{flex:1}
+@media (max-width:900px){.b-ph-box{grid-template-columns:none;grid-template-rows:minmax(0,1fr) auto}.b-ph-stage{padding:0}.b-ph-stage img{max-height:100%}.b-ph-side{padding:12px 20px max(18px,env(safe-area-inset-bottom))}.b-ph-info{margin:6px 0 16px}.b-ph-note{display:none}}
+@media (max-width:760px){.b-ph-head,.b-ph-ends{grid-template-columns:minmax(0,1fr)}.b-ph-wall,.b-ph-row{gap:6px}.b-ph-row{flex-wrap:wrap}.b-ph-tile.is-lead{flex-basis:100%;order:-1}.b-ph-panel .b-ph-btn{width:100%}.b-ph-panel>div:last-child{width:100%}}
+@media (prefers-reduced-motion:reduce){.b-ph-tile img,.b-ph-cap{transition:none}.b-ph-box{animation:none}}`),
+      h("div", { className: "b-ph-head" },
+        h("div", null,
+          h("h2", { style: { fontFamily: serif, fontWeight: 400, fontSize: "clamp(32px, 4.4vw, 54px)", lineHeight: 1.08, margin: 0, color: CREAM, textWrap: "balance" } }, "Images made to be used."),
+          h("p", { style: { fontFamily: sans, fontSize: 15, fontWeight: 300, lineHeight: 1.8, color: "rgba(232,228,220,0.78)", maxWidth: 560, margin: "18px 0 0", textWrap: "pretty" } }, "Royalty-free pictures for publishers, educators, engineers and marketing teams. Here are fifteen of our favourites; the rest are on the platforms that license them.")),
+        h("div", { className: "b-ph-quick" },
+          [["Dreamstime", ds], ["Adobe Stock", ad]].map(([name, x]) => h(x.live ? "a" : "div", { key: name, ...(x.live ? { href: x.url, target: "_blank", rel: "noopener" } : {}) }, h("span", null, name), h("span", null, num(x.count) + (x.live ? " live ↗" : " accepted, opening soon")))))),
+      h("div", { className: "b-ph-wall" }, rows.map((r, n) => {
+        const lead = r.find(x => x.p.shape === "L");
+        return h("div", { key: n, className: "b-ph-row" }, r.map(x => h("button", { key: x.p.id, type: "button", className: "b-ph-tile is-" + x.p.shape + (x === lead ? " is-lead" : ""), "aria-label": "Open photograph: " + x.p.title, onClick: e => { backRef.current = e.currentTarget; setOpen(x.i); } },
+          h("img", { src: "/venture/gallery/" + x.p.id + "-s.webp", alt: alt(x.p), loading: "lazy", decoding: "async" }),
+          h("span", { className: "b-ph-cap", "aria-hidden": "true" }, x.p.title))));
+      })),
+      h("div", { className: "b-ph-ends" },
+        panel("Dreamstime", ds, "The complete collection, from concrete laboratories and workshops to kitchens and open country."),
+        panel("Adobe Stock", ad, ad.live ? "A selected collection, ready to license inside Creative Cloud." : "A selected collection. The portfolio opens here as soon as Adobe publishes it.")),
+      h("p", { style: { fontFamily: sans, fontSize: 12.5, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.66)", maxWidth: 760, margin: "24px 0 0" } }, "All images are generated with AI under human art direction, then selected and checked one by one. Licences are sold by Dreamstime and Adobe Stock under their own terms. Counts updated " + (d => (isNaN(d) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })))(new Date(data.updated + "T12:00:00")) + "."),
+      box && window.ReactDOM && ReactDOM.createPortal ? ReactDOM.createPortal(box, document.body) : box);
+  };
+
+  // ============================================================
   // THE VENTURE: the endowment's e-commerce products. A share of the profit returns to the
   // endowment. Content: BrialStore.getPillarContent("venture") (products, intro, articles);
   // contributions: BrialStore.listEnterpriseIncome("venture"); store link: getPillarLink("venture").
@@ -765,13 +872,26 @@
     }, []);
     const settled = catalogIn && storeIn;
     useEffect(() => {
-      if (!(pinId || (qs0 && qs0.get("cat"))) || !extra.length) return;
+      if (!(pinId || (qs0 && (qs0.get("cat") || qs0.get("view") === "photos"))) || !extra.length) return;
       const t = setTimeout(() => { const el = document.getElementById("venture-pinned") || document.getElementById("venture-products"); const fb = el && el.id === "venture-pinned" ? document.querySelector(".b-vn-filters") : null; if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 86 - (fb ? fb.offsetHeight + 12 : 0), behavior: "smooth" }); }, 350);
       return () => clearTimeout(t);
     }, [extra.length]);
     useEffect(() => {
       try { const t = document.querySelector(".b-vn-filters .b-vn-tabs"); const on = t && t.querySelector('[aria-selected="true"]'); if (t && on && t.scrollWidth > t.clientWidth) t.scrollLeft += (on.getBoundingClientRect().left - t.getBoundingClientRect().left) - (t.clientWidth - on.offsetWidth) / 2; } catch (e) {}
     }, [cat, extra.length]);
+    // Two rooms on this page: the shelf and the photography. /venture?view=photos opens the second one directly.
+    const [view, setView] = useState(qs0 && qs0.get("view") === "photos" ? "photos" : "shelf");
+    const [desk, setDesk] = useState(null);
+    useEffect(() => {
+      let live = true;
+      fetch("/venture-photos.json?v=ph1").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.photos) && j.photos.length) setDesk(j); }).catch(() => {});
+      return () => { live = false; };
+    }, []);
+    const pickView = k => {
+      setView(k);
+      try { const u = new URL(location.href); if (k === "photos") u.searchParams.set("view", "photos"); else u.searchParams.delete("view"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch (e) {}
+    };
+    const room = desk && view === "photos" ? "photos" : "shelf";
     const pickCat = k => { setCat(k); setSub("All"); setLimit(24); };
     const c = st.c;
     if (!c) return null;
@@ -838,7 +958,7 @@
     const partners = window.BrialPartnersFor ? window.BrialPartnersFor("venture") : null;
     // Book photos have a lighter 560 px copy for the cards; free titles (an open access paper, a free eBook) carry their own button text in cta.
     const lite = u => String(u || "").replace(/^\/library\/([a-z0-9-]+-photo)\.jpg$/, "/library/thumb/$1.jpg");
-    const goShelf = e => { if (e) e.preventDefault(); const el = document.getElementById("venture-products"); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: "smooth" }); };
+    const goShelf = (e, k) => { if (e) e.preventDefault(); pickView(k === "photos" ? "photos" : "shelf"); const el = document.getElementById("venture-products"); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: "smooth" }); };
     const hideAmt = !!c.hideAmounts;
     const n = st.income.length;
     const total = st.income.reduce((a, x) => a + (Number(x.amount) || 0), 0);
@@ -874,17 +994,22 @@
         h("p", { style: { fontFamily: serif, fontStyle: "italic", fontSize: "clamp(20px, 2.3vw, 27px)", color: "rgba(232,228,220,0.75)", margin: "24px 0 0", maxWidth: 680, lineHeight: 1.45 } }, anyAmazon ? "A curated shelf for engineers, researchers and students. Buy what you need on Amazon, eBay or AliExpress, at the usual price, and a commission comes home to the endowment." : "The pillar that trades. Good things, sold honestly, and a share of what they earn comes home to the endowment."),
         partners && partners.length ? h("div", { style: { maxWidth: 520 } }, window.BrialPartnerStrip(partners, { marginTop: 30 })) : null,
         settled && products.length ? h("div", { style: { display: "flex", gap: "clamp(22px, 4vw, 48px)", marginTop: 34, flexWrap: "wrap" } },
-          [[products.length, "Products on the shelf"], [cats.length, "Departments"], [products.filter(p => (p.sub === "From our Library" || p.category === "From our Library") && p.kind !== "article").length, "Books of our own"]].filter(x => x[0]).map(x => h("div", { key: x[1] },
+          [[products.length, "Products on the shelf"], [cats.length, "Departments"], [products.filter(p => (p.sub === "From our Library" || p.category === "From our Library") && p.kind !== "article").length, "Books of our own"], [desk && desk.dreamstime ? desk.dreamstime.count : 0, "Stock images live"]].filter(x => x[0]).map(x => h("div", { key: x[1] },
             h("div", { style: { fontFamily: serif, fontSize: "clamp(34px, 4vw, 48px)", lineHeight: 1, color: CREAM } }, x[0]),
             h("div", { style: { fontFamily: mono, fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "rgba(232,228,220,0.6)", marginTop: 8 } }, x[1])))) : null,
         !settled ? null : h("div", { style: { display: "flex", gap: 16, marginTop: 40, flexWrap: "wrap", alignItems: "center" } },
           products.length ? h("a", { href: "#venture-products", onClick: goShelf, style: { display: "inline-block", background: `linear-gradient(120deg, #EAD9A8, ${GOLD} 55%, #B08F4C)`, color: "#131A33", textDecoration: "none", padding: "17px 30px", fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase" } }, "Browse the shelf ↓") : null,
+          desk ? h("a", { href: "/venture?view=photos", onClick: e => goShelf(e, "photos"), style: { display: "inline-block", border: "1px solid rgba(201,169,97,0.55)", color: "#E4C989", textDecoration: "none", padding: "16px 29px", fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase" } }, "See our photography") : null,
           storeLink ? goldBtn(storeLink, "Visit the store ↗") : null,
           h("span", { style: { fontFamily: mono, fontSize: 11, letterSpacing: "0.16em", color: "rgba(232,228,220,0.6)", textTransform: "uppercase" } }, c.location || "Online, delivered worldwide"))),
 
       // Products: featured books, then the shelf with collections and a search
       !settled ? h("div", { key: "wait", id: "venture-products", "aria-busy": "true", style: { minHeight: "100vh" } }) : h("div", { key: "shelf", id: "venture-products", style: { background: "rgba(232,228,220,0.02)", borderTop: "1px solid rgba(201,169,97,0.14)", borderBottom: "1px solid rgba(201,169,97,0.14)", padding: "clamp(60px, 8vw, 100px) " + pad } },
-        h("div", { style: { maxWidth: 1280, margin: "0 auto" } },
+        desk ? h("div", { role: "tablist", "aria-label": "The Venture", className: "b-vn-rooms", onKeyDown: e => { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; const k = room === "shelf" ? "photos" : "shelf"; pickView(k); const b = document.getElementById("vn-tab-" + k); if (b) b.focus(); } },
+          h("style", null, ".b-vn-rooms{max-width:1280px;margin:0 auto clamp(40px,5vw,64px);display:flex;gap:clamp(24px,4vw,52px);border-bottom:1px solid rgba(201,169,97,.25)}.b-vn-rooms button{display:flex;align-items:baseline;gap:10px;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:0 0 16px;min-height:52px;cursor:pointer;color:rgba(232,228,220,.68);font:400 clamp(24px,2.8vw,34px)/1.1 " + serif + ";transition:color .2s,border-color .2s}.b-vn-rooms button:hover{color:" + CREAM + "}.b-vn-rooms button[aria-selected=true]{color:" + CREAM + ";border-color:" + GOLD + "}.b-vn-rooms button span{font:400 13px " + sans + ";color:rgba(232,228,220,.66)}.b-vn-rooms button:focus-visible{outline:2px solid " + GOLD + ";outline-offset:4px}"),
+          [["shelf", "The shelf", products.length], ["photos", "Photography", desk.dreamstime ? desk.dreamstime.count : 0]].map(x => h("button", { key: x[0], id: "vn-tab-" + x[0], type: "button", role: "tab", "aria-selected": room === x[0], "aria-controls": "vn-panel-" + x[0], tabIndex: room === x[0] ? 0 : -1, onClick: () => pickView(x[0]) }, x[1], x[2] ? h("span", null, Number(x[2]).toLocaleString("en-US")) : null))) : null,
+        room === "photos" ? h(PhotoDesk, { data: desk }) : null,
+        h("div", { id: "vn-panel-shelf", role: desk ? "tabpanel" : undefined, "aria-labelledby": desk ? "vn-tab-shelf" : undefined, style: { maxWidth: 1280, margin: "0 auto", display: room === "photos" ? "none" : undefined } },
           eyebrow(anyAmazon ? "§ The shelf" : "§ The products"),
           h2(products.length ? (anyAmazon ? "Chosen with care. Bought where you trust." : "Made to be worth having.") : "The first products are on their way."),
           !products.length ? h("p", { style: { fontFamily: sans, fontSize: 14.5, fontWeight: 300, lineHeight: 1.8, color: "rgba(232,228,220,0.7)", maxWidth: 620, margin: "18px 0 0" } }, "The Venture is preparing its first products. They will appear here, each with a link to where it can be bought.") : null,
