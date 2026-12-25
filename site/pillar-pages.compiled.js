@@ -745,7 +745,10 @@
       return () => { root.style.overflow = was; window.removeEventListener("keydown", key); };
     }, [isOpen]);
     const num = v => Number(v || 0).toLocaleString("en-US");
-    const ds = data.dreamstime || {}, ad = data.adobe || {};
+    // Adobe Stock hides new portfolios in some regions (Turkey, Indonesia and others) while it vets them there, so a visitor
+    // outside the regions known to be open goes to the Canadian address of the portfolio, which lists everything.
+    const adobeOpen = (() => { try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; return /^(America|Australia)\/|^Europe\/(?!Istanbul|Moscow|Minsk|Kaliningrad|Samara|Saratov|Volgograd|Ulyanovsk|Astrakhan|Kirov|Simferopol)|^Pacific\/(Auckland|Honolulu)|^Asia\/(Tokyo|Seoul|Singapore)/.test(z); } catch (e) { return false; } })();
+    const ds = data.dreamstime || {}, ad0 = data.adobe || {}, ad = { ...ad0, url: adobeOpen ? ad0.url : ad0.urlAny || ad0.url };
     const small = { fontFamily: mono, fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase" };
     const out = (href, label, solid) => h("a", { href, target: "_blank", rel: "noopener", className: "b-ph-btn" + (solid ? " is-solid" : "") }, label, h("span", { "aria-hidden": "true" }, "↗"));
     const rows = []; for (let i = 0; i < len; i += 3) rows.push(list.slice(i, i + 3).map((p, k) => ({ p, i: i + k })));
@@ -769,7 +772,7 @@
           h("p", { className: "b-ph-note", style: { fontFamily: sans, fontSize: 13.5, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.72)", margin: "14px 0 0" } }, "Generated with AI under human art direction. The full-size file and its licence are on the platform.")),
         h("div", { className: "b-ph-acts" },
           out(cur.dreamstime, "License on Dreamstime", true),
-          ad.live ? out(cur.adobe || ad.url, cur.adobe ? "License on Adobe Stock" : "Our Adobe Stock portfolio") : null,
+          ad.live ? out(cur.adobe && adobeOpen ? cur.adobe : ad.url, cur.adobe && adobeOpen ? "License on Adobe Stock" : "Our Adobe Stock portfolio") : null,
           h("div", { style: { display: "flex", gap: 10 } },
             h("button", { className: "b-ph-ico is-wide", onClick: () => step(-1), "aria-label": "Previous photograph" }, "←"),
             h("button", { className: "b-ph-ico is-wide", onClick: () => step(1), "aria-label": "Next photograph" }, "→"))))) : null;
@@ -806,7 +809,7 @@
       h("div", { className: "b-ph-head" },
         h("div", null,
           h("h2", { style: { fontFamily: serif, fontWeight: 400, fontSize: "clamp(32px, 4.4vw, 54px)", lineHeight: 1.08, margin: 0, color: CREAM, textWrap: "balance" } }, "Images made to be used."),
-          h("p", { style: { fontFamily: sans, fontSize: 15, fontWeight: 300, lineHeight: 1.8, color: "rgba(232,228,220,0.78)", maxWidth: 560, margin: "18px 0 0", textWrap: "pretty" } }, "Royalty-free pictures for publishers, educators, engineers and marketing teams. Here are fifteen of our favourites; the rest are on the platforms that license them.")),
+          h("p", { style: { fontFamily: sans, fontSize: 15, fontWeight: 300, lineHeight: 1.8, color: "rgba(232,228,220,0.78)", maxWidth: 560, margin: "18px 0 0", textWrap: "pretty" } }, "Royalty-free pictures for publishers, educators, engineers and marketing teams. Here are a few of our favourites; the rest are on the platforms that license them.")),
         h("div", { className: "b-ph-quick" },
           [["Dreamstime", ds], ["Adobe Stock", ad]].map(([name, x]) => h(x.live ? "a" : "div", { key: name, ...(x.live ? { href: x.url, target: "_blank", rel: "noopener" } : {}) }, h("span", null, name), h("span", null, num(x.count) + (x.live ? " live ↗" : " accepted, opening soon")))))),
       h("div", { className: "b-ph-wall" }, rows.map((r, n) => {
@@ -884,7 +887,7 @@
     const [desk, setDesk] = useState(null);
     useEffect(() => {
       let live = true;
-      fetch("/venture-photos.json?v=ph1").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.photos) && j.photos.length) setDesk(j); }).catch(() => {});
+      fetch("/venture-photos.json?v=ph2").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.photos) && j.photos.length) setDesk(j); }).catch(() => {});
       return () => { live = false; };
     }, []);
     const pickView = k => {
