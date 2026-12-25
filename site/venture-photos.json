@@ -1,23 +1,20 @@
 {
- "note": "Photography tab on /venture. count = images a visitor can really find on the platform (Dreamstime: photos + illustrations results on the two public portfolio pages; Adobe: images listed on adobe.urlAny). Adobe hides new portfolios in some regions (Turkey, Indonesia and others) while they are vetted there, so never check it on /id/ or /tr/: visitors outside the known open regions are sent to adobe.urlAny (the Canadian address), which lists everything. A photo that is on Adobe carries its own page in the field adobe. Raise ?v= of this file in pillar-pages.compiled.js after a change.",
- "updated": "2026-12-25",
- "dreamstime": {
-  "count": 980,
-  "live": true,
-  "url": "https://www.dreamstime.com/brialendowment-latest-stock-photos"
- },
- "adobe": {
-  "count": 49,
-  "live": true,
-  "url": "https://stock.adobe.com/contributor/213082755/the-brial-endowment",
-  "urlAny": "https://stock.adobe.com/ca/contributor/213082755/the-brial-endowment"
- },
+ "note": "Photography room on /venture (short address /photography). Only the picked photographs live here. The total number of images and the platform links are set by the founder: Founder Portal, The Venture, Photography (PILLAR-CONTENT-VENTURE, field photography). Photos are ordered in rows of three, two landscapes and one portrait; every collection has four landscapes and two portraits, so the wall stays even. dreamstime and adobe are the photo's own pages, both optional. Files: /venture/gallery/<id>.webp and <id>-s.webp. Raise ?v= of this file in pillar-pages.compiled.js after a change.",
+ "groups": [
+  "Engineering",
+  "Technology",
+  "Craft",
+  "Food",
+  "Nature",
+  "Places",
+  "Mockups"
+ ],
  "photos": [
   {
    "id": "u083-01",
    "shape": "L",
    "title": "A bare chip lifted above a silicon wafer",
-   "group": "Industry",
+   "group": "Technology",
    "dreamstime": "https://www.dreamstime.com/tweezers-lifting-bare-chip-above-rainbow-silicon-wafer-ai-generated-also-shown-blue-nitrile-glove-gloved-hand-die-grid-image494076386"
   },
   {
@@ -35,17 +32,17 @@
    "dreamstime": "https://www.dreamstime.com/empty-oak-table-lavender-rows-golden-sunset-ai-generated-also-shown-purple-flowers-honey-bees-countryside-rural-image494070484"
   },
   {
-   "id": "u005-03",
+   "id": "u022-02",
    "shape": "P",
-   "title": "Turkish coffee foaming in hot sand",
-   "group": "Table",
-   "dreamstime": "https://www.dreamstime.com/turkish-coffee-pot-foaming-hot-sand-dim-house-ai-generated-also-shown-copper-cezve-thin-steam-long-wooden-handle-saucer-image494071495"
+   "title": "Plaster podiums against terracotta",
+   "group": "Mockups",
+   "dreamstime": "https://www.dreamstime.com/two-plaster-cylinder-podiums-against-terracotta-wall-arch-shadow-ai-generated-also-shown-round-podium-product-display-sunlight-image494070469"
   },
   {
    "id": "u225-06",
    "shape": "L",
    "title": "Hot syrup over pistachio baklava",
-   "group": "Table",
+   "group": "Food",
    "dreamstime": "https://www.dreamstime.com/hot-syrup-poured-ladle-over-pistachio-baklava-tray-ai-generated-also-shown-filo-pastry-phyllo-layers-steam-freshly-baked-image494073521"
   },
   {
@@ -56,20 +53,124 @@
    "dreamstime": "https://www.dreamstime.com/hand-fitting-hinoki-strip-kumiko-star-lattice-panel-ai-generated-also-shown-japanese-joinery-wood-asa-no-ha-pattern-tweezers-image494067853"
   },
   {
-   "id": "c12",
+   "id": "u055-05",
    "shape": "L",
-   "title": "Brass sieves with graded sand and gravel",
-   "group": "Engineering",
-   "dreamstime": "https://www.dreamstime.com/brass-aggregate-sieves-sorted-sand-gravel-fractions-ai-generated-stack-test-metal-trays-grain-size-image494059010",
-   "adobe": "https://stock.adobe.com/images/brass-aggregate-sieves-with-sorted-sand-and-gravel-fractions/2284296654"
+   "title": "Whippet racing through the surf",
+   "group": "Nature",
+   "dreamstime": "https://www.dreamstime.com/whippet-racing-shallow-surf-sunset-ai-generated-whippet-racing-shallow-surf-sunset-also-shown-dog-running-image494066911"
   },
   {
-   "id": "b09",
+   "id": "u102-01",
+   "shape": "L",
+   "title": "Concrete cylinder at the moment of failure",
+   "group": "Engineering",
+   "dreamstime": "https://www.dreamstime.com/concrete-cylinder-bursting-compression-test-behind-mesh-guard-ai-generated-also-shown-cone-fracture-flying-debris-dust-cloud-image494072220"
+  },
+  {
+   "id": "u005-03",
    "shape": "P",
-   "title": "A green shoot through cracked asphalt",
+   "title": "Turkish coffee foaming in hot sand",
+   "group": "Food",
+   "dreamstime": "https://www.dreamstime.com/turkish-coffee-pot-foaming-hot-sand-dim-house-ai-generated-also-shown-copper-cezve-thin-steam-long-wooden-handle-saucer-image494071495"
+  },
+  {
+   "id": "u022-12",
+   "shape": "L",
+   "title": "Travertine block by a dark pool",
+   "group": "Mockups",
+   "dreamstime": "https://www.dreamstime.com/blank-travertine-block-dark-pool-dusk-lantern-ai-generated-also-shown-empty-stone-plinth-poolside-podium-mirror-image494076891"
+  },
+  {
+   "id": "u247-04",
+   "shape": "P",
+   "title": "Three red stigmas from a saffron crocus",
    "group": "Nature",
-   "dreamstime": "https://www.dreamstime.com/small-green-plant-growing-crack-asphalt-pavement-also-shown-resilience-new-life-shallow-depth-field-aggregate-image494072420",
-   "adobe": "https://stock.adobe.com/images/small-green-plant-growing-from-crack-in-asphalt-pavement/2284296476"
+   "dreamstime": "https://www.dreamstime.com/fingertips-lifting-three-red-saffron-stigmas-purple-crocus-ai-generated-also-shown-yellow-stamens-stained-fingernails-small-image494068140"
+  },
+  {
+   "id": "u211-01",
+   "shape": "L",
+   "title": "Red wool around the warp",
+   "group": "Craft",
+   "dreamstime": "https://www.dreamstime.com/weaver-looping-red-wool-around-warp-threads-hooked-knife-also-shown-carpet-weaving-hands-dry-fingertips-fingernails-image494072262"
+  },
+  {
+   "id": "u004-05",
+   "shape": "P",
+   "title": "Oil lantern on a snowy step",
+   "group": "Places",
+   "dreamstime": "https://www.dreamstime.com/old-oil-lantern-burning-snowy-cabin-step-blue-hour-dusk-ai-generated-also-shown-warm-glow-sooty-glass-dented-metal-snow-image494066083"
+  },
+  {
+   "id": "u007-01",
+   "shape": "L",
+   "title": "Cracked amethyst geode",
+   "group": "Nature",
+   "dreamstime": "https://www.dreamstime.com/cracked-amethyst-geode-violet-crystals-worn-leather-apron-ai-generated-also-shown-crystal-points-banded-rim-mineral-image494070338"
+  },
+  {
+   "id": "c08",
+   "shape": "L",
+   "title": "Concrete cubes curing under water",
+   "group": "Engineering",
+   "dreamstime": "https://www.dreamstime.com/concrete-cubes-curing-under-clear-water-tank-ai-generated-also-shown-light-caustics-cube-specimen-materials-testing-quality-image494070011",
+   "adobe": "https://stock.adobe.com/images/concrete-cubes-curing-under-clear-water-in-tank/2284296590"
+  },
+  {
+   "id": "u023-12",
+   "shape": "L",
+   "title": "Plank table before sunflowers",
+   "group": "Mockups",
+   "dreamstime": "https://www.dreamstime.com/empty-reclaimed-plank-table-sunflower-field-sunset-ai-generated-also-shown-weathered-wood-nail-holes-backlit-sunflowers-image494066559"
+  },
+  {
+   "id": "u249-04",
+   "shape": "L",
+   "title": "Blue steel chips from the lathe",
+   "group": "Technology",
+   "dreamstime": "https://www.dreamstime.com/blue-steel-chips-coiling-lathe-tool-behind-scratched-guard-ai-generated-also-shown-metal-shavings-carbide-insert-machining-image494072370"
+  },
+  {
+   "id": "u222-07",
+   "shape": "P",
+   "title": "Gold leaf on a leather spine",
+   "group": "Craft",
+   "dreamstime": "https://www.dreamstime.com/bookbinder-laying-gold-leaf-dark-leather-book-spine-ai-generated-also-shown-bookbinding-hands-gilding-raised-bands-soft-image494072302"
+  },
+  {
+   "id": "u073-10",
+   "shape": "L",
+   "title": "Barrel sauna beside a frozen lake",
+   "group": "Places",
+   "dreamstime": "https://www.dreamstime.com/barrel-sauna-glowing-frozen-lake-blue-hour-ai-generated-also-shown-round-window-thin-chimney-smoke-snow-crust-cedar-image494067242"
+  },
+  {
+   "id": "u026-11",
+   "shape": "P",
+   "title": "Electric car charging at night",
+   "group": "Technology",
+   "dreamstime": "https://www.dreamstime.com/electric-car-charging-connector-glowing-green-ring-night-ai-generated-electric-car-charging-connector-glowing-green-image494070511"
+  },
+  {
+   "id": "u056-01",
+   "shape": "L",
+   "title": "Tearing a steaming sourdough loaf",
+   "group": "Food",
+   "dreamstime": "https://www.dreamstime.com/hands-tearing-steaming-sourdough-loaf-open-glossy-crumb-ai-generated-hands-tearing-steaming-sourdough-loaf-open-glossy-image494076200"
+  },
+  {
+   "id": "u207-06",
+   "shape": "P",
+   "title": "Checking a weld with a steel gauge",
+   "group": "Engineering",
+   "dreamstime": "https://www.dreamstime.com/gloved-hand-checking-weld-bead-steel-gauge-thick-plate-ai-generated-also-shown-leather-glove-chalk-mark-grinding-scratches-image494069649"
+  },
+  {
+   "id": "u096-10",
+   "shape": "L",
+   "title": "Ploughing at night in the first rain",
+   "group": "Technology",
+   "dreamstime": "https://www.dreamstime.com/tractor-ploughing-field-night-lamps-dust-first-rain-also-shown-lamp-beams-headlights-raindrops-turned-soil-image-image494067541"
   },
   {
    "id": "b15",
@@ -80,53 +181,47 @@
    "adobe": "https://stock.adobe.com/images/cracked-salt-flat-with-white-ridges-at-sunrise/2283503094"
   },
   {
-   "id": "u102-01",
+   "id": "u001-02",
    "shape": "L",
-   "title": "Concrete cylinder at the moment of failure",
-   "group": "Engineering",
-   "dreamstime": "https://www.dreamstime.com/concrete-cylinder-bursting-compression-test-behind-mesh-guard-ai-generated-also-shown-cone-fracture-flying-debris-dust-cloud-image494072220"
+   "title": "Saffron blooming in warm milk",
+   "group": "Food",
+   "dreamstime": "https://www.dreamstime.com/fingertips-dropping-saffron-threads-warm-milk-copper-bowl-ai-generated-also-shown-orange-swirls-colour-blooming-spice-image494070290"
   },
   {
-   "id": "u073-10",
+   "id": "u223-01",
    "shape": "L",
-   "title": "Barrel sauna beside a frozen lake",
-   "group": "Places",
-   "dreamstime": "https://www.dreamstime.com/barrel-sauna-glowing-frozen-lake-blue-hour-ai-generated-also-shown-round-window-thin-chimney-smoke-snow-crust-cedar-image494067242"
+   "title": "Scoring red stained glass",
+   "group": "Craft",
+   "dreamstime": "https://www.dreamstime.com/hand-scoring-red-stained-glass-along-black-pattern-edge-ai-generated-also-shown-steel-cutting-wheel-score-line-oil-trace-worn-image494067878"
+  },
+  {
+   "id": "u013-02",
+   "shape": "P",
+   "title": "Blank tag on a denim jacket",
+   "group": "Mockups",
+   "dreamstime": "https://www.dreamstime.com/blank-white-hang-tag-denim-jacket-sunlit-boutique-ai-generated-blank-white-hang-tag-denim-jacket-sunlit-boutique-also-image494066342"
+  },
+  {
+   "id": "u007-07",
+   "shape": "L",
+   "title": "Desert sand through the fingers",
+   "group": "Nature",
+   "dreamstime": "https://www.dreamstime.com/desert-sand-streaming-fingers-sunset-ai-generated-desert-sand-streaming-fingers-sunset-also-shown-hand-image494070345"
   },
   {
    "id": "u049-02",
    "shape": "P",
    "title": "Fresh green olive oil",
-   "group": "Table",
+   "group": "Food",
    "dreamstime": "https://www.dreamstime.com/fresh-green-olive-oil-pouring-glass-bowl-olives-ai-generated-also-shown-thick-stream-swirl-bubbles-golden-light-image494070596"
   },
   {
-   "id": "u247-04",
-   "shape": "P",
-   "title": "Three red stigmas from a saffron crocus",
-   "group": "Nature",
-   "dreamstime": "https://www.dreamstime.com/fingertips-lifting-three-red-saffron-stigmas-purple-crocus-ai-generated-also-shown-yellow-stamens-stained-fingernails-small-image494068140"
-  },
-  {
-   "id": "u007-01",
+   "id": "c12",
    "shape": "L",
-   "title": "Cracked amethyst geode",
-   "group": "Nature",
-   "dreamstime": "https://www.dreamstime.com/cracked-amethyst-geode-violet-crystals-worn-leather-apron-ai-generated-also-shown-crystal-points-banded-rim-mineral-image494070338"
-  },
-  {
-   "id": "u055-05",
-   "shape": "L",
-   "title": "Whippet racing through the surf",
-   "group": "Nature",
-   "dreamstime": "https://www.dreamstime.com/whippet-racing-shallow-surf-sunset-ai-generated-whippet-racing-shallow-surf-sunset-also-shown-dog-running-image494066911"
-  },
-  {
-   "id": "u211-01",
-   "shape": "L",
-   "title": "Red wool around the warp",
-   "group": "Craft",
-   "dreamstime": "https://www.dreamstime.com/weaver-looping-red-wool-around-warp-threads-hooked-knife-also-shown-carpet-weaving-hands-dry-fingertips-fingernails-image494072262"
+   "title": "Brass sieves with graded sand and gravel",
+   "group": "Engineering",
+   "dreamstime": "https://www.dreamstime.com/brass-aggregate-sieves-sorted-sand-gravel-fractions-ai-generated-stack-test-metal-trays-grain-size-image494059010",
+   "adobe": "https://stock.adobe.com/images/brass-aggregate-sieves-with-sorted-sand-and-gravel-fractions/2284296654"
   },
   {
    "id": "u239-12",
@@ -136,12 +231,81 @@
    "dreamstime": "https://www.dreamstime.com/honey-bees-landing-hive-entrance-orange-pollen-ai-generated-also-shown-beekeeping-apiary-honeybee-wings-macro-image494073619"
   },
   {
-   "id": "c08",
+   "id": "u002-04",
    "shape": "L",
-   "title": "Concrete cubes curing under water",
+   "title": "Blank burnt parchment",
+   "group": "Mockups",
+   "dreamstime": "https://www.dreamstime.com/blank-burnt-parchment-dark-wooden-table-dusty-window-ai-generated-also-shown-scorched-edges-old-paper-empty-page-water-image494071457"
+  },
+  {
+   "id": "u222-04",
+   "shape": "L",
+   "title": "Marbling a sheet of paper",
+   "group": "Craft"
+  },
+  {
+   "id": "u244-07",
+   "shape": "L",
+   "title": "White coffee blossom",
+   "group": "Nature",
+   "dreamstime": "https://www.dreamstime.com/bee-pollinating-white-coffee-blossoms-dew-branch-ai-generated-also-shown-honeybee-pollination-pollen-star-shaped-image494068110"
+  },
+  {
+   "id": "d15",
+   "shape": "L",
+   "title": "Tying a rebar crossing",
    "group": "Engineering",
-   "dreamstime": "https://www.dreamstime.com/concrete-cubes-curing-under-clear-water-tank-ai-generated-also-shown-light-caustics-cube-specimen-materials-testing-quality-image494070011",
-   "adobe": "https://stock.adobe.com/images/concrete-cubes-curing-under-clear-water-in-tank/2284296590"
+   "dreamstime": "https://www.dreamstime.com/gloved-hands-tying-rebar-crossing-pliers-wire-also-shown-ribbed-steel-reinforcement-macro-construction-detail-building-image494068382",
+   "adobe": "https://stock.adobe.com/images/gloved-hands-tying-rebar-crossing-with-pliers-and-wire/2283503230"
+  },
+  {
+   "id": "u097-05",
+   "shape": "P",
+   "title": "A blank shop sign at dusk",
+   "group": "Places",
+   "dreamstime": "https://www.dreamstime.com/blank-round-shop-sign-glowing-above-blue-storefront-dusk-ai-generated-also-shown-painted-wood-facade-warm-bulb-light-wet-image494069471"
+  },
+  {
+   "id": "u024-07",
+   "shape": "L",
+   "title": "Pale terrazzo vanity top",
+   "group": "Mockups",
+   "dreamstime": "https://www.dreamstime.com/empty-pale-terrazzo-vanity-top-blurred-basin-plant-ai-generated-also-shown-bathroom-counter-brass-tap-sage-green-wall-image494071793"
+  },
+  {
+   "id": "u043-11",
+   "shape": "P",
+   "title": "Two generations sanding a wooden spoon",
+   "group": "Craft",
+   "dreamstime": "https://www.dreamstime.com/child-fingers-following-older-hand-sanding-wooden-spoon-ai-generated-also-shown-folded-sandpaper-fine-wood-dust-sawdust-image494066775"
+  },
+  {
+   "id": "u083-09",
+   "shape": "L",
+   "title": "Diced silicon wafer on blue film",
+   "group": "Technology",
+   "dreamstime": "https://www.dreamstime.com/diced-silicon-wafer-blue-film-steel-ring-ai-generated-also-shown-square-dies-die-grid-saw-lanes-narrow-gaps-image-using-image494076402"
+  },
+  {
+   "id": "u083-12",
+   "shape": "P",
+   "title": "Probe needles on a semiconductor die",
+   "group": "Technology",
+   "dreamstime": "https://www.dreamstime.com/probe-needles-touching-aluminium-pads-semiconductor-die-ai-generated-also-shown-needle-probes-circuit-lines-scratch-marks-image494076407"
+  },
+  {
+   "id": "u070-01",
+   "shape": "L",
+   "title": "Morning coffee by a misty lake",
+   "group": "Places",
+   "dreamstime": "https://www.dreamstime.com/wool-socks-steaming-mug-camper-van-misty-mountain-lake-ai-generated-also-shown-feet-hot-drink-steam-blanket-image-using-image494076320"
+  },
+  {
+   "id": "u058-01",
+   "shape": "L",
+   "title": "Turkish breakfast above the rooftops",
+   "group": "Food",
+   "dreamstime": "https://www.dreamstime.com/hand-drizzling-honey-over-turkish-breakfast-simit-tea-ai-generated-also-shown-bagel-honeycomb-sesame-bread-olives-image-image494070654"
   }
  ]
 }

@@ -9179,6 +9179,7 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
   }
   const I = (d, s = 18) => /* @__PURE__ */ React.createElement("svg", { width: s, height: s, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, d);
   const ICON = {
+    photo: I(/* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("rect", { x: "3", y: "5", width: "18", height: "14", rx: "2" }), /* @__PURE__ */ React.createElement("circle", { cx: "8.5", cy: "10", r: "1.6" }), /* @__PURE__ */ React.createElement("path", { d: "M4 17l5-4.5 3.5 3L16 12l4.5 4.5" }))),
     edit: I(/* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("path", { d: "M4 20h4L19 9l-4-4L4 16z" }), /* @__PURE__ */ React.createElement("path", { d: "M13.5 6.5l4 4" }))),
     inbox: I(/* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("path", { d: "M3 13h5l1.5 3h5L16 13h5" }), /* @__PURE__ */ React.createElement("path", { d: "M5 5h14l2 8v6H3v-6z" }))),
     pay: I(/* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("rect", { x: "3", y: "6", width: "18", height: "13", rx: "2" }), /* @__PURE__ */ React.createElement("path", { d: "M3 10h18M7 15h3" }))),
@@ -9406,8 +9407,8 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
       linkHelp: "Where the Visit the store button sends visitors: your online shop or marketplace page.",
       note: "the workshop",
       get: (s) => s.getPillarContent("venture"),
-      // the product list is saved from Products; the programme page never overwrites it
-      save: (s, v) => s.savePillarContent("venture", { ...v, products: s.getPillarContent("venture").products, hideAmounts: s.getPillarContent("venture").hideAmounts })
+      // the product list is saved from Products and the image total from Photography; the programme page never overwrites them
+      save: (s, v) => s.savePillarContent("venture", { ...v, products: s.getPillarContent("venture").products, hideAmounts: s.getPillarContent("venture").hideAmounts, photography: s.getPillarContent("venture").photography })
     },
     site: { name: "Site settings", accent: "#9FB4D9", sub: "Applies to the whole public site" },
     treasury: { name: "Treasury", accent: "#7FC9A8", sub: "Money in and out of the endowment" },
@@ -9764,6 +9765,40 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
     return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Head, { title: "Sales", lede: "Income from book sales. Each sale enters the public ledger as a verified gift." }, /* @__PURE__ */ React.createElement("button", { className: "fd-btn primary", onClick: () => setOpen(true), disabled: !books.length }, "Record a sale")), /* @__PURE__ */ React.createElement(Stats, { items: [{ label: "Total income", value: money(total) }, { label: "Copies sold", value: copies }, { label: "Sales recorded", value: sales.length }] }), /* @__PURE__ */ React.createElement("div", { className: "fd-table" }, /* @__PURE__ */ React.createElement("div", { className: "fd-tr fd-th", style: { gridTemplateColumns: G } }, /* @__PURE__ */ React.createElement("div", null, "Edition"), /* @__PURE__ */ React.createElement("div", null, "Copies"), /* @__PURE__ */ React.createElement("div", null, "Income"), /* @__PURE__ */ React.createElement("div", null, "Reference · date"), /* @__PURE__ */ React.createElement("div", null)), sales.length === 0 ? /* @__PURE__ */ React.createElement(Empty, { title: "No sales recorded yet." }) : sales.map((s) => /* @__PURE__ */ React.createElement("div", { key: s.id, className: "fd-tr", style: { gridTemplateColumns: G } }, /* @__PURE__ */ React.createElement("div", { className: "fd-td full" }, /* @__PURE__ */ React.createElement("b", null, s.title), s.lang && /* @__PURE__ */ React.createElement("small", null, s.lang), s.note && /* @__PURE__ */ React.createElement("small", null, s.note)), /* @__PURE__ */ React.createElement("div", { className: "fd-td", "data-l": "Copies" }, s.qty || 1), /* @__PURE__ */ React.createElement("div", { className: "fd-td", "data-l": "Income" }, /* @__PURE__ */ React.createElement("span", { className: "num" }, money(s.amount))), /* @__PURE__ */ React.createElement("div", { className: "fd-td", "data-l": "Reference" }, /* @__PURE__ */ React.createElement("span", { className: "fd-mono" }, s.txRef || "—"), /* @__PURE__ */ React.createElement("small", null, fdate(s.date))), /* @__PURE__ */ React.createElement("div", { className: "fd-td" }, /* @__PURE__ */ React.createElement(Confirm, { onConfirm: () => store.deleteLibrarySale(s.id) }, "Delete"))))), open && /* @__PURE__ */ React.createElement(Modal, { title: "Record a sale", onClose: () => setOpen(false) }, /* @__PURE__ */ React.createElement("div", { className: "fd-form" }, /* @__PURE__ */ React.createElement(Field, { label: "Edition" }, /* @__PURE__ */ React.createElement("select", { className: "fd-input", value: f.bookId, onChange: (e) => set("bookId", e.target.value) }, books.map((b) => /* @__PURE__ */ React.createElement("option", { key: b.id, value: b.id }, b.title, b.langCode || b.lang ? ` (${b.langCode || b.lang})` : "")))), /* @__PURE__ */ React.createElement("div", { className: "fd-grid3" }, /* @__PURE__ */ React.createElement(Field, { label: "Copies" }, /* @__PURE__ */ React.createElement("input", { className: "fd-input", type: "number", min: "1", value: f.qty, onChange: (e) => set("qty", e.target.value) })), /* @__PURE__ */ React.createElement(Field, { label: "Income (USD)" }, /* @__PURE__ */ React.createElement("div", { className: "fd-money" }, /* @__PURE__ */ React.createElement("input", { className: "fd-input", inputMode: "decimal", value: f.amount, onChange: (e) => set("amount", e.target.value) }))), /* @__PURE__ */ React.createElement(Field, { label: "Date" }, /* @__PURE__ */ React.createElement("input", { className: "fd-input", type: "date", value: f.date, onChange: (e) => set("date", e.target.value) }))), /* @__PURE__ */ React.createElement(Field, { label: "Note (optional)" }, /* @__PURE__ */ React.createElement("input", { className: "fd-input", value: f.note, onChange: (e) => set("note", e.target.value), placeholder: "e.g. Lynk payout, October" }))), /* @__PURE__ */ React.createElement("div", { className: "fd-actions", style: { marginTop: 20 } }, /* @__PURE__ */ React.createElement("button", { className: "fd-btn primary", disabled: !(parseFloat(f.amount) > 0) || !f.bookId, onClick: save }, "Record sale"), /* @__PURE__ */ React.createElement("button", { className: "fd-btn ghost", onClick: () => setOpen(false) }, "Cancel"))));
   }
   const okLink = (u) => !u || /^https?:\/\/[^\s]+\.[^\s]+/i.test(String(u).trim());
+  function PhotographyView({ store }) {
+    const read = () => {
+      const p = store.getPillarContent("venture").photography || {};
+      return { total: p.total ? String(p.total) : "", dreamstime: p.dreamstime || "", adobe: p.adobe || "", magnific: p.magnific || "" };
+    };
+    const [f, setF] = useState(read);
+    const [saved, setSaved] = useState(() => JSON.stringify(read()));
+    const [m, flash] = useFlash();
+    const dirty = JSON.stringify(f) !== saved;
+    const set = (patch) => setF((p) => ({ ...p, ...patch }));
+    const total = Math.max(0, parseInt(String(f.total).replace(/[^0-9]/g, "") || "0", 10));
+    const step = (d) => set({ total: String(Math.max(0, total + d)) });
+    const LINKS = [["dreamstime", "Dreamstime"], ["adobe", "Adobe Stock"], ["magnific", "Magnific"]];
+    const bad = LINKS.some(([k]) => !okLink(f[k]));
+    const save = () => {
+      const clean = { total, dreamstime: f.dreamstime.trim(), adobe: f.adobe.trim(), magnific: f.magnific.trim() };
+      store.savePillarContent("venture", { ...store.getPillarContent("venture"), photography: clean });
+      const n = { ...clean, total: total ? String(total) : "" };
+      setF(n);
+      setSaved(JSON.stringify(n));
+      flash("Saved. The public page is updated.");
+    };
+    useEffect(() => {
+      const h = (e) => {
+        if (dirty) {
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      };
+      window.addEventListener("beforeunload", h);
+      return () => window.removeEventListener("beforeunload", h);
+    }, [dirty]);
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Head, { title: "Photography", lede: "The number of stock images shown on the public Photography page, and the platforms it sends visitors to." }, /* @__PURE__ */ React.createElement("a", { className: "fd-btn ghost", href: "/photography", target: "_blank", rel: "noopener" }, "View the page")), /* @__PURE__ */ React.createElement("div", { className: "fd-card" }, /* @__PURE__ */ React.createElement("div", { className: "fd-card-head" }, /* @__PURE__ */ React.createElement("h2", { className: "fd-h2" }, "Stock images")), /* @__PURE__ */ React.createElement("div", { className: "fd-form" }, /* @__PURE__ */ React.createElement(Field, { label: "Total images in the library", hint: total ? `Visitors see: ${total.toLocaleString("en-US")} Stock images` : "Empty or 0 hides the number on the page.", style: { maxWidth: 320 } }, /* @__PURE__ */ React.createElement("input", { className: "fd-input", inputMode: "numeric", value: f.total, onChange: (e) => set({ total: e.target.value.replace(/[^0-9]/g, "").slice(0, 8) }), placeholder: "e.g. 7300" })), /* @__PURE__ */ React.createElement("div", { className: "fd-actions" }, [-100, 100, 1e3].map((d) => /* @__PURE__ */ React.createElement("button", { key: d, type: "button", className: "fd-btn ghost sm", disabled: d < 0 && !total, onClick: () => step(d) }, d < 0 ? "− " : "+ ", Math.abs(d).toLocaleString("en-US")))))), /* @__PURE__ */ React.createElement("div", { className: "fd-card" }, /* @__PURE__ */ React.createElement("div", { className: "fd-card-head" }, /* @__PURE__ */ React.createElement("h2", { className: "fd-h2" }, "Platform links")), /* @__PURE__ */ React.createElement("p", { className: "fd-sub", style: { marginTop: -6, marginBottom: 16 } }, "Each link opens that platform's portfolio. Leave one empty to hide it."), /* @__PURE__ */ React.createElement("div", { className: "fd-form" }, LINKS.map(([k, label]) => /* @__PURE__ */ React.createElement(Field, { key: k, label, hint: okLink(f[k]) ? null : "Start the link with https://" }, /* @__PURE__ */ React.createElement("input", { className: "fd-input", type: "url", value: f[k], onChange: (e) => set({ [k]: e.target.value }), placeholder: "https://…" }))))), (dirty || m) && /* @__PURE__ */ React.createElement("div", { className: "fd-savebar" }, /* @__PURE__ */ React.createElement("span", { style: { color: dirty ? "var(--amber)" : "var(--sage)", fontWeight: 600 } }, dirty ? bad ? "Check the links first" : "You have unsaved changes" : m && m.text), /* @__PURE__ */ React.createElement("div", { className: "fd-actions" }, dirty && /* @__PURE__ */ React.createElement("button", { className: "fd-btn quiet", onClick: () => setF(JSON.parse(saved)) }, "Discard"), /* @__PURE__ */ React.createElement("button", { className: "fd-btn primary", disabled: !dirty || bad, onClick: save }, "Save and publish"))));
+  }
   function ProductsView({ store, name }) {
     const read = () => store.getPillarContent("venture").products;
     const [list, setList] = useState(read);
@@ -12929,6 +12964,8 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
       ctx.ellipse(x, y - s * 0.9, s * 0.5, s * 0.12, 0, 0, Math.PI);
       ctx.fill();
       fx.fountains.push({ x, y: y - s * 0.95, s, rx, rY, by: y });
+      void ry;
+      void ryy;
     });
     fx.lamps = [];
     const obj = [];
@@ -13254,6 +13291,7 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
       archPath(ctx, a + 1.4, b - 1.4, s, t + 1.6, 900);
       ctx.stroke();
     });
+    void rings;
     for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {
       const x = s < 0 ? 412 + k * 19 : 788 - k * 19, w = 9;
       const cg = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
@@ -15335,13 +15373,14 @@ With gratitude,`, sign: true });
       const cfg2 = named(PILLARS.venture);
       nav = [
         { id: "products", label: "Products", icon: ICON.venture, count: store.getPillarContent("venture").products.length },
+        { id: "photography", label: "Photography", icon: ICON.photo },
         { id: "contrib", label: "Contributions", icon: ICON.inflow, count: store.listEnterpriseIncome ? store.listEnterpriseIncome("venture").length : 0 },
         { id: "story", label: "Programme page", icon: ICON.story },
         { id: "partners", label: "Partners", icon: ICON.users, count: store.getPillarPartners ? store.getPillarPartners(pillar).length : 0 },
         { id: "link", label: "Store button", icon: ICON.link }
       ];
       const t2 = nav.some((n) => n.id === tab) ? tab : "products";
-      view = t2 === "products" ? /* @__PURE__ */ React.createElement(ProductsView, { store, name: cfg2.name }) : t2 === "contrib" ? /* @__PURE__ */ React.createElement(ContributionsView, { store, source: "venture" }) : t2 === "story" ? /* @__PURE__ */ React.createElement(ProgrammeView, { key: pillar, store, cfg: cfg2 }) : t2 === "partners" ? /* @__PURE__ */ React.createElement(PillarPartnersView, { store, pillarKey: pillar, name: cfg2.name }) : /* @__PURE__ */ React.createElement(LinkView, { store, pillarKey: pillar, cfg: cfg2 });
+      view = t2 === "products" ? /* @__PURE__ */ React.createElement(ProductsView, { store, name: cfg2.name }) : t2 === "photography" ? /* @__PURE__ */ React.createElement(PhotographyView, { store }) : t2 === "contrib" ? /* @__PURE__ */ React.createElement(ContributionsView, { store, source: "venture" }) : t2 === "story" ? /* @__PURE__ */ React.createElement(ProgrammeView, { key: pillar, store, cfg: cfg2 }) : t2 === "partners" ? /* @__PURE__ */ React.createElement(PillarPartnersView, { store, pillarKey: pillar, name: cfg2.name }) : /* @__PURE__ */ React.createElement(LinkView, { store, pillarKey: pillar, cfg: cfg2 });
       return /* @__PURE__ */ React.createElement(Shell, { store, pillarKey: pillar, meta, nav, active: t2, onNav: setTab, onBack, onExit, founderEmail, onLogout }, view);
     }
     if (pillar === "foodclothing") {

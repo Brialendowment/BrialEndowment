@@ -716,13 +716,16 @@
   };
 
   // ============================================================
-  // Photography tab of The Venture: a small gallery of the endowment's stock photographs. Each one, and the
-  // whole portfolio, continues on the platforms that license them. Data: /venture-photos.json (counts, links, photos).
+  // Photography room of The Venture, and the endowment's public photography portfolio (/photography): a picked
+  // selection by collection. The total and the platform links come from the Founder Portal (The Venture,
+  // Photography); the picked photos from /venture-photos.json.
   // ============================================================
-  const PhotoDesk = ({ data }) => {
+  const PhotoDesk = ({ data, conf, total }) => {
     const [open, setOpen] = useState(-1);
+    const [group, setGroup] = useState("All");
+    const [all, setAll] = useState(false);
     const boxRef = React.useRef(null), backRef = React.useRef(null), touch = React.useRef(0);
-    const list = data.photos || [], len = list.length;
+    const picked = data.photos || [], list = group === "All" ? picked : picked.filter(p => p.group === group), len = list.length;
     const step = d => setOpen(i => (i + d + len) % len);
     const shut = () => { setOpen(-1); const b = backRef.current; if (b) setTimeout(() => b.focus({ preventScroll: true }), 0); };
     const isOpen = open >= 0;
@@ -744,20 +747,17 @@
       window.addEventListener("keydown", key);
       return () => { root.style.overflow = was; window.removeEventListener("keydown", key); };
     }, [isOpen]);
-    const num = v => Number(v || 0).toLocaleString("en-US");
+    const web = u => (/^https?:\/\/[^\s]+\.[^\s]+/i.test(String(u || "").trim()) ? String(u).trim() : "");
     // Adobe Stock hides new portfolios in some regions (Turkey, Indonesia and others) while it vets them there, so a visitor
     // outside the regions known to be open goes to the Canadian address of the portfolio, which lists everything.
     const adobeOpen = (() => { try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; return /^(America|Australia)\/|^Europe\/(?!Istanbul|Moscow|Minsk|Kaliningrad|Samara|Saratov|Volgograd|Ulyanovsk|Astrakhan|Kirov|Simferopol)|^Pacific\/(Auckland|Honolulu)|^Asia\/(Tokyo|Seoul|Singapore)/.test(z); } catch (e) { return false; } })();
-    const ds = data.dreamstime || {}, ad0 = data.adobe || {}, ad = { ...ad0, url: adobeOpen ? ad0.url : ad0.urlAny || ad0.url };
+    const links = [["Dreamstime", web(conf.dreamstime)], ["Adobe Stock", web(conf.adobe).replace(/^(https:\/\/stock\.adobe\.com)\/(contributor\/)/i, (m, a, b) => (adobeOpen ? m : a + "/ca/" + b))], ["Magnific", web(conf.magnific)]].filter(x => x[1]);
+    const linkOf = n => { const l = links.find(x => x[0] === n); return l ? l[1] : ""; };
+    const wallCount = group === "All" && !all ? 24 : len;
     const small = { fontFamily: mono, fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase" };
     const out = (href, label, solid) => h("a", { href, target: "_blank", rel: "noopener", className: "b-ph-btn" + (solid ? " is-solid" : "") }, label, h("span", { "aria-hidden": "true" }, "↗"));
-    const rows = []; for (let i = 0; i < len; i += 3) rows.push(list.slice(i, i + 3).map((p, k) => ({ p, i: i + k })));
+    const rows = []; for (let i = 0; i < Math.min(len, wallCount); i += 3) rows.push(list.slice(i, i + 3).map((p, k) => ({ p, i: i + k })));
     const alt = p => p.title + ", AI generated image";
-    const panel = (name, x, text) => h("div", { className: "b-ph-panel" },
-      h("div", { style: { fontFamily: serif, fontSize: "clamp(56px, 7vw, 92px)", lineHeight: 0.9, letterSpacing: "-0.02em", color: CREAM, fontVariantNumeric: "lining-nums" } }, num(x.count)),
-      h("div", { style: { fontFamily: sans, fontSize: 15, fontWeight: 600, color: "#E4C989", marginTop: 16 } }, x.live ? "images live on " + name : "images accepted by " + name),
-      h("p", { style: { fontFamily: sans, fontSize: 14, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.75)", margin: "8px 0 26px", maxWidth: 440 } }, text),
-      h("div", { style: { marginTop: "auto" } }, x.live ? out(x.url, "Continue on " + name, true) : h("span", { className: "b-ph-btn is-wait" }, "Opening soon on " + name)));
     const cur = isOpen ? list[open] : null;
     const box = cur ? h("div", { ref: boxRef, className: "b-ph-box", role: "dialog", "aria-modal": "true", "aria-label": cur.title, onClick: e => { if (e.target === e.currentTarget) shut(); } },
       h("div", { className: "b-ph-stage", onClick: e => { if (e.target === e.currentTarget) shut(); }, onTouchStart: e => { touch.current = e.touches.length === 1 ? e.touches[0].clientX : 0; }, onTouchEnd: e => { const d = e.changedTouches[0].clientX - touch.current; if (touch.current && Math.abs(d) > 48) step(d < 0 ? 1 : -1); touch.current = 0; } },
@@ -771,18 +771,19 @@
           h("div", { style: { fontFamily: serif, fontSize: "clamp(26px, 2.6vw, 36px)", lineHeight: 1.12, color: CREAM, marginTop: 8, textWrap: "balance" } }, cur.title),
           h("p", { className: "b-ph-note", style: { fontFamily: sans, fontSize: 13.5, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.72)", margin: "14px 0 0" } }, "Generated with AI under human art direction. The full-size file and its licence are on the platform.")),
         h("div", { className: "b-ph-acts" },
-          out(cur.dreamstime, "License on Dreamstime", true),
-          ad.live ? out(cur.adobe && adobeOpen ? cur.adobe : ad.url, cur.adobe && adobeOpen ? "License on Adobe Stock" : "Our Adobe Stock portfolio") : null,
+          cur.dreamstime ? out(cur.dreamstime, "License on Dreamstime", true) : linkOf("Dreamstime") ? out(linkOf("Dreamstime"), "Our Dreamstime portfolio", true) : null,
+          cur.adobe && adobeOpen && linkOf("Adobe Stock") ? out(cur.adobe, "License on Adobe Stock") : null,
           h("div", { style: { display: "flex", gap: 10 } },
             h("button", { className: "b-ph-ico is-wide", onClick: () => step(-1), "aria-label": "Previous photograph" }, "←"),
             h("button", { className: "b-ph-ico is-wide", onClick: () => step(1), "aria-label": "Next photograph" }, "→"))))) : null;
     return h("div", { style: { maxWidth: 1280, margin: "0 auto" }, role: "tabpanel", id: "vn-panel-photos", "aria-labelledby": "vn-tab-photos" },
       h("style", null, `
 .b-ph-head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:24px clamp(32px,6vw,90px);align-items:end}
-.b-ph-quick{border-top:1px solid rgba(201,169,97,.3)}
-.b-ph-quick>*{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:13px 0;min-height:48px;box-sizing:border-box;border-bottom:1px solid rgba(201,169,97,.18);color:${CREAM};text-decoration:none;font:500 14px ${sans}}
-.b-ph-quick a:hover{color:#E4C989}.b-ph-quick span:last-child{font-weight:300;color:rgba(232,228,220,.72)}.b-ph-quick a:hover span:last-child{color:#E4C989}
-.b-ph-wall{display:grid;gap:10px;margin-top:clamp(32px,4vw,52px)}
+.b-ph-total{padding-bottom:6px}
+.b-ph-groups{display:flex;flex-wrap:wrap;gap:4px clamp(16px,2.2vw,30px);margin-top:clamp(36px,4.6vw,60px)}
+.b-ph-groups button{background:none;border:0;border-bottom:1px solid transparent;padding:0;min-height:44px;cursor:pointer;color:rgba(232,228,220,.7);font:500 14.5px ${sans};transition:color .2s}
+.b-ph-groups button:hover{color:${CREAM}}.b-ph-groups button[aria-pressed=true]{color:#E4C989;border-bottom-color:${GOLD}}.b-ph-groups button:focus-visible{outline:2px solid ${GOLD};outline-offset:3px}
+.b-ph-wall{display:grid;gap:10px;margin-top:18px;animation:bPhIn .35s ease both}
 .b-ph-row{display:flex;gap:10px}
 .b-ph-tile{position:relative;min-width:0;padding:0;border:0;background:#14243F;overflow:hidden;cursor:pointer;display:block;text-align:left;color:${CREAM}}
 .b-ph-tile.is-L{flex:1.495 1 0;aspect-ratio:1.495}.b-ph-tile.is-P{flex:.669 1 0;aspect-ratio:.669}
@@ -790,12 +791,13 @@
 .b-ph-cap{position:absolute;inset:auto 0 0;padding:54px 18px 16px;background:linear-gradient(transparent,rgba(6,13,26,.86));font:400 20px/1.15 ${serif};opacity:0;transition:opacity .3s}
 @media (hover:hover){.b-ph-tile:hover img{transform:scale(1.03)}.b-ph-tile:hover .b-ph-cap{opacity:1}}
 .b-ph-tile:focus-visible{outline:2px solid ${GOLD};outline-offset:3px}.b-ph-tile:focus-visible .b-ph-cap{opacity:1}
-.b-ph-ends{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.b-ph-panel{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(26px,3.4vw,44px);background:rgba(20,36,66,.6)}
+.b-ph-ends{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px clamp(32px,6vw,90px);align-items:start;margin-top:clamp(56px,7vw,96px)}
+.b-ph-links{border-top:1px solid rgba(201,169,97,.3)}
+.b-ph-links a{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:76px;border-bottom:1px solid rgba(201,169,97,.3);color:${CREAM};text-decoration:none;font:400 clamp(24px,2.4vw,30px)/1.1 ${serif};transition:color .2s,padding .3s}
+.b-ph-links a span:last-child{font:400 18px ${sans};color:#E4C989}.b-ph-links a:hover{color:#E4C989;padding-left:10px}
 .b-ph-btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:50px;box-sizing:border-box;padding:13px 24px;border:1px solid rgba(201,169,97,.55);color:#E4C989;text-decoration:none;font:600 14px ${sans};transition:background .2s,color .2s}
 .b-ph-btn:hover{background:rgba(201,169,97,.14)}.b-ph-btn.is-solid{background:${GOLD};border-color:${GOLD};color:#131A33}.b-ph-btn.is-solid:hover{background:#E4C989}
-.b-ph-btn.is-wait,.b-ph-btn.is-wait:hover{border-color:rgba(232,228,220,.2);color:rgba(232,228,220,.7);background:none;font-weight:500}
-.b-ph-btn:focus-visible,.b-ph-ico:focus-visible,.b-ph-quick a:focus-visible{outline:2px solid ${GOLD};outline-offset:3px}
+.b-ph-btn:focus-visible,.b-ph-ico:focus-visible,.b-ph-links a:focus-visible{outline:2px solid ${GOLD};outline-offset:3px}
 .b-ph-box{position:fixed;inset:0;z-index:400;display:grid;grid-template-columns:minmax(0,1fr) 360px;background:#060D1A;color:${CREAM};animation:bPhIn .25s ease both}
 @keyframes bPhIn{from{opacity:0}to{opacity:1}}
 .b-ph-stage{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:clamp(12px,2.4vw,36px);touch-action:pan-y pinch-zoom}
@@ -804,24 +806,30 @@
 .b-ph-info{margin:auto 0}.b-ph-acts{display:grid;gap:10px}
 .b-ph-ico{width:46px;height:46px;border:1px solid rgba(232,228,220,.22);background:none;color:${CREAM};font:400 16px ${sans};cursor:pointer}.b-ph-ico:hover{border-color:${GOLD};color:#E4C989}.b-ph-ico.is-wide{flex:1}
 @media (max-width:900px){.b-ph-box{grid-template-columns:none;grid-template-rows:minmax(0,1fr) auto}.b-ph-stage{padding:0}.b-ph-stage img{max-height:100%}.b-ph-side{padding:12px 20px max(18px,env(safe-area-inset-bottom))}.b-ph-info{margin:6px 0 16px}.b-ph-note{display:none}}
-@media (max-width:760px){.b-ph-head,.b-ph-ends{grid-template-columns:minmax(0,1fr)}.b-ph-wall,.b-ph-row{gap:6px}.b-ph-row{flex-wrap:wrap}.b-ph-tile.is-lead{flex-basis:100%;order:-1}.b-ph-panel .b-ph-btn{width:100%}.b-ph-panel>div:last-child{width:100%}}
-@media (prefers-reduced-motion:reduce){.b-ph-tile img,.b-ph-cap{transition:none}.b-ph-box{animation:none}}`),
+@media (max-width:760px){.b-ph-head,.b-ph-ends{grid-template-columns:minmax(0,1fr)}.b-ph-wall,.b-ph-row{gap:6px}.b-ph-row{flex-wrap:wrap}.b-ph-tile.is-lead{flex-basis:100%;order:-1}.b-ph-groups{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:22px;margin-right:calc(-1*clamp(20px,4vw,56px));padding-right:20px}.b-ph-groups::-webkit-scrollbar{display:none}.b-ph-groups button{flex:none}}
+@media (prefers-reduced-motion:reduce){.b-ph-tile img,.b-ph-cap,.b-ph-links a{transition:none}.b-ph-box,.b-ph-wall{animation:none}}`),
       h("div", { className: "b-ph-head" },
         h("div", null,
-          h("h2", { style: { fontFamily: serif, fontWeight: 400, fontSize: "clamp(32px, 4.4vw, 54px)", lineHeight: 1.08, margin: 0, color: CREAM, textWrap: "balance" } }, "Images made to be used."),
-          h("p", { style: { fontFamily: sans, fontSize: 15, fontWeight: 300, lineHeight: 1.8, color: "rgba(232,228,220,0.78)", maxWidth: 560, margin: "18px 0 0", textWrap: "pretty" } }, "Royalty-free pictures for publishers, educators, engineers and marketing teams. Here are a few of our favourites; the rest are on the platforms that license them.")),
-        h("div", { className: "b-ph-quick" },
-          [["Dreamstime", ds], ["Adobe Stock", ad]].map(([name, x]) => h(x.live ? "a" : "div", { key: name, ...(x.live ? { href: x.url, target: "_blank", rel: "noopener" } : {}) }, h("span", null, name), h("span", null, num(x.count) + (x.live ? " live ↗" : " accepted, opening soon")))))),
-      h("div", { className: "b-ph-wall" }, rows.map((r, n) => {
+          h("h1", { style: { fontFamily: serif, fontWeight: 400, fontSize: "clamp(44px, 6.4vw, 88px)", lineHeight: 1, letterSpacing: "-0.02em", margin: 0, color: CREAM, textWrap: "balance" } }, "Images made to be used."),
+          h("p", { style: { fontFamily: sans, fontSize: 16, fontWeight: 300, lineHeight: 1.75, color: "rgba(232,228,220,0.8)", maxWidth: 560, margin: "24px 0 0", textWrap: "pretty" } }, "Royalty-free images for publishers, educators, engineers and marketing teams. Engineering, craft, food, nature and places, with natural light and room for your words. Each one is directed and checked by The Brial Endowment.")),
+        total ? h("div", { className: "b-ph-total" },
+          h("div", { style: { fontFamily: serif, fontSize: "clamp(56px, 7vw, 96px)", lineHeight: 0.9, letterSpacing: "-0.02em", color: CREAM, fontVariantNumeric: "lining-nums" } }, total),
+          h("div", { style: { fontFamily: sans, fontSize: 15, fontWeight: 600, color: "#E4C989", marginTop: 14 } }, "Stock images")) : null),
+      h("div", { className: "b-ph-groups", role: "group", "aria-label": "Collections" },
+        ["All"].concat(data.groups || []).map(g => h("button", { key: g, type: "button", "aria-pressed": group === g, onClick: () => { setGroup(g); setOpen(-1); } }, g))),
+      h("div", { key: group, className: "b-ph-wall" }, rows.map((r, n) => {
         const lead = r.find(x => x.p.shape === "L");
         return h("div", { key: n, className: "b-ph-row" }, r.map(x => h("button", { key: x.p.id, type: "button", className: "b-ph-tile is-" + x.p.shape + (x === lead ? " is-lead" : ""), "aria-label": "Open photograph: " + x.p.title, onClick: e => { backRef.current = e.currentTarget; setOpen(x.i); } },
           h("img", { src: "/venture/gallery/" + x.p.id + "-s.webp", alt: alt(x.p), loading: "lazy", decoding: "async" }),
           h("span", { className: "b-ph-cap", "aria-hidden": "true" }, x.p.title))));
       })),
+      len > wallCount ? h("div", { style: { textAlign: "center", marginTop: 28 } }, h("button", { type: "button", className: "b-ph-btn", style: { background: "none", cursor: "pointer" }, onClick: () => setAll(true) }, "Show the full selection")) : null,
       h("div", { className: "b-ph-ends" },
-        panel("Dreamstime", ds, "The complete collection, from concrete laboratories and workshops to kitchens and open country."),
-        panel("Adobe Stock", ad, ad.live ? "A selected collection, ready to license inside Creative Cloud." : "A selected collection. The portfolio opens here as soon as Adobe publishes it.")),
-      h("p", { style: { fontFamily: sans, fontSize: 12.5, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.66)", maxWidth: 760, margin: "24px 0 0" } }, "All images are generated with AI under human art direction, then selected and checked one by one. Licences are sold by Dreamstime and Adobe Stock under their own terms. Counts updated " + (d => (isNaN(d) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })))(new Date(data.updated + "T12:00:00")) + "."),
+        h("div", null,
+          h("h2", { style: { fontFamily: serif, fontWeight: 400, fontSize: "clamp(30px, 3.6vw, 46px)", lineHeight: 1.08, margin: 0, color: CREAM, textWrap: "balance" } }, "See more, or license an image."),
+          h("p", { style: { fontFamily: sans, fontSize: 14.5, fontWeight: 300, lineHeight: 1.75, color: "rgba(232,228,220,0.76)", maxWidth: 460, margin: "14px 0 0" } }, "This is a selection. Larger collections, full-size files and licences are on the platforms we work with. For anything else, write to ", h("a", { href: "mailto:hello@brialendowment.org", style: { color: "#E4C989" } }, "hello@brialendowment.org"), ".")),
+        links.length ? h("div", { className: "b-ph-links" }, links.map(([n, u]) => h("a", { key: n, href: u, target: "_blank", rel: "noopener" }, h("span", null, n), h("span", { "aria-hidden": "true" }, "↗")))) : null),
+      h("p", { style: { fontFamily: sans, fontSize: 12.5, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.66)", maxWidth: 760, margin: "24px 0 0" } }, "All images are generated with AI under human art direction, then selected and checked one by one. Licences are sold by the platforms under their own terms."),
       box && window.ReactDOM && ReactDOM.createPortal ? ReactDOM.createPortal(box, document.body) : box);
   };
 
@@ -875,7 +883,7 @@
     }, []);
     const settled = catalogIn && storeIn;
     useEffect(() => {
-      if (!(pinId || (qs0 && (qs0.get("cat") || qs0.get("view") === "photos"))) || !extra.length) return;
+      if (!(pinId || (qs0 && qs0.get("cat"))) || !extra.length) return;
       const t = setTimeout(() => { const el = document.getElementById("venture-pinned") || document.getElementById("venture-products"); const fb = el && el.id === "venture-pinned" ? document.querySelector(".b-vn-filters") : null; if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 86 - (fb ? fb.offsetHeight + 12 : 0), behavior: "smooth" }); }, 350);
       return () => clearTimeout(t);
     }, [extra.length]);
@@ -887,17 +895,23 @@
     const [desk, setDesk] = useState(null);
     useEffect(() => {
       let live = true;
-      fetch("/venture-photos.json?v=ph2").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.photos) && j.photos.length) setDesk(j); }).catch(() => {});
+      fetch("/venture-photos.json?v=ph3").then(r => (r.ok ? r.json() : null)).then(j => { if (live && j && Array.isArray(j.photos) && j.photos.length) setDesk(j); else if (live) setDesk(false); }).catch(() => { if (live) setDesk(false); });
       return () => { live = false; };
     }, []);
     const pickView = k => {
       setView(k);
       try { const u = new URL(location.href); if (k === "photos") u.searchParams.set("view", "photos"); else u.searchParams.delete("view"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch (e) {}
+      // the photography room opens at the top of the page, the shelf at its own tabs
+      setTimeout(() => { const el = document.getElementById("venture-products"); window.scrollTo(0, k === "photos" || !el ? 0 : el.getBoundingClientRect().top + window.scrollY - 80); }, 0);
     };
-    const room = desk && view === "photos" ? "photos" : "shelf";
+    const room = view === "photos" && desk !== false ? "photos" : "shelf", photos = room === "photos";
+    useEffect(() => { if (!photos) return; const was = document.title, name = "Photography | The Brial Endowment", t = setTimeout(() => { document.title = name; }, 60); return () => { clearTimeout(t); if (document.title === name) document.title = was === name ? "Venture | The Brial Endowment" : was; }; }, [photos]);
     const pickCat = k => { setCat(k); setSub("All"); setLimit(24); };
     const c = st.c;
     if (!c) return null;
+    // Total of stock images, kept by the founder (Founder Portal, The Venture, Photography); empty or 0 hides the number.
+    const photoConf = c.photography || {};
+    const photoTotal = storeIn && Number(photoConf.total) > 0 ? Number(photoConf.total).toLocaleString("en-US") : "";
     const name = c.programme || renamed("venture") || "The Venture";
     const tag = (renamed("venture") || "The Venture").toUpperCase();
     const safe = u => (/^https?:\/\//i.test(String(u || "").trim()) ? String(u).trim() : "");
@@ -961,7 +975,7 @@
     const partners = window.BrialPartnersFor ? window.BrialPartnersFor("venture") : null;
     // Book photos have a lighter 560 px copy for the cards; free titles (an open access paper, a free eBook) carry their own button text in cta.
     const lite = u => String(u || "").replace(/^\/library\/([a-z0-9-]+-photo)\.jpg$/, "/library/thumb/$1.jpg");
-    const goShelf = (e, k) => { if (e) e.preventDefault(); pickView(k === "photos" ? "photos" : "shelf"); const el = document.getElementById("venture-products"); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: "smooth" }); };
+    const goShelf = (e, k) => { if (e) e.preventDefault(); if (k === "photos") { pickView("photos"); return; } const el = document.getElementById("venture-products"); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: "smooth" }); };
     const hideAmt = !!c.hideAmounts;
     const n = st.income.length;
     const total = st.income.reduce((a, x) => a + (Number(x.amount) || 0), 0);
@@ -991,27 +1005,27 @@
           h("span", { className: "b-tr-tag", style: { fontFamily: mono, fontSize: 11, letterSpacing: "0.2em", color: "rgba(232,228,220,0.7)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, "PILLAR · " + tag))),
 
       // Hero
-      h("div", { style: { padding: "clamp(56px, 8vw, 110px) " + pad + " clamp(50px, 7vw, 80px)", maxWidth: 1280, margin: "0 auto" } },
+      photos ? null : h("div", { style: { padding: "clamp(56px, 8vw, 110px) " + pad + " clamp(50px, 7vw, 80px)", maxWidth: 1280, margin: "0 auto" } },
         eyebrow("§ The Trading Pillar · Usaha"),
         h("h1", { style: { fontFamily: serif, fontWeight: 400, fontSize: "clamp(50px, 7.4vw, 104px)", lineHeight: 0.98, letterSpacing: "-0.02em", margin: "26px 0 0" } }, name + "."),
         h("p", { style: { fontFamily: serif, fontStyle: "italic", fontSize: "clamp(20px, 2.3vw, 27px)", color: "rgba(232,228,220,0.75)", margin: "24px 0 0", maxWidth: 680, lineHeight: 1.45 } }, anyAmazon ? "A curated shelf for engineers, researchers and students. Buy what you need on Amazon, eBay or AliExpress, at the usual price, and a commission comes home to the endowment." : "The pillar that trades. Good things, sold honestly, and a share of what they earn comes home to the endowment."),
         partners && partners.length ? h("div", { style: { maxWidth: 520 } }, window.BrialPartnerStrip(partners, { marginTop: 30 })) : null,
         settled && products.length ? h("div", { style: { display: "flex", gap: "clamp(22px, 4vw, 48px)", marginTop: 34, flexWrap: "wrap" } },
-          [[products.length, "Products on the shelf"], [cats.length, "Departments"], [products.filter(p => (p.sub === "From our Library" || p.category === "From our Library") && p.kind !== "article").length, "Books of our own"], [desk && desk.dreamstime ? desk.dreamstime.count : 0, "Stock images live"]].filter(x => x[0]).map(x => h("div", { key: x[1] },
+          [[products.length, "Products on the shelf"], [cats.length, "Departments"], [products.filter(p => (p.sub === "From our Library" || p.category === "From our Library") && p.kind !== "article").length, "Books of our own"], [desk ? photoTotal : 0, "Stock images"]].filter(x => x[0]).map(x => h("div", { key: x[1] },
             h("div", { style: { fontFamily: serif, fontSize: "clamp(34px, 4vw, 48px)", lineHeight: 1, color: CREAM } }, x[0]),
             h("div", { style: { fontFamily: mono, fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "rgba(232,228,220,0.6)", marginTop: 8 } }, x[1])))) : null,
         !settled ? null : h("div", { style: { display: "flex", gap: 16, marginTop: 40, flexWrap: "wrap", alignItems: "center" } },
           products.length ? h("a", { href: "#venture-products", onClick: goShelf, style: { display: "inline-block", background: `linear-gradient(120deg, #EAD9A8, ${GOLD} 55%, #B08F4C)`, color: "#131A33", textDecoration: "none", padding: "17px 30px", fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase" } }, "Browse the shelf ↓") : null,
-          desk ? h("a", { href: "/venture?view=photos", onClick: e => goShelf(e, "photos"), style: { display: "inline-block", border: "1px solid rgba(201,169,97,0.55)", color: "#E4C989", textDecoration: "none", padding: "16px 29px", fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase" } }, "See our photography") : null,
+          desk ? h("a", { href: "/photography", onClick: e => goShelf(e, "photos"), style: { display: "inline-block", border: "1px solid rgba(201,169,97,0.55)", color: "#E4C989", textDecoration: "none", padding: "16px 29px", fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase" } }, "See our photography") : null,
           storeLink ? goldBtn(storeLink, "Visit the store ↗") : null,
           h("span", { style: { fontFamily: mono, fontSize: 11, letterSpacing: "0.16em", color: "rgba(232,228,220,0.6)", textTransform: "uppercase" } }, c.location || "Online, delivered worldwide"))),
 
       // Products: featured books, then the shelf with collections and a search
-      !settled ? h("div", { key: "wait", id: "venture-products", "aria-busy": "true", style: { minHeight: "100vh" } }) : h("div", { key: "shelf", id: "venture-products", style: { background: "rgba(232,228,220,0.02)", borderTop: "1px solid rgba(201,169,97,0.14)", borderBottom: "1px solid rgba(201,169,97,0.14)", padding: "clamp(60px, 8vw, 100px) " + pad } },
+      (photos ? !desk : !settled) ? h("div", { key: "wait", id: "venture-products", "aria-busy": "true", style: { minHeight: "100vh" } }) : h("div", { key: "shelf", id: "venture-products", style: { background: "rgba(232,228,220,0.02)", borderTop: "1px solid rgba(201,169,97,0.14)", borderBottom: "1px solid rgba(201,169,97,0.14)", padding: (photos ? "clamp(34px, 4vw, 54px) " : "clamp(60px, 8vw, 100px) ") + pad + (photos ? " clamp(70px, 9vw, 120px)" : "") } },
         desk ? h("div", { role: "tablist", "aria-label": "The Venture", className: "b-vn-rooms", onKeyDown: e => { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; const k = room === "shelf" ? "photos" : "shelf"; pickView(k); const b = document.getElementById("vn-tab-" + k); if (b) b.focus(); } },
           h("style", null, ".b-vn-rooms{max-width:1280px;margin:0 auto clamp(40px,5vw,64px);display:flex;gap:clamp(24px,4vw,52px);border-bottom:1px solid rgba(201,169,97,.25)}.b-vn-rooms button{display:flex;align-items:baseline;gap:10px;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:0 0 16px;min-height:52px;cursor:pointer;color:rgba(232,228,220,.68);font:400 clamp(24px,2.8vw,34px)/1.1 " + serif + ";transition:color .2s,border-color .2s}.b-vn-rooms button:hover{color:" + CREAM + "}.b-vn-rooms button[aria-selected=true]{color:" + CREAM + ";border-color:" + GOLD + "}.b-vn-rooms button span{font:400 13px " + sans + ";color:rgba(232,228,220,.66)}.b-vn-rooms button:focus-visible{outline:2px solid " + GOLD + ";outline-offset:4px}"),
-          [["shelf", "The shelf", products.length], ["photos", "Photography", desk.dreamstime ? desk.dreamstime.count : 0]].map(x => h("button", { key: x[0], id: "vn-tab-" + x[0], type: "button", role: "tab", "aria-selected": room === x[0], "aria-controls": "vn-panel-" + x[0], tabIndex: room === x[0] ? 0 : -1, onClick: () => pickView(x[0]) }, x[1], x[2] ? h("span", null, Number(x[2]).toLocaleString("en-US")) : null))) : null,
-        room === "photos" ? h(PhotoDesk, { data: desk }) : null,
+          [["shelf", "The shelf", settled ? products.length.toLocaleString("en-US") : ""], ["photos", "Photography", photoTotal]].map(x => h("button", { key: x[0], id: "vn-tab-" + x[0], type: "button", role: "tab", "aria-selected": room === x[0], "aria-controls": "vn-panel-" + x[0], tabIndex: room === x[0] ? 0 : -1, onClick: () => pickView(x[0]) }, x[1], x[2] ? h("span", null, x[2]) : null))) : null,
+        photos ? h(PhotoDesk, { data: desk, conf: photoConf, total: photoTotal }) : null,
         h("div", { id: "vn-panel-shelf", role: desk ? "tabpanel" : undefined, "aria-labelledby": desk ? "vn-tab-shelf" : undefined, style: { maxWidth: 1280, margin: "0 auto", display: room === "photos" ? "none" : undefined } },
           eyebrow(anyAmazon ? "§ The shelf" : "§ The products"),
           h2(products.length ? (anyAmazon ? "Chosen with care. Bought where you trust." : "Made to be worth having.") : "The first products are on their way."),
@@ -1093,7 +1107,8 @@
           anyAmazon ? h("p", { style: { fontFamily: sans, fontSize: 12, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.6)", maxWidth: 760, margin: "34px 0 0", borderTop: "1px solid rgba(201,169,97,0.14)", paddingTop: 18 } }, "As an Amazon Associate, The Brial Endowment earns from qualifying purchases. Items marked Shopee ID link to Shopee Indonesia through the Shopee Affiliate Program, for buyers in Indonesia, and the endowment earns a commission from qualifying purchases there too. Verified original means the product is sold by the brand's own official store on that platform, checked by The Brial Endowment. Our own books carry the same mark because the endowment publishes them itself. Items marked AliExpress or Official store link to AliExpress through its affiliate programme (Official store means the item is sold by the brand's own verified store there), and the endowment also earns a commission from qualifying purchases there; their photos come from AliExpress and their prices, shipping and sellers are set on AliExpress. Items marked eBay link to eBay through the eBay Partner Network, and the endowment earns a commission from qualifying purchases there; they come from the brand's own or brand-authorised store on eBay, their photos come from the eBay listing, and prices, condition and shipping are set on eBay. Prices and availability are set by Amazon and shown on Amazon. Links to search results open Amazon's current listings for that item. Images marked Illustration are representative pictures made for The Brial Endowment, not photos of a specific listing; the real product photos are on Amazon. Photos with a credit line are real product photos shared under open licences on Wikimedia Commons, credited to their photographers; the model pictured may differ from the current version on Amazon.") : null)),
 
 
-      // How it works
+      // How it works, the quote, contributions, stories and the call to action belong to the shelf, not to the photography portfolio
+      photos ? null : h(React.Fragment, null,
       h("div", { style: { padding: "0 " + pad + " clamp(70px, 9vw, 100px)" } },
         h("div", { style: { maxWidth: 1280, margin: "0 auto", borderTop: "1px solid rgba(201,169,97,0.18)", paddingTop: "clamp(50px, 7vw, 80px)" } },
           eyebrow("§ How the pillar works"),
@@ -1141,7 +1156,7 @@
         h("div", { style: { display: "flex", justifyContent: "center", gap: 20, marginTop: 44, flexWrap: "wrap" } },
           storeLink ? goldBtn(storeLink, "Visit the store ↗") : (products.length ? h("a", { href: "#venture-products", onClick: goShelf, style: { display: "inline-block", background: `linear-gradient(120deg, #EAD9A8, ${GOLD} 55%, #B08F4C)`, color: "#131A33", textDecoration: "none", padding: "17px 34px", fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase" } }, "Browse the shelf ↑") : null),
           onDonate ? h("button", { onClick: onDonate, style: { background: "transparent", border: "1px solid rgba(232,228,220,0.3)", color: CREAM, padding: "17px 34px", cursor: "pointer", fontFamily: sans, fontSize: 12.5, fontWeight: 500, letterSpacing: "0.16em", textTransform: "uppercase" } }, "Give to the endowment") : null),
-        h("p", { style: { fontFamily: sans, fontSize: 12, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.66)", maxWidth: 640, margin: "34px auto 0" } }, "A purchase is a sale, not a donation, and is made with the shop where you buy it. A share of The Venture's profit, not of each sale, is given to the endowment to support its programmes and the work of running it. Gifts made to the endowment itself go entirely to its charitable work and its permanent principal.")),
+        h("p", { style: { fontFamily: sans, fontSize: 12, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.66)", maxWidth: 640, margin: "34px auto 0" } }, "A purchase is a sale, not a donation, and is made with the shop where you buy it. A share of The Venture's profit, not of each sale, is given to the endowment to support its programmes and the work of running it. Gifts made to the endowment itself go entirely to its charitable work and its permanent principal."))),
 
       h("div", { style: { borderTop: "1px solid rgba(201,169,97,0.2)", padding: "26px " + pad, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, flexWrap: "wrap" } },
         h("span", { style: { fontFamily: mono, fontSize: 11, letterSpacing: "0.16em", color: "rgba(232,228,220,0.66)" } }, "© MMXXVI · THE BRIAL ENDOWMENT"),

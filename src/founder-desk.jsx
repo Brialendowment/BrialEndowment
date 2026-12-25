@@ -566,6 +566,7 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
   // ---------------- icons ----------------
   const I = (d, s = 18) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
   const ICON = {
+    photo: I(<><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="10" r="1.6" /><path d="M4 17l5-4.5 3.5 3L16 12l4.5 4.5" /></>),
     edit: I(<><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></>),
     inbox: I(<><path d="M3 13h5l1.5 3h5L16 13h5" /><path d="M5 5h14l2 8v6H3v-6z" /></>),
     pay: I(<><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h3" /></>),
@@ -822,8 +823,8 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
       facts: [["fleet", "Vehicles in service", "730+"], ["regions", "Regions", "9"], ["airports", "Airport desks", "9"], ["support", "Support", "24/7"]] },
     venture: { name: "The Venture", accent: "#B9A3E3", linkMode: "partner", linkHelp: "Where the Visit the store button sends visitors: your online shop or marketplace page.", note: "the workshop",
       get: s => s.getPillarContent("venture"),
-      // the product list is saved from Products; the programme page never overwrites it
-      save: (s, v) => s.savePillarContent("venture", { ...v, products: s.getPillarContent("venture").products, hideAmounts: s.getPillarContent("venture").hideAmounts }) },
+      // the product list is saved from Products and the image total from Photography; the programme page never overwrites them
+      save: (s, v) => s.savePillarContent("venture", { ...v, products: s.getPillarContent("venture").products, hideAmounts: s.getPillarContent("venture").hideAmounts, photography: s.getPillarContent("venture").photography }) },
     site: { name: "Site settings", accent: "#9FB4D9", sub: "Applies to the whole public site" },
     treasury: { name: "Treasury", accent: "#7FC9A8", sub: "Money in and out of the endowment" },
     impact: { name: "Impact Report", accent: "#E2C98E", sub: "The yearly report to the world" },
@@ -1456,6 +1457,61 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
   // Kept in PILLAR-CONTENT-VENTURE as products: [{ id, name, tagline, price, category, link, photo, shown, soldOut }]
   // ============================================================
   const okLink = u => !u || /^https?:\/\/[^\s]+\.[^\s]+/i.test(String(u).trim());
+  // Photography: the total of stock images shown on the public page, and the platform portfolios it links to
+  function PhotographyView({ store }) {
+    const read = () => { const p = store.getPillarContent("venture").photography || {}; return { total: p.total ? String(p.total) : "", dreamstime: p.dreamstime || "", adobe: p.adobe || "", magnific: p.magnific || "" }; };
+    const [f, setF] = useState(read);
+    const [saved, setSaved] = useState(() => JSON.stringify(read()));
+    const [m, flash] = useFlash();
+    const dirty = JSON.stringify(f) !== saved;
+    const set = patch => setF(p => ({ ...p, ...patch }));
+    const total = Math.max(0, parseInt(String(f.total).replace(/[^0-9]/g, "") || "0", 10));
+    const step = d => set({ total: String(Math.max(0, total + d)) });
+    const LINKS = [["dreamstime", "Dreamstime"], ["adobe", "Adobe Stock"], ["magnific", "Magnific"]];
+    const bad = LINKS.some(([k]) => !okLink(f[k]));
+    const save = () => {
+      const clean = { total, dreamstime: f.dreamstime.trim(), adobe: f.adobe.trim(), magnific: f.magnific.trim() };
+      store.savePillarContent("venture", { ...store.getPillarContent("venture"), photography: clean });
+      const n = { ...clean, total: total ? String(total) : "" };
+      setF(n); setSaved(JSON.stringify(n)); flash("Saved. The public page is updated.");
+    };
+    useEffect(() => {
+      const h = e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } };
+      window.addEventListener("beforeunload", h);
+      return () => window.removeEventListener("beforeunload", h);
+    }, [dirty]);
+    return (
+      <>
+        <Head title="Photography" lede="The number of stock images shown on the public Photography page, and the platforms it sends visitors to."><a className="fd-btn ghost" href="/photography" target="_blank" rel="noopener">View the page</a></Head>
+        <div className="fd-card">
+          <div className="fd-card-head"><h2 className="fd-h2">Stock images</h2></div>
+          <div className="fd-form">
+            <Field label="Total images in the library" hint={total ? `Visitors see: ${total.toLocaleString("en-US")} Stock images` : "Empty or 0 hides the number on the page."} style={{ maxWidth: 320 }}>
+              <input className="fd-input" inputMode="numeric" value={f.total} onChange={e => set({ total: e.target.value.replace(/[^0-9]/g, "").slice(0, 8) })} placeholder="e.g. 7300" />
+            </Field>
+            <div className="fd-actions">{[-100, 100, 1000].map(d => <button key={d} type="button" className="fd-btn ghost sm" disabled={d < 0 && !total} onClick={() => step(d)}>{d < 0 ? "− " : "+ "}{Math.abs(d).toLocaleString("en-US")}</button>)}</div>
+          </div>
+        </div>
+        <div className="fd-card">
+          <div className="fd-card-head"><h2 className="fd-h2">Platform links</h2></div>
+          <p className="fd-sub" style={{ marginTop: -6, marginBottom: 16 }}>Each link opens that platform's portfolio. Leave one empty to hide it.</p>
+          <div className="fd-form">
+            {LINKS.map(([k, label]) => <Field key={k} label={label} hint={okLink(f[k]) ? null : "Start the link with https://"}><input className="fd-input" type="url" value={f[k]} onChange={e => set({ [k]: e.target.value })} placeholder="https://…" /></Field>)}
+          </div>
+        </div>
+        {(dirty || m) && (
+          <div className="fd-savebar">
+            <span style={{ color: dirty ? "var(--amber)" : "var(--sage)", fontWeight: 600 }}>{dirty ? (bad ? "Check the links first" : "You have unsaved changes") : m && m.text}</span>
+            <div className="fd-actions">
+              {dirty && <button className="fd-btn quiet" onClick={() => setF(JSON.parse(saved))}>Discard</button>}
+              <button className="fd-btn primary" disabled={!dirty || bad} onClick={save}>Save and publish</button>
+            </div>
+          </div>
+        )}
+      </>
+    );
+  }
+
   function ProductsView({ store, name }) {
     const read = () => store.getPillarContent("venture").products;
     const [list, setList] = useState(read);
@@ -6854,13 +6910,14 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
       const cfg = named(PILLARS.venture);
       nav = [
         { id: "products", label: "Products", icon: ICON.venture, count: store.getPillarContent("venture").products.length },
+        { id: "photography", label: "Photography", icon: ICON.photo },
         { id: "contrib", label: "Contributions", icon: ICON.inflow, count: store.listEnterpriseIncome ? store.listEnterpriseIncome("venture").length : 0 },
         { id: "story", label: "Programme page", icon: ICON.story },
         { id: "partners", label: "Partners", icon: ICON.users, count: store.getPillarPartners ? store.getPillarPartners(pillar).length : 0 },
         { id: "link", label: "Store button", icon: ICON.link },
       ];
       const t = nav.some(n => n.id === tab) ? tab : "products";
-      view = t === "products" ? <ProductsView store={store} name={cfg.name} /> : t === "contrib" ? <ContributionsView store={store} source="venture" /> : t === "story" ? <ProgrammeView key={pillar} store={store} cfg={cfg} /> : t === "partners" ? <PillarPartnersView store={store} pillarKey={pillar} name={cfg.name} /> : <LinkView store={store} pillarKey={pillar} cfg={cfg} />;
+      view = t === "products" ? <ProductsView store={store} name={cfg.name} /> : t === "photography" ? <PhotographyView store={store} /> : t === "contrib" ? <ContributionsView store={store} source="venture" /> : t === "story" ? <ProgrammeView key={pillar} store={store} cfg={cfg} /> : t === "partners" ? <PillarPartnersView store={store} pillarKey={pillar} name={cfg.name} /> : <LinkView store={store} pillarKey={pillar} cfg={cfg} />;
       return <Shell store={store} pillarKey={pillar} meta={meta} nav={nav} active={t} onNav={setTab} onBack={onBack} onExit={onExit} founderEmail={founderEmail} onLogout={onLogout}>{view}</Shell>;
     }
     if (pillar === "foodclothing") {

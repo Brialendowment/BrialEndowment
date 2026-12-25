@@ -2532,6 +2532,8 @@ const App = () => {
     const setTitle = () => {
     const T = { scholars: "Scholars", donate: "Give", ebooks: "Library & Knowledge Center", foodland: "Reforestation & Land", foodclothing: "Food", worship: "Houses of Worship", water: "Clean Water", transport: "Transportation", venture: "The Venture", hospitals: "Hospitals", schools: "Schools", livestock: "Livestock & Enterprise", infra: "Sustainable Infrastructure", proof: "The Open Ledger", scholar: "Scholar Portal", admin: "Founder Portal" };
     try { const S = window.BrialStore; if (S && S.getPillarName) Object.keys(T).forEach(v => { const k = v === "ebooks" ? "library" : v; if (S.isRenamablePillar(k)) T[v] = S.getPillarName(k); }); } catch (e) {}
+    // the photography room of The Venture keeps its own title
+    if (view === "venture" && /[?&]view=photos\b/.test(location.search)) { document.title = "Photography | The Brial Endowment"; return; }
     try { document.title = T[view] ? T[view] + (VIEW_PHRASE[view] ? ": " + VIEW_PHRASE[view] : "") + " | The Brial Endowment" : "The Brial Endowment | A Perpetual Philanthropic Endowment"; } catch (e) {}
     };
     setTitle();
