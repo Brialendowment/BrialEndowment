@@ -1141,6 +1141,21 @@ window.BrialClipboard = { copy: copyToClipboard };
     },
 
     // ----- Generic pillar programme content (Hospitals, Schools, Livestock, Infrastructure) -----
+    // Name of a sales platform read from its link, so a pasted link names itself ("" when the site is not known)
+    photoPlatformName(url) {
+      const m = /^https?:\/\/([^\/?#]+)/i.exec(String(url || "").trim()), host = m ? m[1].toLowerCase() : "";
+      const hit = [["dreamstime.com", "Dreamstime"], ["stock.adobe.com", "Adobe Stock"], ["magnific.com", "Magnific"], ["freepik.com", "Magnific"], ["gumroad.com", "Gumroad"], ["vecteezy.com", "Vecteezy"], ["123rf.com", "123RF"], ["payhip.com", "Payhip"], ["etsy.com", "Etsy"], ["creativemarket.com", "Creative Market"], ["whop.com", "Whop"], ["lynk.id", "Lynk"], ["canva.com", "Canva"], ["motionarray.com", "Motion Array"]]
+        .find(([d]) => host === d || host.endsWith("." + d));
+      return hit ? hit[1] : "";
+    },
+    // The platforms that sell the endowment's images, in the founder's order: [{ id, name, url, shown }].
+    // Content saved before the list existed kept one field per platform; it is read as a list here.
+    getPhotoPlatforms() {
+      const p = Store.getPillarContent("venture").photography || {};
+      const list = Array.isArray(p.platforms) ? p.platforms
+        : [["dreamstime", "Dreamstime"], ["adobe", "Adobe Stock"], ["magnific", "Magnific"]].filter(([k]) => p[k]).map(([k, n]) => ({ id: k, name: Store.photoPlatformName(p[k]) || n, url: p[k], shown: true }));
+      return list.map((x, i) => ({ id: String(x.id || "pf-" + i), name: String(x.name || ""), url: String(x.url || ""), shown: x.shown !== false }));
+    },
     getPillarContent(key) {
       const DEFS = {
         hospitals: { programme: "Hospitals", intro: "Care for those who cannot afford to be sick. The endowment funds clinics and wards with local health partners, each one assessed where illness costs families the most, built and equipped to last, and held to one rule: free at the point of need." },
@@ -1151,7 +1166,9 @@ window.BrialClipboard = { copy: copyToClipboard };
         transport: { programme: "Transportation", partnerLine: "go2rent", location: "T\u00fcrkiye and Northern Cyprus", fleet: "730+", regions: "9", airports: "9", support: "24/7", factsNote: "Fleet figures from go2rent, July 2026: 730 to 985 vehicles, growing for the summer season and smaller in winter.", intro: "Not every pillar gives. Some pillars earn, so that the others can keep giving. go2rent is a car rental company that serves travellers, families and companies across T\u00fcrkiye and Northern Cyprus. The founder of the Brial Endowment is a co-founder of go2rent, and a share of his returns from the company is given to the endowment. Every contribution is recorded on the open ledger, like every other gift." },
         venture: { programme: "The Venture", location: "Online, delivered worldwide", partnerLine: "", products: [], hideAmounts: false,
           // Photography room: total of stock images and the platform portfolios (Founder Portal, The Venture, Photography)
-          photography: { total: 7300, dreamstime: "https://www.dreamstime.com/brialendowment-latest-stock-photos", adobe: "https://stock.adobe.com/contributor/213082755/the-brial-endowment", magnific: "" },
+          photography: { total: 7300, platforms: [
+            { id: "dreamstime", name: "Dreamstime", url: "https://www.dreamstime.com/brialendowment-latest-stock-photos", shown: true },
+            { id: "adobe", name: "Adobe Stock", url: "https://stock.adobe.com/contributor/213082755/the-brial-endowment", shown: true }] },
           intro: "The pillar that trades. The Venture makes and sells products under the endowment's name, honestly priced and honestly described. A share of the profit returns to the endowment, to support its programmes and the work of running it, so that giving does not depend on giving alone." },
       };
       const def = { partnerLine: "", units: 0, location: "", articles: [], ...(DEFS[key] || { programme: key, intro: "" }) };

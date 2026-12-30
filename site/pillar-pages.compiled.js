@@ -720,7 +720,7 @@
   // selection by collection. The total and the platform links come from the Founder Portal (The Venture,
   // Photography); the picked photos from /venture-photos.json.
   // ============================================================
-  const PhotoDesk = ({ data, conf, total }) => {
+  const PhotoDesk = ({ data, platforms, total }) => {
     const [open, setOpen] = useState(-1);
     const [group, setGroup] = useState("All");
     const [all, setAll] = useState(false);
@@ -751,8 +751,10 @@
     // Adobe Stock hides new portfolios in some regions (Turkey, Indonesia and others) while it vets them there, so a visitor
     // outside the regions known to be open goes to the Canadian address of the portfolio, which lists everything.
     const adobeOpen = (() => { try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; return /^(America|Australia)\/|^Europe\/(?!Istanbul|Moscow|Minsk|Kaliningrad|Samara|Saratov|Volgograd|Ulyanovsk|Astrakhan|Kirov|Simferopol)|^Pacific\/(Auckland|Honolulu)|^Asia\/(Tokyo|Seoul|Singapore)/.test(z); } catch (e) { return false; } })();
-    const links = [["Dreamstime", web(conf.dreamstime)], ["Adobe Stock", web(conf.adobe).replace(/^(https:\/\/stock\.adobe\.com)\/(contributor\/)/i, (m, a, b) => (adobeOpen ? m : a + "/ca/" + b))], ["Magnific", web(conf.magnific)]].filter(x => x[1]);
-    const linkOf = n => { const l = links.find(x => x[0] === n); return l ? l[1] : ""; };
+    const links = platforms.filter(x => x.shown && x.name && web(x.url)).map(x => ({ id: x.id, name: x.name, url: web(x.url).replace(/^(https:\/\/stock\.adobe\.com)\/(contributor\/)/i, (m, a, b) => (adobeOpen ? m : a + "/ca/" + b)) }));
+    // a photo's own page on a platform is offered only while that platform is shown; the first platform is the fallback
+    const onSite = d => links.find(x => x.url.toLowerCase().replace(/^https?:\/\/(www\.)?/, "").indexOf(d) === 0);
+    const dsAt = onSite("dreamstime.com"), adAt = onSite("stock.adobe.com");
     const wallCount = group === "All" && !all ? 24 : len;
     const small = { fontFamily: mono, fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase" };
     const out = (href, label, solid) => h("a", { href, target: "_blank", rel: "noopener", className: "b-ph-btn" + (solid ? " is-solid" : "") }, label, h("span", { "aria-hidden": "true" }, "↗"));
@@ -771,8 +773,9 @@
           h("div", { style: { fontFamily: serif, fontSize: "clamp(26px, 2.6vw, 36px)", lineHeight: 1.12, color: CREAM, marginTop: 8, textWrap: "balance" } }, cur.title),
           h("p", { className: "b-ph-note", style: { fontFamily: sans, fontSize: 13.5, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.72)", margin: "14px 0 0" } }, "Generated with AI under human art direction. The full-size file and its licence are on the platform.")),
         h("div", { className: "b-ph-acts" },
-          cur.dreamstime ? out(cur.dreamstime, "License on Dreamstime", true) : linkOf("Dreamstime") ? out(linkOf("Dreamstime"), "Our Dreamstime portfolio", true) : null,
-          cur.adobe && adobeOpen && linkOf("Adobe Stock") ? out(cur.adobe, "License on Adobe Stock") : null,
+          cur.dreamstime && dsAt ? out(cur.dreamstime, "License on " + dsAt.name, true) : null,
+          cur.adobe && adobeOpen && adAt ? out(cur.adobe, "License on " + adAt.name, !(cur.dreamstime && dsAt)) : null,
+          !(cur.dreamstime && dsAt) && !(cur.adobe && adobeOpen && adAt) && links.length ? out(links[0].url, "See more on " + links[0].name, true) : null,
           h("div", { style: { display: "flex", gap: 10 } },
             h("button", { className: "b-ph-ico is-wide", onClick: () => step(-1), "aria-label": "Previous photograph" }, "←"),
             h("button", { className: "b-ph-ico is-wide", onClick: () => step(1), "aria-label": "Next photograph" }, "→"))))) : null;
@@ -828,7 +831,7 @@
         h("div", null,
           h("h2", { style: { fontFamily: serif, fontWeight: 400, fontSize: "clamp(30px, 3.6vw, 46px)", lineHeight: 1.08, margin: 0, color: CREAM, textWrap: "balance" } }, "See more, or license an image."),
           h("p", { style: { fontFamily: sans, fontSize: 14.5, fontWeight: 300, lineHeight: 1.75, color: "rgba(232,228,220,0.76)", maxWidth: 460, margin: "14px 0 0" } }, "This is a selection. Larger collections, full-size files and licences are on the platforms we work with. For anything else, write to ", h("a", { href: "mailto:hello@brialendowment.org", style: { color: "#E4C989" } }, "hello@brialendowment.org"), ".")),
-        links.length ? h("div", { className: "b-ph-links" }, links.map(([n, u]) => h("a", { key: n, href: u, target: "_blank", rel: "noopener" }, h("span", null, n), h("span", { "aria-hidden": "true" }, "↗")))) : null),
+        links.length ? h("div", { className: "b-ph-links" }, links.map(x => h("a", { key: x.id, href: x.url, target: "_blank", rel: "noopener" }, h("span", null, x.name), h("span", { "aria-hidden": "true" }, "↗")))) : null),
       h("p", { style: { fontFamily: sans, fontSize: 12.5, fontWeight: 300, lineHeight: 1.7, color: "rgba(232,228,220,0.66)", maxWidth: 760, margin: "24px 0 0" } }, "All images are generated with AI under human art direction, then selected and checked one by one. Licences are sold by the platforms under their own terms."),
       box && window.ReactDOM && ReactDOM.createPortal ? ReactDOM.createPortal(box, document.body) : box);
   };
@@ -1025,7 +1028,7 @@
         desk ? h("div", { role: "tablist", "aria-label": "The Venture", className: "b-vn-rooms", onKeyDown: e => { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; const k = room === "shelf" ? "photos" : "shelf"; pickView(k); const b = document.getElementById("vn-tab-" + k); if (b) b.focus(); } },
           h("style", null, ".b-vn-rooms{max-width:1280px;margin:0 auto clamp(40px,5vw,64px);display:flex;gap:clamp(24px,4vw,52px);border-bottom:1px solid rgba(201,169,97,.25)}.b-vn-rooms button{display:flex;align-items:baseline;gap:10px;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:0 0 16px;min-height:52px;cursor:pointer;color:rgba(232,228,220,.68);font:400 clamp(24px,2.8vw,34px)/1.1 " + serif + ";transition:color .2s,border-color .2s}.b-vn-rooms button:hover{color:" + CREAM + "}.b-vn-rooms button[aria-selected=true]{color:" + CREAM + ";border-color:" + GOLD + "}.b-vn-rooms button span{font:400 13px " + sans + ";color:rgba(232,228,220,.66)}.b-vn-rooms button:focus-visible{outline:2px solid " + GOLD + ";outline-offset:4px}"),
           [["shelf", "The shelf", settled ? products.length.toLocaleString("en-US") : ""], ["photos", "Photography", photoTotal]].map(x => h("button", { key: x[0], id: "vn-tab-" + x[0], type: "button", role: "tab", "aria-selected": room === x[0], "aria-controls": "vn-panel-" + x[0], tabIndex: room === x[0] ? 0 : -1, onClick: () => pickView(x[0]) }, x[1], x[2] ? h("span", null, x[2]) : null))) : null,
-        photos ? h(PhotoDesk, { data: desk, conf: photoConf, total: photoTotal }) : null,
+        photos ? h(PhotoDesk, { data: desk, platforms: window.BrialStore.getPhotoPlatforms(), total: photoTotal }) : null,
         h("div", { id: "vn-panel-shelf", role: desk ? "tabpanel" : undefined, "aria-labelledby": desk ? "vn-tab-shelf" : undefined, style: { maxWidth: 1280, margin: "0 auto", display: room === "photos" ? "none" : undefined } },
           eyebrow(anyAmazon ? "§ The shelf" : "§ The products"),
           h2(products.length ? (anyAmazon ? "Chosen with care. Bought where you trust." : "Made to be worth having.") : "The first products are on their way."),

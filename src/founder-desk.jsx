@@ -1459,7 +1459,7 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
   const okLink = u => !u || /^https?:\/\/[^\s]+\.[^\s]+/i.test(String(u).trim());
   // Photography: the total of stock images shown on the public page, and the platform portfolios it links to
   function PhotographyView({ store }) {
-    const read = () => { const p = store.getPillarContent("venture").photography || {}; return { total: p.total ? String(p.total) : "", dreamstime: p.dreamstime || "", adobe: p.adobe || "", magnific: p.magnific || "" }; };
+    const read = () => { const p = store.getPillarContent("venture").photography || {}; return { total: p.total ? String(p.total) : "", platforms: store.getPhotoPlatforms() }; };
     const [f, setF] = useState(read);
     const [saved, setSaved] = useState(() => JSON.stringify(read()));
     const [m, flash] = useFlash();
@@ -1467,12 +1467,18 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
     const set = patch => setF(p => ({ ...p, ...patch }));
     const total = Math.max(0, parseInt(String(f.total).replace(/[^0-9]/g, "") || "0", 10));
     const step = d => set({ total: String(Math.max(0, total + d)) });
-    const LINKS = [["dreamstime", "Dreamstime"], ["adobe", "Adobe Stock"], ["magnific", "Magnific"]];
-    const bad = LINKS.some(([k]) => !okLink(f[k]));
+    const list = f.platforms, setList = fn => setF(p => ({ ...p, platforms: fn(p.platforms) }));
+    const setP = (id, patch) => setList(l => l.map(x => (x.id === id ? { ...x, ...patch } : x)));
+    const add = () => { const id = "pf-" + Date.now().toString(36); setList(l => l.concat({ id, name: "", url: "", shown: true })); setTimeout(() => { const el = document.getElementById("fd-" + id); if (el) el.focus(); }, 50); };
+    const del = id => setList(l => l.filter(x => x.id !== id));
+    const move = (i, d) => setList(l => { const j = i + d; if (j < 0 || j >= l.length) return l; const n = l.slice(), t = n[i]; n[i] = n[j]; n[j] = t; return n; });
+    // a pasted link fills in the platform's name when the name is still empty
+    const setUrl = (x, url) => setP(x.id, { url, ...(x.name.trim() ? {} : { name: store.photoPlatformName(url) }) });
+    const bad = list.some(x => !x.name.trim() || !okLink(x.url) || (x.shown && !x.url.trim()));
     const save = () => {
-      const clean = { total, dreamstime: f.dreamstime.trim(), adobe: f.adobe.trim(), magnific: f.magnific.trim() };
-      store.savePillarContent("venture", { ...store.getPillarContent("venture"), photography: clean });
-      const n = { ...clean, total: total ? String(total) : "" };
+      const platforms = list.map(x => ({ ...x, name: x.name.trim(), url: x.url.trim() }));
+      store.savePillarContent("venture", { ...store.getPillarContent("venture"), photography: { total, platforms } });
+      const n = { total: total ? String(total) : "", platforms };
       setF(n); setSaved(JSON.stringify(n)); flash("Saved. The public page is updated.");
     };
     useEffect(() => {
@@ -1493,15 +1499,30 @@ button.fd-mlog-i:hover,button.fd-mlog-i:focus-visible{background:rgba(201,169,97
           </div>
         </div>
         <div className="fd-card">
-          <div className="fd-card-head"><h2 className="fd-h2">Platform links</h2></div>
-          <p className="fd-sub" style={{ marginTop: -6, marginBottom: 16 }}>Each link opens that platform's portfolio. Leave one empty to hide it.</p>
-          <div className="fd-form">
-            {LINKS.map(([k, label]) => <Field key={k} label={label} hint={okLink(f[k]) ? null : "Start the link with https://"}><input className="fd-input" type="url" value={f[k]} onChange={e => set({ [k]: e.target.value })} placeholder="https://…" /></Field>)}
-          </div>
+          <div className="fd-card-head"><h2 className="fd-h2">Where the images are sold</h2><button type="button" className="fd-btn primary sm" onClick={add}>Add platform</button></div>
+          <p className="fd-sub" style={{ marginTop: -6, marginBottom: 16 }}>Visitors see these links under the gallery, in this order. A hidden platform keeps its link here and leaves the page.</p>
+          {list.length === 0 && <Empty title="No platforms yet.">Add the first one. Until then the page shows no links.</Empty>}
+          {list.map((x, i) => (
+            <div key={x.id} style={{ borderTop: "1px solid rgba(232,228,220,0.12)", padding: "18px 0" }}>
+              <div className="fd-actions" style={{ justifyContent: "space-between", marginBottom: 12 }}>
+                <Tag tone={x.shown ? "ok" : ""} dot>{x.shown ? "Shown" : "Hidden"}</Tag>
+                <div className="fd-actions">
+                  <button type="button" className="fd-btn quiet sm" disabled={i === 0} onClick={() => move(i, -1)} aria-label={"Move " + (x.name || "platform") + " up"}>↑</button>
+                  <button type="button" className="fd-btn quiet sm" disabled={i === list.length - 1} onClick={() => move(i, 1)} aria-label={"Move " + (x.name || "platform") + " down"}>↓</button>
+                  <button type="button" className={"fd-btn sm " + (x.shown ? "ghost" : "ok")} onClick={() => setP(x.id, { shown: !x.shown })}>{x.shown ? "Hide" : "Show on the page"}</button>
+                  <Confirm onConfirm={() => del(x.id)}>Delete</Confirm>
+                </div>
+              </div>
+              <div className="fd-grid2">
+                <Field label="Platform name"><input id={"fd-" + x.id} className="fd-input" value={x.name} maxLength={40} onChange={e => setP(x.id, { name: e.target.value })} placeholder="e.g. Gumroad" /></Field>
+                <Field label="Link" hint={okLink(x.url) ? null : "Start the link with https://"}><input className="fd-input" type="url" value={x.url} onChange={e => setUrl(x, e.target.value)} placeholder="https://…" /></Field>
+              </div>
+            </div>
+          ))}
         </div>
         {(dirty || m) && (
           <div className="fd-savebar">
-            <span style={{ color: dirty ? "var(--amber)" : "var(--sage)", fontWeight: 600 }}>{dirty ? (bad ? "Check the links first" : "You have unsaved changes") : m && m.text}</span>
+            <span style={{ color: dirty ? "var(--amber)" : "var(--sage)", fontWeight: 600 }}>{dirty ? (bad ? "Every platform needs a name, and a shown one needs a link starting with https://" : "You have unsaved changes") : m && m.text}</span>
             <div className="fd-actions">
               {dirty && <button className="fd-btn quiet" onClick={() => setF(JSON.parse(saved))}>Discard</button>}
               <button className="fd-btn primary" disabled={!dirty || bad} onClick={save}>Save and publish</button>
