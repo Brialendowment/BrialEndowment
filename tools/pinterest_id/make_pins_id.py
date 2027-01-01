@@ -14,6 +14,14 @@ BOARD = {
 SUBID = {'Smartphones':'smartphone','Tablets & e-readers':'tablet','Audio':'audio','Power & charging':'charger','Wearables':'jam tangan','Smart home':'rumah pintar','Fridges & washers':'kulkas dan mesin cuci','Kitchen & home':'peralatan rumah','TVs':'TV','Air conditioning':'AC','Cleaning':'alat kebersihan','Cameras':'kamera','Camera & video':'kamera','Microphones':'mikrofon','Lighting':'lampu konten','Camera support':'tripod','Gimbals & stabilizers':'gimbal','Power tools':'perkakas listrik','Hand tools':'perkakas','Meters & testers':'alat ukur','Drawing & drafting':'alat tulis','Study desk':'meja belajar','Notebooks & paper':'buku tulis','Luggage & travel':'tas dan koper','Storage':'SSD','Displays':'monitor','PC parts':'komponen PC','Mice':'mouse','Printers & scanners':'printer','Laptops':'laptop'}
 LIFE = {'Smartphones':6,'Audio':5,'Wearables':5,'Cameras':5,'Laptops':5,'Tablets & e-readers':5,'Luggage & travel':4,'TVs':4,'Displays':3,'Smart home':3,'Fridges & washers':3,'Air conditioning':3,'Kitchen & home':3,'Power & charging':2,'Microphones':2,'Camera & video':3}
 items = [x for x in cat if x.get('platform') == 'shopee' and x.get('photo')]
+# lewati produk yang sudah pernah dipin (tautan atau judul sama), supaya tidak ada pin ganda
+import glob, os
+_used = set(l.strip() for l in open('tools/pinterest_id/used_links.txt') if l.strip())
+_titles = set()
+for _f in glob.glob('tools/pinterest_id/pins_id_*.csv'):
+    for _r in csv.DictReader(open(_f)):
+        _used.add(_r['Link']); _titles.add(_r['Title'].strip().lower())
+items = [x for x in items if x['link'] not in _used and re.sub(r'\s+', ' ', x['name'])[:95].strip().lower() not in _titles]
 def score(x):
     return LIFE.get(x['sub'], 0) * 10 + min(9, (x.get('pop') or 0) // 2000) + (x.get('rank') or 0) / 100
 items.sort(key=score, reverse=True)
